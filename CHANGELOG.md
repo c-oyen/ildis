@@ -1,3 +1,9 @@
+## [4.19.1](https://github.com/c-oyen/ildis/compare/v4.19.0...v4.19.1) (2026-12-15)
+
+### Bug Fixes
+
+* **feed:** selaraskan nama jenis dokumen dengan standar JDIHN Connect ([7ff2997](https://github.com/c-oyen/ildis/commit/7ff29978e86e188f83b250b2427e75ee0d7e059f))
+
 ## [4.19.0](https://github.com/c-oyen/ildis/compare/v4.18.5...v4.19.0) (2026-12-15)
 
 ### Features
