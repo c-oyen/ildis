@@ -26,7 +26,7 @@ $count = LogPustakawan::find()->where(['created_by' => \Yii::$app->user->identit
                 <div class="box box-primary">
                     <div class="box-body box-profile">
 
-                        <?= Html::img(\Yii::getAlias('@imageurl') . '/common/dokumen/' . $model->picture, ['class' => 'profile-user-img img-responsive img-circle', 'alt' => 'myImage', 'width' => '160', 'height' => 'auto']); ?>
+                        <?= Html::img(is_file(\Yii::getAlias('@common/dokumen/') . $model->picture) ? \Yii::getAlias('@imageurl') . '/common/dokumen/' . $model->picture : '@web/img/avatar.png', ['class' => 'profile-user-img img-responsive img-circle', 'alt' => 'myImage', 'width' => '160', 'height' => 'auto']); ?>
                         <h3 class="profile-username text-center"><?= $model->username ?></h3>
                         <p class="text-muted text-center"><?= $model->email ?></p>
                         <ul class="list-group list-group-unbordered">
@@ -41,7 +41,7 @@ $count = LogPustakawan::find()->where(['created_by' => \Yii::$app->user->identit
                                 </a>
                             </li>
                             <li class="list-group-item">
-                                <b>Jumlah Aktifitas</b> <a class="pull-right"><?= $count; ?></a>
+                                <b>Jumlah Aktivitas</b> <a class="pull-right"><?= $count; ?></a>
                             </li>
                             <li class="list-group-item">
                                 <b>Tanggal dibuat</b> <a
@@ -56,10 +56,10 @@ $count = LogPustakawan::find()->where(['created_by' => \Yii::$app->user->identit
                 <div class="nav-tabs-custom">
 
                     <ul class="nav nav-tabs dashboard_tabs_cl">
-                        <li class="active"><a href="#timeline" data-toggle="tab" aria-expanded="false">Aktifitas</a>
+                        <li class="active"><a href="#timeline" data-toggle="tab" aria-expanded="false">Aktivitas</a>
                         </li>
-                        <li><a href="#settings" data-toggle="tab" aria-expanded="true">Ganti Password</a></li>
-                        <li><a href="#password" data-toggle="tab" aria-expanded="true">Ganti Photo Profil</a></li>
+                        <li><a href="#settings" data-toggle="tab" aria-expanded="true">Ganti kata sandi</a></li>
+                        <li><a href="#password" data-toggle="tab" aria-expanded="true">Ganti foto profil</a></li>
 
 
                     </ul>
@@ -71,7 +71,7 @@ $count = LogPustakawan::find()->where(['created_by' => \Yii::$app->user->identit
 
                                 'panel' => [
                                     'type' => GridView::TYPE_PRIMARY,
-                                    'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-book"></i> Data Log User' . '</h3>',
+                                    'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-book"></i> Riwayat aktivitas' . '</h3>',
                                 ],
                                 'toolbar' => [
 
@@ -110,11 +110,11 @@ $count = LogPustakawan::find()->where(['created_by' => \Yii::$app->user->identit
 
                         <div class="tab-pane" id="settings">
                             <?php $form = ActiveForm::begin(['id' => 'form-change']); ?>
-                            <?= $form->field($changePassword, 'oldPassword')->passwordInput()->label('Password lama') ?>
-                            <?= $form->field($changePassword, 'newPassword')->passwordInput()->label('Password baru') ?>
-                            <?= $form->field($changePassword, 'retypePassword')->passwordInput()->label('Ulangi Password baru') ?>
+                            <?= $form->field($changePassword, 'oldPassword')->passwordInput()->label('Kata sandi lama') ?>
+                            <?= $form->field($changePassword, 'newPassword')->passwordInput()->label('Kata sandi baru') ?>
+                            <?= $form->field($changePassword, 'retypePassword')->passwordInput()->label('Ulangi kata sandi baru') ?>
                             <div class="form-group">
-                                <?= Html::submitButton(Yii::t('rbac-admin', 'Ganti Password'), ['class' => 'btn btn-primary', 'name' => 'change-button']) ?>
+                                <?= Html::submitButton(Yii::t('rbac-admin', 'Ganti kata sandi'), ['class' => 'btn btn-primary', 'name' => 'change-button']) ?>
                             </div>
                             <?php ActiveForm::end(); ?>
                         </div>
@@ -124,12 +124,12 @@ $count = LogPustakawan::find()->where(['created_by' => \Yii::$app->user->identit
                             <?=
                             $form->field($model, 'picture')->widget(FileInput::classname(), [
                                 'pluginOptions' => ['allowedFileExtensions' => ['jpg', 'jpeg', 'png', 'bmp'], 'showUpload' => false,],
-                            ])
+                            ])->label('Foto')
                             ?>
 
 
                             <div class="form-group">
-                                <?= Html::submitButton(Yii::t('rbac-admin', 'Ganti Photo'), ['class' => 'btn btn-primary', 'name' => 'change-button2']) ?>
+                                <?= Html::submitButton(Yii::t('rbac-admin', 'Ganti foto'), ['class' => 'btn btn-primary', 'name' => 'change-button2']) ?>
                             </div>
                             <?php ActiveForm::end(); ?>
 

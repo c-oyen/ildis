@@ -30,7 +30,7 @@ unset($rules[RouteRule::RULE_NAME]);
                 'type' => GridView::TYPE_PRIMARY
             ],
             'toolbar' =>  [
-                [   'content' => Html::a(Yii::t('rbac-admin', 'Tambah ' . $labels['Item']), ['create'], ['class' => 'btn btn-success']) 
+                [   'content' => Html::a('Tambah ' . Yii::t('rbac-admin', $labels['Item']), ['create'], ['class' => 'btn btn-success']) 
                 ],
                 //'{export}',
                /// '{toggleData}'

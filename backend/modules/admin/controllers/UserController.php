@@ -34,7 +34,7 @@ class UserController extends BaseUserController
     {
         $changePassword = new ChangePassword();
         if ($changePassword->load(\Yii::$app->request->post()) && $changePassword->change()) {
-            \Yii::$app->session->setFlash('success', 'Password changed successfully.');
+            \Yii::$app->session->setFlash('success', 'Kata sandi berhasil diganti.');
             return $this->redirect(['view', 'id' => $id]);
         }
 
@@ -66,13 +66,13 @@ class UserController extends BaseUserController
 
             $picture = UploadedFile::getInstance($model, 'picture');
             if (!empty($picture)) {
-                $model->picture = strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $picture->name));
+                $model->picture = \backend\web\components\FileHelper::sanitizeFilename($picture->name);
                 $model->picture = FileHelper::sanitizeFilename($picture->name);
                 $path = \Yii::getAlias('@common') . '/dokumen/' . $model->picture;
                 $picture->saveAs($path);
             }
             if ($model->save()) {
-                \Yii::$app->session->setFlash('success', 'picture successfully changed');
+                \Yii::$app->session->setFlash('success', 'Foto berhasil diganti.');
                 return $this->redirect(['profile', 'id' => $id]);
             }
         }
@@ -110,7 +110,7 @@ class UserController extends BaseUserController
      */
     public function actionInactivate($id)
     {
-        return $this->updateUserStatus($id, UserStatus::INACTIVE, 'inactive');
+        return $this->updateUserStatus($id, UserStatus::INACTIVE, 'nonaktif');
     }
 
     /**
@@ -120,7 +120,7 @@ class UserController extends BaseUserController
      */
     public function actionActivate($id)
     {
-        return $this->updateUserStatus($id, UserStatus::ACTIVE, 'active');
+        return $this->updateUserStatus($id, UserStatus::ACTIVE, 'aktif');
     }
 
 
@@ -135,13 +135,13 @@ class UserController extends BaseUserController
     {
         $user = $this->findModel($id);
         if ($user->status == $newStatus) {
-            \Yii::$app->session->setFlash('warning', "User is already {$label}.");
+            \Yii::$app->session->setFlash('warning', "Pengguna sudah {$label}.");
         } else {
             $user->status = $newStatus;
             if ($user->save()) {
-                \Yii::$app->session->setFlash('success', "User status changed to {$label}.");
+                \Yii::$app->session->setFlash('success', "Status pengguna diubah menjadi {$label}.");
             } else {
-                \Yii::$app->session->setFlash('error', 'Failed to change user status.');
+                \Yii::$app->session->setFlash('error', 'Gagal mengubah status pengguna.');
             }
         }
 
@@ -158,7 +158,7 @@ class UserController extends BaseUserController
         $model->save(false);
         \Yii::$app->session->setFlash(
             'success',
-            'Password user berhasil direset.<br>Password baru: <b>' . Html::encode($newPassword) . '</b>'
+            'Password user berhasil direset.<br>Kata sandi baru: <b>' . Html::encode($newPassword) . '</b>'
             . '<br><small>Catat sekarang, password ini hanya ditampilkan sekali.</small>'
         );
         return $this->redirect(['index']);
@@ -176,11 +176,11 @@ class UserController extends BaseUserController
         $model = new PasswordResetRequest();
         if ($model->load(\Yii::$app->getRequest()->post()) && $model->validate()) {
             if ($model->sendEmail()) {
-                \Yii::$app->getSession()->setFlash('success', 'Check your email for further instructions.');
+                \Yii::$app->getSession()->setFlash('success', 'Periksa email Anda untuk petunjuk selanjutnya.');
 
                 return $this->goHome();
             } else {
-                \Yii::$app->getSession()->setFlash('error', 'Sorry, we are unable to reset password for email provided.');
+                \Yii::$app->getSession()->setFlash('error', 'Maaf, password untuk email tersebut tidak dapat direset.');
             }
         }
 
@@ -201,7 +201,7 @@ class UserController extends BaseUserController
         }
 
         if ($model->load(\Yii::$app->getRequest()->post()) && $model->validate() && $model->resetPassword()) {
-            \Yii::$app->getSession()->setFlash('success', 'New password was saved.');
+            \Yii::$app->getSession()->setFlash('success', 'Kata sandi baru tersimpan.');
 
             return $this->goHome();
         }

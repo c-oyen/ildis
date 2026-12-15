@@ -6,7 +6,7 @@ use yii\bootstrap\ActiveForm;
 /* @var $form yii\bootstrap\ActiveForm */
 /* @var $model \mdm\admin\models\form\Signup */
 
-$this->title = Yii::t('rbac-admin', 'Tambah User');
+$this->title = Yii::t('rbac-admin', 'Tambah pengguna');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="site-signup">
@@ -15,7 +15,7 @@ $this->params['breadcrumbs'][] = $this->title;
    <div class="box-body table-responsive">
           <div class="box box-primary box-solid">
             <div class="box-header with-border">
-              <b>Form Tambah User</b>
+              <b>Data pengguna</b>
             </div>
 
             <div class="box-body">    
@@ -34,10 +34,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
             ]); ?>
  
-                <?= $form->field($model, 'username') ?>
+                <?= $form->field($model, 'username')->label('Nama pengguna') ?>
                 <?= $form->field($model, 'email') ?>
-                <?= $form->field($model, 'password')->passwordInput() ?>
-                <?= $form->field($model, 'retypePassword')->passwordInput() ?>
+                <?= $form->field($model, 'password')->passwordInput()->label('Kata sandi') ?>
+                <?= $form->field($model, 'retypePassword')->passwordInput()->label('Ulangi kata sandi') ?>
             </div>
                 <div class="box-footer">
                     <?= Html::submitButton(Yii::t('rbac-admin', 'Simpan'), ['class' => 'btn btn-primary', 'name' => 'signup-button']) ?>

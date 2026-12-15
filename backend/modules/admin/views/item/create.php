@@ -8,7 +8,7 @@ use yii\helpers\Html;
 
 $context = $this->context;
 $labels = $context->labels();
-$this->title = Yii::t('rbac-admin', 'Tambah ' . $labels['Item']);
+$this->title = 'Tambah ' . Yii::t('rbac-admin', $labels['Item']);
 $this->params['breadcrumbs'][] = ['label' => Yii::t('rbac-admin', $labels['Items']), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>

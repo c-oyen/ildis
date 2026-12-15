@@ -55,15 +55,15 @@ class Users extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'username' => 'Username',
+            'username' => 'Nama pengguna',
             'auth_key' => 'Auth Key',
-            'password_hash' => 'Password Hash',
+            'password_hash' => 'Kata sandi',
             'password_reset_token' => 'Password Reset Token',
             'email' => 'Email',
             'status' => 'Status',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
-            'picture' => 'Picture',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
+            'picture' => 'Foto',
         ];
     }
 /*

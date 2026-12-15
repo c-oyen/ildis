@@ -27,13 +27,38 @@ return [
         '@adminlte/widgets' => '@vendor/adminlte/yii2-widgets'
     ],
 
+    'container' => [
+        'definitions' => [
+            // Hints and formatting load files from third-party hosts
+            'kartik\editors\Summernote' => ['enableHintEmojis' => false, 'autoFormatCode' => false, 'language' => 'id-ID'],
+            // The package ships an empty Indonesian translation
+            'kartik\dialog\Dialog' => [
+                'dialogDefaults' => [
+                    'confirm' => ['title' => 'Konfirmasi', 'btnOKLabel' => 'Ya, lanjutkan', 'btnCancelLabel' => 'Batal'],
+                    'alert' => ['title' => 'Informasi', 'buttonLabel' => 'Tutup'],
+                ],
+            ],
+            'kartik\grid\GridView' => [
+                'summary' => 'Menampilkan {begin}–{end} dari {totalCount} data',
+                'export' => [
+                    'options' => ['title' => 'Unduh data', 'class' => 'btn btn-default'],
+                    'header' => '<li role="presentation" class="dropdown-header">Unduh halaman ini</li>',
+                ],
+            ],
+        ],
+    ],
+
     'components' => [
 
         'assetManager' => [
+            // Browsers fetch changed CSS and JS after an update
+            'appendTimestamp' => true,
             'bundles' => [
                 'kartik\editors\assets\SummernoteAsset' => [
-                    'baseUrl' => 'https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist',
+                    'basePath' => '@webroot/assets_b/summernote-0.8.18',
+                    'baseUrl' => '@web/assets_b/summernote-0.8.18',
                 ],
+                'kartik\editors\assets\CodemirrorAsset' => ['class' => 'backend\assets_b\PlainCodeViewAsset'],
             ],
         ],
 
@@ -59,40 +84,47 @@ return [
         
         'authManager' => [
             'class' => 'yii\rbac\DbManager', // or use 'yii\rbac\DbManager'
+            'cache' => 'cache',
         ],
+        'response' => ['on beforeSend' => ['common\components\SecurityHeaders', 'send']],
         'request' => [
             'csrfParam' => '_csrf-backend',
+            'csrfCookie' => ['httpOnly' => true, 'secure' => getenv('YII_ENV') !== 'dev', 'sameSite' => 'Strict'],
         ],
         'user' => [
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => false,
-            'authTimeout' => 300,
-            'identityCookie' => ['name' => '_identity-backend', 'httpOnly' => true, 'secure' => getenv('YII_ENV') === 'prod', 'sameSite' => 'Strict'],
+            'authTimeout' => 1800, // idle time; long forms were lost after the former 5 minutes
+            'absoluteAuthTimeout' => 43200, // at most a working day, also when never idle
+            'on afterLogin' => static fn () => \common\components\AuthLogger::log('login'),
+            'identityCookie' => ['name' => '_identity-backend', 'httpOnly' => true, 'secure' => getenv('YII_ENV') !== 'dev', 'sameSite' => 'Strict'],
         ],
         'session' => [
             'name' => 'ildis-backend',
             'cookieParams' => [
                 'httponly' => true,
-                'secure' => getenv('YII_ENV') === 'prod',
+                'secure' => getenv('YII_ENV') !== 'dev',
                 'sameSite' => 'Strict',
             ],
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
-            'targets' => array_values(array_filter([
+            'targets' => [
                 [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
+                    'except' => ['auth'],
                 ],
-                (YII_DEBUG || filter_var(getenv('YII_DEBUG') ?: '0', FILTER_VALIDATE_BOOLEAN)) ? [
+                // Sign-ins, failed sign-ins and rejected uploads
+                [
                     'class' => 'yii\log\FileTarget',
-                    'levels' => ['warning'],
-                    'categories' => ['auth', 'auth.*'],
+                    'levels' => ['info', 'warning'],
+                    'categories' => ['auth'],
                     'logFile' => '@runtime/logs/auth.log',
                     'logVars' => [],
                     'maxFileSize' => 10240,
-                ] : null,
-            ])),
+                ],
+            ],
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',
@@ -116,9 +148,10 @@ return [
     'as access' => [
         'class' => 'mdm\admin\components\AccessControl',
         'allowActions' => [
-              //'site/*', 
-              
+            'site/cek-email', 'site/tautan-masuk', // sign-in steps of a guest
         ],
     ],
+    'as postOnly' => ['class' => 'backend\components\PostOnly'],
+    'as uploadGuard' => ['class' => 'backend\components\UploadGuard'],
     'params' => $params,
 ];

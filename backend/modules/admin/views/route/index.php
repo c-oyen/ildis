@@ -8,7 +8,7 @@ use yii\web\YiiAsset;
 /* @var $this yii\web\View */
 /* @var $routes [] */
 
-$this->title = Yii::t('rbac-admin', 'Routes');
+$this->title = 'Rute';
 $this->params['breadcrumbs'][] = $this->title;
 
 AnimateAsset::register($this);
@@ -24,7 +24,7 @@ $animateIcon = ' <i class="glyphicon glyphicon-refresh glyphicon-refresh-animate
    <div class="box-body table-responsive">
           <div class="box box-primary box-solid">
             <div class="box-header with-border">
-              <b>Routes</b>
+              <b>Rute</b>
             </div>
 
             <div class="box-body"> 
@@ -62,12 +62,12 @@ $animateIcon = ' <i class="glyphicon glyphicon-refresh glyphicon-refresh-animate
         <?=Html::a('&gt;&gt;' . $animateIcon, ['assign'], [
     'class' => 'btn btn-success btn-assign',
     'data-target' => 'available',
-    'title' => Yii::t('rbac-admin', 'Assign'),
+    'title' => 'Tambahkan',
 ]);?><br><br>
         <?=Html::a('&lt;&lt;' . $animateIcon, ['remove'], [
     'class' => 'btn btn-danger btn-assign',
     'data-target' => 'assigned',
-    'title' => Yii::t('rbac-admin', 'Remove'),
+    'title' => 'Keluarkan',
 ]);?>
     </div>
     <div class="col-sm-5">

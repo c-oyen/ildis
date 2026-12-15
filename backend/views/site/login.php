@@ -4,91 +4,35 @@
 /* @var $form yii\bootstrap\ActiveForm */
 /* @var $model \common\models\LoginForm */
 
-use yii\helpers\Html;
+use common\components\Agency;
 use yii\bootstrap\ActiveForm;
+use yii\helpers\Html;
 
-$this->title = 'Login';
-// $this->params['breadcrumbs'][] = $this->title;
-
-$fieldOptions1 = [
-    'options' => ['class' => 'form-group has-feedback'],
-    'inputTemplate' => "{input}<span class='glyphicon glyphicon-envelope form-control-feedback'></span>"
-];
-
-$fieldOptions2 = [
-    'options' => ['class' => 'form-group has-feedback'],
-    'inputTemplate' => "{input}<span class='glyphicon glyphicon-lock form-control-feedback'></span>"
-];
-
+$this->title = 'Masuk';
 ?>
+<main class="login-box">
+    <img class="login-logo" src="<?= Html::encode(Agency::logo()) ?>" alt="<?= Html::encode(Agency::portalName()) ?>">
 
+    <div class="login-card">
+        <h1>Administrasi JDIH</h1>
+        <p>Masuk dengan akun pengelola Anda.</p>
 
+        <?php $form = ActiveForm::begin(['id' => 'login-form', 'enableClientValidation' => true, 'enableAjaxValidation' => false]); ?>
 
+        <?= $form->field($model, 'username')->label('Nama pengguna')->textInput(['autocomplete' => 'username', 'autofocus' => true]) ?>
+        <?= $form->field($model, 'password')->label('Kata sandi')->passwordInput(['autocomplete' => 'current-password']) ?>
 
-
-<div class="login-box">
-    <div class="login-logo">
-        <center>
-            <?php
-            echo '<img class="img-responsive" src="' . Yii::$app->homeUrl . 'assets_b/img/logo-default.png"  alt="User Image">';
-            ?>
-        </center>
-        <!--         <a href="#"><b>JDIH</b></a>
-        <h6><p>Jaringan Dokumentasi dan Informasi Hukum</p></h6> -->
-    </div>
-    <!-- /.login-logo -->
-
-    <div class="box box-warning direct-chat direct-chat-warning">
-
-
-
-        <div class="login-box-body">
-
-            <p class="login-box-msg">Silahkan Login</p>
-
-            <?php $form = ActiveForm::begin(['id' => 'login-form', 'enableClientValidation' => true,'enableAjaxValidation' => false,]); ?>
-
-            <?= $form
-                ->field($model, 'username', $fieldOptions1)
-                ->label(false)
-                ->textInput(['autocomplete' => 'off', 'placeholder' => $model->getAttributeLabel('username')]) ?>
-
-            <?= $form
-                ->field($model, 'password', $fieldOptions2)
-                ->label(false)
-                ->passwordInput(['autocomplete' => 'off', 'placeholder' => $model->getAttributeLabel('password')]) ?>
-            <?php if (!empty(Yii::$app->params['recaptcha.enabled'])): ?>
-            <?= $form->field($model, 'reCaptcha', [
-                'template' => '{input}',
-            ])->widget(
+        <?php if (!empty(Yii::$app->params['recaptcha.enabled'])): ?>
+            <?= $form->field($model, 'reCaptcha', ['template' => '{input}'])->widget(
                 \himiklab\yii2\recaptcha\ReCaptcha3::className(),
                 [
                     'siteKey' => Yii::$app->params['recaptcha.siteKey'],
                     'action' => 'login',
                 ]
             ) ?>
-            <?php endif; ?>
+        <?php endif; ?>
+        <?= Html::submitButton('Masuk', ['class' => 'btn btn-primary btn-block', 'name' => 'login-button']) ?>
 
-            <div class="row">
-                <div class="col-xs-8">
-                    <?= $form->field($model, 'rememberMe')->checkbox() ?>
-                </div>
-                <!-- /.col -->
-                <div class="col-xs-4">
-                    <?= Html::submitButton('Sign in', ['class' => 'btn btn-primary btn-block btn-flat', 'name' => 'login-button']) ?>
-                </div>
-                <!-- /.col -->
-            </div>
-
-
-            <?php ActiveForm::end(); ?>
-
-
-            <!-- /.social-auth-links -->
-
-        </div>
-        <!-- /.login-box-body -->
-    </div><!-- /.login-box -->
-    <!-- <h6><p><center>Badan Pengawas Pemilu</center></p></h6> -->
-
-</div>
+        <?php ActiveForm::end(); ?>
+    </div>
+</main>

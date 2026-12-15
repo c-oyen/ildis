@@ -26,7 +26,6 @@ $this->registerJs($this->render('_script.js'));
 $animateIcon = ' <i class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></i>';
 ?>
 <div class="auth-item-view">
-    <h1><?=Html::encode($this->title);?></h1>
     <p>
         <?=Html::a(Yii::t('rbac-admin', 'Update'), ['update', 'id' => $model->name], ['class' => 'btn btn-primary']);?>
         <?=Html::a(Yii::t('rbac-admin', 'Delete'), ['delete', 'id' => $model->name], [
@@ -63,12 +62,12 @@ DetailView::widget([
             <?=Html::a('&gt;&gt;' . $animateIcon, ['assign', 'id' => $model->name], [
     'class' => 'btn btn-success btn-assign',
     'data-target' => 'available',
-    'title' => Yii::t('rbac-admin', 'Assign'),
+    'title' => 'Tambahkan',
 ]);?><br><br>
             <?=Html::a('&lt;&lt;' . $animateIcon, ['remove', 'id' => $model->name], [
     'class' => 'btn btn-danger btn-assign',
     'data-target' => 'assigned',
-    'title' => Yii::t('rbac-admin', 'Remove'),
+    'title' => 'Keluarkan',
 ]);?>
         </div>
         <div class="col-sm-5">

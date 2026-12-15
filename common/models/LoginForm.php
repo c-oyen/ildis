@@ -3,7 +3,7 @@ namespace common\models;
 
 use Yii;
 use yii\base\Model;
-use common\components\AuthDebugLogger;
+use common\components\AuthLogger;
 use common\components\LoginThrottleService;
 
 class LoginForm extends Model
@@ -72,7 +72,7 @@ class LoginForm extends Model
                         'failed_attempts' => $failedLogins,
                     ]);
                 } else {
-                    $this->addError($attribute, "Kesalahan username atau password.");
+                    $this->addError($attribute, "Nama pengguna atau kata sandi salah.");
                     $this->noteAuthFailure('invalid_password', [
                         'failed_attempts' => $failedLogins,
                     ]);
@@ -82,14 +82,28 @@ class LoginForm extends Model
             }
         } else {
             LoginThrottleService::incrementFailedAttempt($this->username);
-            $this->addError($attribute, "Kesalahan username atau password.");
+            $this->addError($attribute, "Nama pengguna atau kata sandi salah.");
             $this->noteAuthFailure('user_not_found');
         }
     }
 
-    public function login()
+    /** The user, when name and password are right; every failure is logged. */
+    public function authenticate(): ?User
     {
         if ($this->validate()) {
+            return $this->getUser();
+        }
+        if ($this->_authFailureReason === null) {
+            $this->noteAuthFailure('validation_failed');
+        }
+        $this->flushAuthFailureLog();
+
+        return null;
+    }
+
+    public function login()
+    {
+        if ($this->authenticate() !== null) {
             $duration = $this->rememberMe ? self::REMEMBER_ME_DURATION : 0;
             if (Yii::$app->user->login($this->getUser(), $duration)) {
                 return true;
@@ -100,19 +114,13 @@ class LoginForm extends Model
             ]);
             $this->flushAuthFailureLog();
 
-            return false;
         }
-
-        if ($this->_authFailureReason === null) {
-            $this->noteAuthFailure('validation_failed');
-        }
-        $this->flushAuthFailureLog();
 
         return false;
     }
 
     /**
-     * Records failure reason; written to auth.log once per login attempt when YII_DEBUG is on.
+     * Records failure reason; written to auth.log once per login attempt.
      */
     protected function noteAuthFailure(string $reason, array $extra = []): void
     {
@@ -121,7 +129,7 @@ class LoginForm extends Model
     }
 
     /**
-     * Writes auth diagnostics when YII_DEBUG is enabled.
+     * Writes the failure to auth.log.
      */
     protected function flushAuthFailureLog(): void
     {
@@ -131,7 +139,7 @@ class LoginForm extends Model
 
         $user = $this->getUser();
 
-        AuthDebugLogger::log('backend_login_failed', array_merge([
+        AuthLogger::log('backend_login_failed', array_merge([
             'reason' => $this->_authFailureReason,
             'username' => $this->username,
             'errors' => $this->getErrors(),

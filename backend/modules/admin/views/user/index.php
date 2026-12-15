@@ -32,20 +32,20 @@ $this->params['breadcrumbs'][] = $this->title;
             'layout' => "{items}\n{summary}\n{pager}",
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
-                'username',
+                ['attribute' => 'username', 'label' => 'Nama pengguna'],
                 'email:email',
                 [
                     'attribute' => 'status',
-                    'filter' => [10 => 'Active', 0 => 'Non Aktif'],
+                    'filter' => [10 => 'Aktif', 0 => 'Nonaktif'],
                     'format' => 'raw',
                     'options' => [
                         'width' => '100px',
                     ],
                     'value' => function ($data) {
                         if ($data->status == 10)
-                            return "<span class='label label-primary'>" . 'Active' . "</span>";
+                            return "<span class='label label-primary'>" . 'Aktif' . "</span>";
                         else
-                            return "<span class='label label-warning'>" . 'Non AKtif' . "</span>";
+                            return "<span class='label label-warning'>" . 'Nonaktif' . "</span>";
                     }
                 ],             
             [
@@ -56,7 +56,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     
                     'view' => function ($url, $model) {
                         $url = Url::to(['view', 'id' => $model->id]);
-                        return Html::a('<span class="fa fa-eye"></span>', $url, ['title' => 'view','class'=>'btn btn-primary btn-sm']);
+                        return Html::a('<span class="fa fa-eye"></span>', $url, ['title' => 'Lihat','class'=>'btn btn-primary btn-sm']);
                     },
                     
                     // 'activate' => function($url, $model) {
@@ -115,7 +115,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'reset' => function ($url, $model) {
                         $url = Url::to(['password-reset', 'id' => $model->id]);
                         return Html::a('<span class="fa fa-pencil-square-o">', $url, [
-                            'title'        => 'reset password',
+                            'title'        => 'Reset password',
                             'class' => 'btn btn-danger btn-sm',
                             'data-confirm' => Yii::t('yii', 'Yakin mereset password user ini?'),
                             'data-method'  => 'post',
@@ -123,7 +123,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         }, 
                     'access' => function ($url, $model) {
                         $url = Url::to(['assignment/view', 'id' => $model->id]);
-                        return Html::a('<span class="fa fa-key"></span>', $url, ['title' => 'view','class'=>'btn btn-default btn-sm']);
+                        return Html::a('<span class="fa fa-key"></span>', $url, ['title' => 'Atur hak akses','class'=>'btn btn-default btn-sm']);
                     },                        
 
                 ],                    

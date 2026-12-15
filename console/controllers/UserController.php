@@ -2,6 +2,7 @@
 
 namespace console\controllers;
 
+use common\components\PasswordPolicy;
 use common\models\User;
 use Yii;
 use yii\console\Controller;
@@ -35,6 +36,15 @@ class UserController extends Controller
         ]);
     }
 
+    /** Emergency exit when mail is down: passwords alone work again until a superadmin switches the step back on. */
+    public function actionDisableLoginLink()
+    {
+        \common\components\LoginLink::setEnabled(false);
+        Console::output('Login dengan tautan email dimatikan. Aktifkan lagi di /administrasi/keamanan setelah email berfungsi.');
+
+        return ExitCode::OK;
+    }
+
     public function actionCreate()
     {
         if ($this->nonInteractive) {
@@ -50,8 +60,9 @@ class UserController extends Controller
                 Console::error('--role is required in non-interactive mode.');
                 return ExitCode::UNSPECIFIED_ERROR;
             }
-            if (strlen($this->password) < 8) {
-                Console::error('Password must be at least 8 characters long.');
+            $problem = PasswordPolicy::problem($this->password, (string) $this->username);
+            if ($problem !== null) {
+                Console::error($problem);
                 return ExitCode::UNSPECIFIED_ERROR;
             }
             $username = $this->username;
@@ -77,12 +88,9 @@ class UserController extends Controller
             $password = $this->prompt('Password:', [
                 'required' => true,
                 'mask' => '*',
-                'validator' => function ($input, &$error) {
-                    if (strlen($input) < 8) {
-                        $error = 'Password must be at least 8 characters long.';
-                        return false;
-                    }
-                    return true;
+                'validator' => function ($input, &$error) use ($username) {
+                    $error = PasswordPolicy::problem($input, $username);
+                    return $error === null;
                 },
             ]);
 
