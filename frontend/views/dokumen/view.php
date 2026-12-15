@@ -1,537 +1,218 @@
 <?php
 
-use yii\helpers\Html;
-use yii\widgets\DetailView;
-use frontend\models\PeraturanTerkait;
-use frontend\models\DokumenTerkait;
+use common\components\LazyImage;
 use frontend\models\DataLampiran;
-use frontend\models\DataStatus;
-use frontend\models\HasilUjiMateri;
 use frontend\models\DataPengarang;
 use frontend\models\DataSubyek;
-/* @var $this yii\web\View */
-/* @var $model frontend\models\Dokumen */
-
-$this->title = $model->judul ?? $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Dokumens', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
-$this->registerMetaTag(['name' => 'description', 'content' => mb_strimwidth(strip_tags($model->abstrak ?? $model->judul ?? ''), 0, 160, '...')]);
-?>
-
-<section class="page-title-section bg-img cover-background" data-overlay-dark="7" data-background="img/banner/bg1.jpg">
-    <div class="container">
-        <h1><?= Html::encode($model->judul ?? 'Detail Dokumen') ?></h1>
-        <ul class="text-center">
-            <li><?= Html::a('Home', ['/']); ?></li>
-            <li>
-                <span class="active"><?= Html::encode($model->judul ?? 'Detail') ?></span>
-            </li>
-        </ul>
-    </div>
-</section>
-<!-- end page title section -->
-
-<!-- start blog detail section -->
-<section class="blogs">
-    <div class="container">
-        <div class="widget search">
-
-            <div class="input-group mb-3">
-                <input type="text" class="form-control" placeholder="cari dokumen hukum lain..." aria-label="Recipient's username" aria-describedby="button-addon2">
-                <div class="input-group-append">
-                    <button class="btn btn-primary" type="button" id="button-addon2"><span class="ti-search"></span></button>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <!--  start blog left-->
-
-            <div class="col-lg-8 col-md-12 sm-margin-50px-bottom">
-                <div class="posts">
-                    <!--  start post-->
-
-                    <div class="content">
-                        <div class="blog-list-simple-text post-meta margin-20px-bottom">
-                            <div class="post-title">
-                                <h5><?= $model->judul; ?></h5>
-                            </div>
-                        </div>
-                        <div class="row align-items-end">
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Tempat Terbit<br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->tempat_terbit; ?></span>
-                            </div>
-
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Tanggal Penetapan <br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->tanggal_penetapan; ?></span>
-                            </div>
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Tanggal Pengundangan<br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->tanggal_pengundangan; ?></span>
-                            </div>
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Sumber<br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->sumber; ?></span>
-                            </div>
-
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Urusan Pemerintahan<br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->urusan_pemerintahan; ?></span>
-                            </div>
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Bidang Hukum<br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->bidang_hukum; ?></span>
-                            </div>
-
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Bahasa<br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->bahasa; ?></span>
-                            </div>
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Pemrakarsa<br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->pemrakarsa; ?></span>
-                            </div>
-                            <div class="col-lg-6 col-md-6 mb-3">
-                                Penandatanganan<br>
-                                <span class="text-extra-dark-gray font-weight-600"><?= $model->penandatanganan; ?></span>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-end">
-
-                            <div class="col-lg-12 col-md-12 mt-3">
-                                <span class="text-extra-dark-gray font-weight-600">Peraturan Terkait</span><br>
-                                <?php
-                                $peraturanterkait = PeraturanTerkait::find()->where(['id_dokumen' => $model->id])->all();
-
-                                if (!empty($peraturanterkait)) {
-                                    echo '<ul>';
-                                    foreach ($peraturanterkait as  $data) {
-                                        echo '<li class="list-group-item">' . $data['status_perter'];
-                                        echo ' : ';
-                                        //echo $data->getJudul($data['peraturan_terkait']);
-                                        echo Html::a($data->getJudul($data['peraturan_terkait']), ['/dokumen/view', 'id' => $data->peraturan_terkait], ['class' => 'text-primary', 'title' => 'lihat detail']);
-                                        echo '</li>';
-                                        # code...
-                                    }
-                                } else {
-                                    echo '<span class="text-extra-dark-gray font-weight-600">Data Tidak Tersedia</span>';
-                                }
-                                echo '</ul>';
-                                ?>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-end">
-                            <div class="col-lg-12 col-md-12 mt-4">
-                                <span class="text-extra-dark-gray font-weight-600">Dokumen Terkait</span><br>
-                                <?php
-                                $dokumenterkait = DokumenTerkait::find()->where(['id_dokumen' => $model->id])->all();
-
-                                if (!empty($dokumenterkait)) {
-                                    foreach ($dokumenterkait as  $data) {
-                                        //echo $data['document_terkait'];
-                                        echo Html::a($data['document_terkait'], ['/dokumen/download', 'id' => $data->document_terkait], ['class' => 'btn btn-secondary btn-sm mb-2 btn-hover-primary', 'title' => 'download file']);
-
-                                        echo '<br>';
-                                        # code...
-                                    }
-                                } else {
-                                    echo '<span class="text-extra-dark-gray font-weight-600">Data belum Tersedia</span>';
-                                }
-                                // echo '</ul>';
-
-                                ?>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-end">
-                            <div class="col-lg-12 col-md-12 mt-4">
-                                <span class="text-extra-dark-gray font-weight-600">Hasil Uji Materi</span><br>
-                                <?php
-                                $ujimateri = HasilUjiMateri::find()->where(['id_dokumen' => $model->id])->all();
-
-                                if (!empty($ujimateri)) {
-                                    foreach ($ujimateri as  $data) {
-                                        //echo $data['document_terkait'];
-                                        echo Html::a($data['hasil_uji_materi'], ['/dokumen/download', 'id' => $data->hasil_uji_materi], ['class' => 'btn btn-secondary btn-sm mb-2 btn-hover-primary', 'title' => 'download file']);
-
-                                        echo '<br>';
-                                        # code...
-                                    }
-                                } else {
-                                    echo '<span class="text-extra-dark-gray font-weight-600">Data belum Tersedia</span>';
-                                }
-                                // echo '</ul>';
-
-                                ?>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-end">
-                            <div class="col-lg-12 col-md-12 mt-4">
-<?php
-
+use frontend\models\Dokumen;
+use yii\helpers\Html;
+use yii\helpers\Json;
 use yii\helpers\Url;
-// The original file already uses yii\helpers\Html, frontend\models\DataLampiran, frontend\models\DataPengarang, frontend\models\DataSubyek
-// So no need to re-declare them here.
 
 /* @var $this yii\web\View */
-/* @var $model frontend\models\Dokumen */
+/* @var $model Dokumen */
+/* @var $keywords string[] */
+/* @var $documentStats array{views: int, downloads: int} */
 
+$type = (int) $model->tipe_dokumen;
+$date = static fn ($value) => $value ? Yii::$app->formatter->asDate(substr($value, 0, 10), 'long') : null;
+
+$lists = [
+    Dokumen::TYPE_PERATURAN => [Yii::t('app', 'Peraturan'), '/dokumen/peraturan'],
+    Dokumen::TYPE_MONOGRAFI => [Yii::t('app', 'Monografi Hukum'), '/dokumen/monografi'],
+    Dokumen::TYPE_ARTIKEL => [Yii::t('app', 'Artikel Hukum'), '/dokumen/artikel'],
+    Dokumen::TYPE_PUTUSAN => [Yii::t('app', 'Putusan'), '/dokumen/putusan'],
+];
+[$listName, $listRoute] = $lists[$type] ?? [Yii::t('app', 'Dokumen Hukum'), '/dokumen/index'];
+
+// Facts per type; empty ones are left out
+$legalDates = $type === Dokumen::TYPE_PERATURAN ? [Yii::t('app', 'Tanggal penetapan'), Yii::t('app', 'Tanggal pengundangan')] : [];
+$facts = match ($type) {
+    Dokumen::TYPE_PERATURAN => [
+        Yii::t('app', 'Nomor') => $model->nomor_peraturan,
+        Yii::t('app', 'Tahun') => $model->tahun_terbit,
+        Yii::t('app', 'Tanggal penetapan') => $date($model->tanggal_penetapan),
+        Yii::t('app', 'Tanggal pengundangan') => $date($model->tanggal_pengundangan),
+        Yii::t('app', 'Tempat penetapan') => $model->tempat_terbit,
+        Yii::t('app', 'Penanda tangan') => $model->penandatanganan,
+        Yii::t('app', 'Pemrakarsa / TEU Badan') => $model->pemrakarsa ?: $model->teu,
+        Yii::t('app', 'Sumber') => $model->sumber,
+    ],
+    Dokumen::TYPE_MONOGRAFI => [
+        Yii::t('app', 'Tahun') => $model->tahun_terbit,
+        Yii::t('app', 'Penerbit') => $model->penerbit,
+        Yii::t('app', 'Tempat terbit') => $model->tempat_terbit,
+        'ISBN' => $model->isbn,
+        Yii::t('app', 'Nomor panggil') => $model->nomor_panggil,
+        Yii::t('app', 'Deskripsi fisik') => $model->deskripsi_fisik,
+        Yii::t('app', 'Anotasi') => $model->sumber,
+    ],
+    Dokumen::TYPE_PUTUSAN => [
+        Yii::t('app', 'Nomor putusan') => $model->nomor_peraturan,
+        Yii::t('app', 'Lembaga peradilan') => $model->lembaga_peradilan,
+        Yii::t('app', 'Tingkat proses') => $model->sub_klasifikasi,
+        Yii::t('app', 'Klasifikasi perkara') => $model->klasifikasi,
+        Yii::t('app', 'Amar putusan') => $model->amar_status,
+        Yii::t('app', 'Tanggal musyawarah') => $date($model->tanggal_penetapan),
+        Yii::t('app', 'Tanggal dibacakan') => $date($model->tanggal_dibacakan),
+    ],
+    default => [
+        Yii::t('app', 'Tahun') => $model->tahun_terbit,
+        Yii::t('app', 'Tempat terbit') => $model->tempat_terbit,
+        Yii::t('app', 'Sumber') => $model->sumber,
+    ],
+} + [
+    Yii::t('app', 'Bidang hukum') => $model->bidang_hukum,
+    Yii::t('app', 'Bahasa') => $model->bahasa,
+];
+// Legal dates of a regulation always show; "-" says the date is not known
+$facts = array_filter(
+    $facts,
+    static fn ($value, $label) => (trim((string) $value) !== '' && $value !== '-') || in_array($label, $legalDates, true),
+    ARRAY_FILTER_USE_BOTH
+);
+
+$files = DataLampiran::find()->where(['id_dokumen' => $model->id])->orderBy(['urutan' => SORT_ASC, 'id' => SORT_ASC])->all();
+$downloads = array_filter(array_column($files, 'dokumen_lampiran'));
+$authors = DataPengarang::find()->where(['id_dokumen' => $model->id])->all();
+$subjects = array_filter(array_unique(DataSubyek::find()->select('subyek')->where(['id_dokumen' => $model->id])->column()));
+
+// Search engines and social media
 $this->title = $model->judul;
-
-// --- SEO Metatags & Open Graph ---
-$baseUrl = Url::to(['/'], true);
-$currentUrl = Url::to(['/dokumen/view', 'id' => $model->id, 'slug' => $model->getUrlSlug()], true);
-$desc = !empty($model->abstrak) ? strip_tags($model->abstrak) : $model->judul;
-$desc = mb_strimwidth($desc, 0, 160, "...");
-
-$this->registerMetaTag(['name' => 'description', 'content' => $desc]);
-
-// Open Graph
-$this->registerMetaTag(['property' => 'og:title', 'content' => $this->title]);
-$this->registerMetaTag(['property' => 'og:description', 'content' => $desc]);
-$this->registerMetaTag(['property' => 'og:type', 'content' => 'article']);
-$this->registerMetaTag(['property' => 'og:url', 'content' => $currentUrl]);
-if (!empty($model->gambar_sampul)) {
-    $this->registerMetaTag(['property' => 'og:image', 'content' => $baseUrl . 'common/dokumen/' . $model->gambar_sampul]);
+$url = Url::to(['/dokumen/view', 'id' => $model->id, 'slug' => $model->getUrlSlug()], true);
+$this->params['canonical'] = $url;
+$summary = mb_strimwidth($model->judul, 0, 160, '...');
+$this->registerMetaTag(['name' => 'description', 'content' => $summary], 'description');
+if ($keywords) {
+    $this->registerMetaTag(['name' => 'keywords', 'content' => implode(', ', $keywords)]);
 }
-
-// Twitter
-$this->registerMetaTag(['name' => 'twitter:card', 'content' => 'summary_large_image']);
-$this->registerMetaTag(['name' => 'twitter:title', 'content' => $this->title]);
-$this->registerMetaTag(['name' => 'twitter:description', 'content' => $desc]);
-
-$this->params['breadcrumbs'][] = ['label' => 'Dokumen', 'url' => ['index']];
-$this->params['breadcrumbs'][] = Html::encode($this->title);
+$social = ['og:title' => $model->judul, 'og:description' => $summary, 'og:type' => 'article', 'og:url' => $url];
+if ($model->gambar_sampul) {
+    $social['og:image'] = Url::to('@web/common/dokumen/' . rawurlencode($model->gambar_sampul), true);
+}
+foreach ($social as $property => $value) {
+    $this->registerMetaTag(['property' => $property, 'content' => $value], $property);
+}
+$breadcrumbs = Json::htmlEncode([
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => Yii::t('app', 'Beranda'), 'item' => Url::to(['/site/index'], true)],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => $listName, 'item' => Url::to([$listRoute], true)],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $model->judul, 'item' => $url],
+    ],
+]);
+$mainPdf = $downloads ? Url::to(['/dokumen/download', 'id' => reset($downloads), 'docId' => $model->id], true) : null;
+$legalForce = match ($model->status) {
+    'Berlaku' => 'https://schema.org/InForce',
+    'Tidak Berlaku' => 'https://schema.org/NotInForce',
+    default => null,
+};
 ?>
+<?= Html::script($breadcrumbs, ['type' => 'application/ld+json']) ?>
+<?php if ($type === Dokumen::TYPE_PERATURAN): ?>
+    <?= Html::script(Json::htmlEncode(array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Legislation',
+        'name' => $model->judul,
+        'url' => $url,
+        'inLanguage' => 'id', // the document itself, not the interface
+        'legislationType' => $model->jenis_peraturan ?: null,
+        'legislationIdentifier' => $model->nomor_peraturan,
+        'legislationDate' => $model->tanggal_penetapan ? substr($model->tanggal_penetapan, 0, 10) : null,
+        'datePublished' => $model->tanggal_pengundangan ? substr($model->tanggal_pengundangan, 0, 10) : null,
+        'legislationLegalForce' => $legalForce,
+        'legislationResponsible' => ($model->pemrakarsa ?: $model->teu) ? ['@type' => 'GovernmentOrganization', 'name' => $model->pemrakarsa ?: $model->teu] : null,
+        'legislationJurisdiction' => ['@type' => 'AdministrativeArea', 'name' => 'Indonesia'],
+        'keywords' => $subjects ? implode(', ', $subjects) : null,
+        'encoding' => $mainPdf && preg_match('/\.pdf$/i', reset($downloads)) ? ['@type' => 'MediaObject', 'encodingFormat' => 'application/pdf', 'contentUrl' => $mainPdf] : null,
+    ])), ['type' => 'application/ld+json']) ?>
+<?php endif; ?>
 
-<div class="dokumen-view-wrapper" style="background-color: #f8fafc; min-height: 100vh; padding: 100px 0 40px 0;">
-    <div class="container">
-        <div class="row">
-            <!-- Main Content Area -->
-            <div class="col-lg-8">
-                <div class="bg-white rounded-4 shadow-sm p-4 p-md-5 mb-4">
-                    <!-- Heading Section -->
-                    <div class="mb-5">
-                        <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill font-weight-600">
-                                <?= Html::encode($model->jenis_peraturan ?: 'Dokumen') ?>
-                            </span>
-                            <?php if ($model->status): ?>
-                                <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill font-weight-600">
-                                    <?= Html::encode($model->status) ?>
-                                </span>
-                            <?php endif; ?>
-                        </div>
-                        <h1 class="h3 font-weight-700 text-dark-blue mb-0">
-                            <?= Html::encode($model->judul) ?>
-                        </h1>
-                    </div>
+<article class="container page">
+    <header class="page-header page-header--doc">
+        <nav aria-label="<?= Yii::t('app', 'Posisi halaman') ?>">
+            <ol class="breadcrumb">
+                <li><?= Html::a(Yii::t('app', 'Beranda'), ['/site/index']) ?></li>
+                <li><?= Html::a($listName, [$listRoute]) ?></li>
+            </ol>
+        </nav>
+        <p class="doc__meta">
+            <span><?= Html::encode($model->jenis_peraturan ?: $listName) ?></span>
+            <?php if ($type === Dokumen::TYPE_PERATURAN && in_array($model->status, ['Berlaku', 'Tidak Berlaku'], true)): ?>
+                <span class="status status--<?= $model->status === 'Berlaku' ? 'on' : 'off' ?>">
+                    <?= $model->status === 'Berlaku' ? Yii::t('app', 'Berlaku') : Yii::t('app', 'Tidak Berlaku') ?>
+                </span>
+            <?php endif; ?>
+        </p>
+        <h1><?= Html::encode($model->judul) ?></h1>
+        <?= $this->render('_counts', $documentStats) ?>
+    </header>
 
-                    <!-- Metadata Grid -->
-                    <div class="row g-4 mb-5">
-                        <?php if ($model->nomor_peraturan): ?>
-                        <div class="col-sm-6">
-                            <label class="text-muted small text-uppercase font-weight-700 mb-1 d-block tracking-wider">Nomor</label>
-                            <div class="text-dark font-weight-600"><?= Html::encode($model->nomor_peraturan) ?></div>
-                        </div>
-                        <?php endif; ?>
-                        
-                        <div class="col-sm-6">
-                            <label class="text-muted small text-uppercase font-weight-700 mb-1 d-block tracking-wider">Tahun Terbit</label>
-                            <div class="text-dark font-weight-600"><?= Html::encode($model->tahun_terbit ?: '-') ?></div>
-                        </div>
+    <div class="split split--end">
+        <div class="stack">
+            <section class="card">
+                <h2><?= Yii::t('app', 'Rincian') ?></h2>
+                <dl class="facts">
+                    <?php foreach ($facts as $label => $value): ?>
+                        <div><dt><?= $label ?></dt><dd><?= Html::encode($value ?? '-') ?></dd></div>
+                    <?php endforeach; ?>
+                </dl>
+            </section>
 
-                        <?php if ($model->tanggal_penetapan): ?>
-                        <div class="col-sm-6">
-                            <label class="text-muted small text-uppercase font-weight-700 mb-1 d-block tracking-wider">Tanggal</label>
-                            <div class="text-dark font-weight-600"><?= \common\components\DateHelper::formatIndonesian($model->tanggal_penetapan) ?></div>
-                        </div>
-                        <?php endif; ?>
+            <?= $this->render('_pdf-preview', ['files' => $downloads, 'abstract' => $model->abstrak, 'title' => $model->judul]) ?>
 
-                        <div class="col-sm-6">
-                            <label class="text-muted small text-uppercase font-weight-700 mb-1 d-block tracking-wider">Tempat Terbit</label>
-                            <div class="text-dark font-weight-600"><?= Html::encode($model->tempat_terbit ?: '-') ?></div>
-                        </div>
-                        
-                        <div class="col-sm-6">
-                            <label class="text-muted small text-uppercase font-weight-700 mb-1 d-block tracking-wider">Bahasa</label>
-                            <div class="text-dark font-weight-600"><?= Html::encode($model->bahasa ?: '-') ?></div>
-                        </div>
+            <?php if ($type === Dokumen::TYPE_PERATURAN): ?>
+                <?= $this->render('_status-matrix', ['model' => $model]) ?>
+            <?php endif; ?>
 
-                        <div class="col-sm-6">
-                            <label class="text-muted small text-uppercase font-weight-700 mb-1 d-block tracking-wider">Bidang Hukum</label>
-                            <div class="text-dark font-weight-600"><?= Html::encode($model->bidang_hukum ?: '-') ?></div>
-                        </div>
-                    </div>
-
-                    <hr class="border-light-gray my-5">
-
-                    <!-- Relation Sections -->
-                    <div class="space-y-5">
-                        <!-- Technical Information -->
-                        <div class="row g-4">
-                            <div class="col-md-6">
-                                <h4 class="h6 font-weight-700 text-uppercase mb-3 tracking-wide">T.E.U Badan</h4>
-                                <?php
-                                $teu = DataPengarang::find()->where(['id_dokumen' => $model->id])->all();
-                                if (!empty($teu)): ?>
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-borderless align-middle mb-0 teu-table">
-                                            <tbody class="small">
-                                                <?php foreach ($teu as $data): ?>
-                                                    <tr class="border-bottom border-light">
-                                                        <td class="ps-0 py-2 font-weight-600"><?= Html::encode($data->namaPengarang->name) ?></td>
-                                                        <td class="py-2 text-muted"><?= Html::encode($data->tipePengarang->name) ?></td>
-                                                    </tr>
-                                                <?php endforeach; ?>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                <?php else: ?>
-                                    <span class="text-muted italic small">Tidak ada data</span>
-                                <?php endif; ?>
-                            </div>
-                            <div class="col-md-6">
-                                <h4 class="h6 font-weight-700 text-uppercase mb-3 tracking-wide">Subjek</h4>
-                                <?php
-                                $subjek = DataSubyek::find()->where(['id_dokumen' => $model->id])->all();
-                                if (!empty($subjek)): ?>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <?php foreach ($subjek as $data): ?>
-                                            <span class="badge bg-light text-dark border px-3 py-2 font-weight-500 rounded-pill subjek-badge">
-                                                <?= Html::encode($data->subyek) ?>
-                                            </span>
-                                        <?php endforeach; ?>
-                                    </div>
-                                <?php else: ?>
-                                    <span class="text-muted italic small">Tidak ada data</span>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sidebar -->
-            <div class="col-lg-4">
-                <div class="sticky-top" style="top: 100px;">
-                    <!-- Attachments Card -->
-                    <div class="bg-white rounded-4 shadow-sm p-4 mb-4">
-                        <h4 class="h6 font-weight-700 mb-4 d-flex align-items-center gap-2">
-                            <i class="ti-download text-primary"></i> Lampiran & Berkas
-                        </h4>
-                        <div class="d-grid gap-2">
-                            <?php
-                            $lampiran = DataLampiran::find()->where(['id_dokumen' => $model->id])->all();
-                            if (!empty($lampiran)): 
-                                foreach ($lampiran as $data):
-                                    $fileName = $data['dokumen_lampiran'];
-                                ?>
-                                    <?= Html::a(
-                                        '<i class="ti-file lampiran-link__icon" aria-hidden="true"></i><span class="lampiran-link__name">' . Html::encode($fileName) . '</span>',
-                                        ['/common/dokumen/' . $data->dokumen_lampiran],
-                                        [
-                                            'class' => 'lampiran-link btn btn-outline-primary font-weight-600 rounded-3 py-2 px-3',
-                                            'target' => '_blank',
-                                            'title' => Html::encode($fileName),
-                                        ]
-                                    ) ?>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-
-                            <?php if (!empty($model->abstrak)): ?>
-                                <?= Html::a(
-                                    '<i class="ti-book" style="font-size: 1.1rem; margin-right: 8px;"></i> <span style="font-weight: 500; font-size: 15px;">Lihat Abstrak</span>',
-                                    ['/common/dokumen/' . $model->abstrak],
-                                    [
-                                        'class' => 'btn w-100 d-flex align-items-center justify-content-center mb-2',
-                                        'style' => 'background-color: #1e264c; color: #ffffff; border-radius: 12px; padding: 12px 20px; border: none; box-shadow: none; transition: background-color 0.2s ease;',
-                                        'onmouseover' => 'this.style.backgroundColor="#161d3a"',
-                                        'onmouseout' => 'this.style.backgroundColor="#1e264c"',
-                                        'target' => '_blank',
-                                        'title' => 'Lihat Abstrak'
-                                    ]
-                                ) ?>
-                            <?php endif; ?>
-
-                            <?php if (empty($lampiran) && empty($model->abstrak)): ?>
-                                <div class="text-center py-4 text-muted small italic border border-dashed rounded-3">
-                                    Tidak ada berkas tersedia
+            <?php if ($authors || $subjects): ?>
+                <section class="card">
+                    <?php if ($authors): ?>
+                        <h2><?= Yii::t('app', 'Tajuk entri utama') ?></h2>
+                        <dl class="facts">
+                            <?php foreach ($authors as $author): ?>
+                                <div>
+                                    <dt><?= Html::encode($author->tipePengarang?->name) ?></dt>
+                                    <dd><?= Html::encode($author->namaPengarang?->name) ?></dd>
                                 </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-
-                    <!-- Additional Info Card -->
-                    <div class="bg-white rounded-4 shadow-sm p-4 mb-4">
-                        <h4 class="h6 font-weight-700 mb-4">Informasi Tambahan</h4>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="text-muted small text-uppercase font-weight-700 mb-1 d-block tracking-wider">Sumber</label>
-                                <p class="text-dark small mb-0"><?= Html::encode($model->sumber ?: '-') ?></p>
-                            </div>
-                            <div>
-                                <label class="text-muted small text-uppercase font-weight-700 mb-1 d-block tracking-wider">Penerbit</label>
-                                <p class="text-dark small mb-0"><?= Html::encode($model->penerbit ?: '-') ?></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <?php endforeach; ?>
+                        </dl>
+                    <?php endif; ?>
+                    <?php if ($subjects): ?>
+                        <h2><?= Yii::t('app', 'Subjek') ?></h2>
+                        <ul class="tags">
+                            <?php foreach ($subjects as $subject): ?>
+                                <li><?= Html::a(Html::encode($subject), ['/dokumen/index', 'DokumenSearch' => ['subyek' => $subject]]) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </section>
+            <?php endif; ?>
         </div>
+
+        <aside class="card sticky">
+            <?php if ($model->gambar_sampul): ?>
+                <?= LazyImage::img('@web/common/dokumen/' . rawurlencode($model->gambar_sampul), ['class' => 'cover', 'alt' => '']) ?>
+            <?php endif; ?>
+            <h2><?= Yii::t('app', 'Unduh berkas') ?></h2>
+            <?php if (!$downloads && !$model->abstrak): ?>
+                <p class="empty"><?= Yii::t('app', 'Berkas belum tersedia.') ?></p>
+            <?php endif; ?>
+            <ul class="files">
+                <?php foreach ($downloads as $file): ?>
+                    <li><?= Html::a(
+                        '<i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> <span>' . Html::encode($file) . '</span>',
+                        ['/dokumen/download', 'id' => $file, 'docId' => $model->id]
+                    ) ?></li>
+                <?php endforeach; ?>
+                <?php if ($model->abstrak): ?>
+                    <li><?= Html::a(
+                        '<i class="bi bi-file-earmark-text" aria-hidden="true"></i> <span>' . Yii::t('app', 'Abstrak') . '</span>',
+                        ['/dokumen/download', 'id' => $model->abstrak, 'docId' => $model->id]
+                    ) ?></li>
+                <?php endif; ?>
+            </ul>
+        </aside>
     </div>
-</div>
-
-<style>
-.space-y-3 > * + * { margin-top: 0.75rem !important; }
-.space-y-4 > * + * { margin-top: 1rem !important; }
-.space-y-5 > * + * { margin-top: 2rem !important; }
-.text-dark-blue { color: #1e293b; }
-.font-weight-600 { font-weight: 600; }
-.font-weight-700 { font-weight: 700; }
-.tracking-wide { letter-spacing: 0.025em; }
-.tracking-wider { letter-spacing: 0.05em; }
-.italic { font-style: italic; }
-.rounded-4 { border-radius: 1rem !important; }
-</style>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-end">
-                            <div class="col-lg-12 col-md-12 mt-4">
-                                <span class="text-extra-dark-gray font-weight-600">T.E.U BADAN</span><br>
-                                <table class="table">
-                                    <thead>
-                                        <tr class="active">
-                                            <th>Nama Pengarang</th>
-                                            <th>Tipe Pengarang</th>
-                                            <th>Jenis Pengarang</th>
-                                        </tr>
-                                    </thead>
-                                    <?php
-                                    $teu = DataPengarang::find()->where(['id_dokumen' => $model->id])->all();
-                                    if (!empty($teu)) {
-                                        echo '<tbody>';
-                                        foreach ($teu as  $data) {
-                                            //echo $data['document_terkait'];
-                                            echo '<tr><td>' . $data->namaPengarang->name . '</td>';
-                                            echo '<td>' . $data->tipePengarang->name . '</td>';
-                                            echo '<td>' . $data->jenisPengarang->name . '</td></tr>';
-                                        }
-                                        echo '</tbody>';
-                                    }
-                                    ?>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-end">
-                            <div class="col-lg-12 col-md-12 mt-4">
-                                <span class="text-extra-dark-gray font-weight-600">SUBJEK</span><br>
-                                <table class="table">
-                                    <thead>
-                                        <tr class="active">
-                                            <th>Nama Subjek</th>
-                                            <th>Tipe Subjek</th>
-                                            <th>Jenis Subjek</th>
-                                        </tr>
-                                    </thead>
-                                    <?php
-                                    $subjek = DataSubyek::find()->where(['id_dokumen' => $model->id])->all();
-                                    if (!empty($subjek)) {
-                                        echo '<tbody>';
-                                        foreach ($subjek as  $data) {
-
-                                            echo '<tr><td>' . $data->subyek . '</td>';
-                                            echo '<td>' . $data->tipe_subyek . '</td>';
-                                            echo '<td>' . $data->jenis_subyek . '</td></tr>';
-                                        }
-                                        echo '</tbody>';
-                                    }
-                                    ?>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!--  end blog left-->
-
-            <!--  start blog right-->
-            <div class="col-lg-4 col-md-12 padding-30px-left sm-padding-15px-left">
-                <div class="side-bar">
-
-
-
-                    <div class="shadow">
-                        <ul class="list-group mt-2">
-                            <li class="list-group-item text-center">JENIS DOKUMEN</li>
-                            <li class="list-group-item list-group-item-primary text-center"><strong><?= $model->bentuk_peraturan; ?></strong></li>
-                        </ul>
-                    </div>
-
-                    <div class="shadow">
-                        <ul class="list-group mt-2">
-                            <li class="list-group-item text-center">STATUS</li>
-                            <li class="list-group-item list-group-item-danger text-center"><strong><?= $model->status; ?></strong></li>
-                        </ul>
-                    </div>
-
-
-
-                    <div class="widget">
-                        <div class="widget-title margin-35px-bottom mt-4">
-                            <h3>Lampiran</h3>
-                        </div>
-                        <ul class="widget-list">
-                            <?php
-                            $lampiran = DataLampiran::find()->where(['id_dokumen' => $model->id])->all();
-
-                            if (!empty($lampiran)) {
-                                foreach ($lampiran as  $data) {
-                                    //echo '<li>'.$data['dokumen_lampiran'].'</li>';
-                                    echo Html::a($data['dokumen_lampiran'], ['/dokumen/download', 'id' => $data->dokumen_lampiran], ['class' => 'btn btn-secondary btn-sm mb-2 btn-hover-primary', 'title' => 'download file']);
-
-                                    # code...
-                                }
-                            }
-                            echo Html::a($model->abstrak, ['/dokumen/download', 'id' => $model->abstrak], ['class' => 'btn btn-secondary btn-sm mb-2 btn-hover-primary', 'title' => 'download file']);
-                            ?>
-
-                        </ul>
-                    </div>
-
-                    <div class="widget">
-                        <div class="widget-title margin-35px-bottom mt-4">
-                            <h3>Keterangan Status</h3>
-                        </div>
-                        <ul class="widget-list">
-                            <?php
-                            $status = DataStatus::find()->where(['id_dokumen' => $model->id])->all();
-
-                            if (!empty($status)) {
-
-                                foreach ($status as  $data) {
-                                    //echo '<li>'.$data['dokumen_lampiran'].'</li>';
-                                    //echo '<li>'.Html::a($data['status_peraturan'], ['/dokumen/download','id'=>$data->id_dokumen], ['title' => 'download file']).'</li>';
-                                    echo  '<span class="text-extra-dark-gray font-weight-600">' . $data['status_peraturan'] . '</span> ' . Html::a($data->getJudul($data['id_dokumen']), ['/dokumen/view', 'id' => $data->id_dokumen], ['class' => 'text-primary', 'title' => 'lihat detail']) . '<br><br>';
-
-                                    # code...
-                                }
-                                echo '</ul>';
-                            }
-                            ?>
-                        </ul>
-                    </div>
-
-                </div>
-            </div>
-            <!--  end blog right-->
-
-        </div>
-    </div>
-</section>
+</article>

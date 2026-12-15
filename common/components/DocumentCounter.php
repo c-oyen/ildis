@@ -48,7 +48,7 @@ class DocumentCounter
 
     public static function fileBelongsToDocument(int $documentId, string $filename): bool
     {
-        $doc = Dokumen::findOne($documentId);
+        $doc = Dokumen::findPublished($documentId);
         if ($doc === null) {
             return false;
         }

@@ -3,17 +3,21 @@
 namespace frontend\controllers;
 
 use Yii;
+use yii\helpers\Json;
+use yii\helpers\Url;
 use yii\web\Controller;
+use yii\web\Response;
 use yii\filters\VerbFilter;
-use yii\filters\AccessControl;
+use backend\models\FrontendConfig;
 use common\components\DocumentPopularityService;
+use common\components\StatistikService;
 use common\models\MasterKepuasan;
-use common\models\MemberForm;
 use common\models\SurveyKepuasan;
+use common\components\Agency;
+use frontend\models\Berita;
 use frontend\models\SurveyKepuasanForm;
 use common\models\VisitorStats;
-use frontend\models\ContactForm;
-use frontend\models\DokumenSearch;
+use frontend\models\Dokumen;
 
 
 class SiteController extends Controller
@@ -24,26 +28,9 @@ class SiteController extends Controller
     public function behaviors()
     {
         return [
-            'access' => [
-                'class' => AccessControl::className(),
-                'only' => ['logout', 'signup', 'profile'],
-                'rules' => [
-                    [
-                        'actions' => ['signup'],
-                        'allow' => true,
-                        'roles' => ['?'],
-                    ],
-                    [
-                        'actions' => ['logout', 'profile'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                    ],
-                ],
-            ],
             'verbs' => [
                 'class' => VerbFilter::className(),
                 'actions' => [
-                    'logout' => ['post'],
                     'survey-submit' => ['post'],
                 ],
             ],
@@ -56,16 +43,12 @@ class SiteController extends Controller
             'error' => [
                 'class' => 'yii\web\ErrorAction',
             ],
-            'captcha' => [
-                'class' => 'yii\captcha\CaptchaAction',
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
-            ],
         ];
     }
 
     public function actionIndex()
     {
-        $berita = \frontend\models\Berita::find()
+        $berita = Berita::find()
             ->where(['status' => 1])
             ->orderBy(['created_at' => SORT_DESC])
             ->limit(3)
@@ -73,49 +56,61 @@ class SiteController extends Controller
 
         return $this->render('index', [
             'berita' => $berita,
-            'popularDocuments' => DocumentPopularityService::getPopularDocuments(10),
+            'totals' => StatistikService::getTotalsByType(),
+            'statuses' => StatistikService::getPeraturanByStatus(),
+            'latest' => Dokumen::find()
+                ->where(['is_publish' => 1])
+                ->orderBy(['COALESCE(tanggal_penetapan, created_at)' => SORT_DESC, 'id' => SORT_DESC])
+                ->limit(6)
+                ->all(),
+            'popular' => DocumentPopularityService::getPopularDocuments(6),
         ]);
     }
 
 
     public function actionSekilasSejarah()
     {
-        return $this->render('sekilas-sejarah');
+        return $this->renderPage(FrontendConfig::SEJARAH, Yii::t('app', 'Sekilas Sejarah'));
     }
 
     public function actionDasarHukum()
     {
-        return $this->render('dasar-hukum');
+        return $this->renderPage(FrontendConfig::DASAR_HUKUM, Yii::t('app', 'Dasar Hukum'));
+    }
+
+    public function actionProfil()
+    {
+        return $this->renderPage(FrontendConfig::PROFIL, Yii::t('app', 'Profil'));
+    }
+
+    public function actionTugasFungsi()
+    {
+        return $this->renderPage(FrontendConfig::TUGAS, Yii::t('app', 'Tugas dan Fungsi'));
     }
 
     public function actionVisi()
     {
-        return $this->render('visi');
+        return $this->renderPage(FrontendConfig::VISI, Yii::t('app', 'Visi'));
     }
 
     public function actionMisi()
     {
-        return $this->render('misi');
+        return $this->renderPage(FrontendConfig::MISI, Yii::t('app', 'Misi'));
     }
 
     public function actionSto()
     {
-        return $this->render('struktur-organisasi');
+        return $this->renderPage(FrontendConfig::STRUKTUR_JDIH, Yii::t('app', 'Struktur Organisasi JDIH'), true);
     }
 
      public function actionStoinstansi()
     {
-        return $this->render('struktur-organisasi-jdihinstansi');
+        return $this->renderPage(FrontendConfig::STRUKTUR_UNIT, Yii::t('app', 'Struktur Biro/Bagian Hukum'), true);
     }
 
     public function actionSop()
     {
-        return $this->render('sop');
-    }
-
-    public function actionModalikm()
-    {
-        return $this->redirect(['site/survey']);
+        return $this->renderPage(FrontendConfig::SOP, Yii::t('app', 'Standar Operasional Prosedur'), true);
     }
 
     public function actionSurvey()
@@ -143,9 +138,9 @@ class SiteController extends Controller
     {
         $model = new SurveyKepuasanForm();
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', 'Terima kasih, survey Anda telah tersimpan.');
+            Yii::$app->session->setFlash('success', Yii::t('app', 'Terima kasih, survei Anda telah tersimpan.'));
         } else {
-            Yii::$app->session->setFlash('error', 'Survey gagal dikirim. ' . implode(' ', $model->getFirstErrors()));
+            Yii::$app->session->setFlash('error', Yii::t('app', 'Survei gagal dikirim.') . ' ' . implode(' ', $model->getFirstErrors()));
         }
 
         return $this->redirect(['site/survey']);
@@ -218,60 +213,57 @@ class SiteController extends Controller
 
     public function actionPengelola()
     {
-        return $this->render('pengelola');
+        return $this->renderPage(FrontendConfig::TIM_PENGELOLA, Yii::t('app', 'Tim Pengelola'));
     }
 
 
-
-    public function actionLogin()
-    {
-        if (!Yii::$app->user->isGuest) {
-            return $this->goHome();
-        }
-
-        $model = new MemberForm();
-        if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            Yii::$app->session->setFlash('success', 'Selamat Datang Di Website JDIH');
-            return $this->render('/profile/index', ['model' => $model]);
-        } else {
-            return $this->render('login', [
-                'model' => $model,
-            ]);
-        }
-    }
-
-    public function actionLogout()
-    {
-        Yii::$app->user->logout();
-        Yii::$app->session->setFlash('warning', 'anda telah logout dari web aplikasi kami');
-        return $this->goHome();
-    }
-
-    public function actionKontaks()
-    {
-        $model = new ContactForm();
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            if ($model->sendEmail(Yii::$app->params['adminEmail'])) {
-                Yii::$app->session->setFlash('success', 'Thank you for contacting us. We will respond to you as soon as possible.');
-            } else {
-                Yii::$app->session->setFlash('error', 'There was an error sending your message.');
-            }
-
-            return $this->refresh();
-        } else {
-            return $this->render('kontak', [
-                'model' => $model,
-            ]);
-        }
-    }
-
-    public function actionAbout()
-    {
-        return $this->render('about');
-    }
 
     public function actionKontak()
     {
         return $this->render('kontak');
+    }
+
+    public function actionPrivasi()
+    {
+        return $this->render('privasi');
+    }
+
+    /** Lets phones and browsers install the portal as an app. */
+    public function actionManifest()
+    {
+        $icon = static fn (string $name, string $size, string $purpose) => [
+            'src' => Agency::icon($name), 'sizes' => $size, 'type' => 'image/png', 'purpose' => $purpose,
+        ];
+        $manifest = [
+            'id' => Url::to(['/site/index']),
+            'name' => Agency::portalName(),
+            'short_name' => 'JDIH',
+            'description' => 'Jaringan Dokumentasi dan Informasi Hukum',
+            'lang' => 'id',
+            'start_url' => Url::to(['/site/index']),
+            'scope' => Url::to(['/site/index']),
+            'display' => 'minimal-ui', // keeps the back button; the portal is made of pages
+            'theme_color' => '#16224a',
+            'background_color' => '#e9eef8',
+            'icons' => [
+                $icon('icon-192.png', '192x192', 'any'),
+                $icon('icon-512.png', '512x512', 'any'),
+                $icon('icon-maskable-512.png', '512x512', 'maskable'),
+            ],
+        ];
+        $response = Yii::$app->response;
+        $response->format = Response::FORMAT_RAW;
+        $response->headers->set('Content-Type', 'application/manifest+json');
+        $response->content = Json::encode($manifest);
+
+        return $response;
+    }
+
+    /** A profile page whose text or image is managed in the admin (Profil Instansi). */
+    private function renderPage(int $configId, string $title, bool $isImage = false): string
+    {
+        $content = FrontendConfig::value($configId);
+
+        return $this->render('_page', ['title' => $title, $isImage ? 'image' : 'html' => $content]);
     }
 }

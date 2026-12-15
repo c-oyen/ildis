@@ -1,40 +1,54 @@
 <?php
 
-use yii\helpers\Html;
-use yii\helpers\Url;
+use frontend\models\DataLampiran;
 use yii\widgets\ListView;
 
-$this->title = 'Dokumen Hukum';
-$this->registerMetaTag(['name' => 'description', 'content' => 'Koleksi dokumen hukum Indonesia - cari dan telusuri peraturan, monografi, artikel, dan putusan pengadilan.']);
-$this->registerMetaTag(['name' => 'robots', 'content' => 'index, follow']);
+/* @var $this yii\web\View */
+/* @var $searchModel frontend\models\DokumenSearch */
+/* @var $dataProvider yii\data\ActiveDataProvider */
+/* @var $title string */
+/* @var $description string */
+
+$this->title = $title;
+$this->registerMetaTag(['name' => 'description', 'content' => $description], 'description');
+$this->registerMetaTag(['property' => 'og:description', 'content' => $description], 'og:description');
+$active = $searchModel->activeFilterCount();
+if ($active > 0) {
+    // Prevent indexing near-duplicate faceted query combinations.
+    $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex, follow'], 'robots');
+}
+
+// The first file of every document on this page, in one query
+$files = DataLampiran::find()->select(['dokumen_lampiran', 'id_dokumen'])->where(['id_dokumen' => array_column($dataProvider->getModels(), 'id')])
+    ->orderBy(['urutan' => SORT_DESC, 'id' => SORT_DESC])->indexBy('id_dokumen')->column();
 ?>
+<div class="container page">
+    <?= $this->render('/layouts/_page-header', ['title' => $title, 'lead' => $description]) ?>
 
-<h1 class="visually-hidden">Dokumen Hukum Indonesia</h1>
-<div class="dokumen-index-wrapper" style="background-color: #f8fafc; min-height: 100vh; padding-top: 80px;">
-    <!-- Main Content -->
-    <div class="container py-5">
-        <div class="row">
-            <?= $this->render('_search-sidebar', ['model' => $searchModel]) ?>
+    <div class="split split--start">
+        <aside class="card filters">
+            <button type="button" class="filters__toggle" data-toggle-panel aria-expanded="<?= $active ? 'true' : 'false' ?>" aria-controls="filters">
+                <i class="bi bi-sliders" aria-hidden="true"></i>
+                <?= Yii::t('app', 'Filter pencarian') ?>
+                <?php if ($active): ?><span class="badge"><?= $active ?></span><?php endif; ?>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div id="filters" class="filters__body"><?= $this->render('_search', ['model' => $searchModel]) ?></div>
+        </aside>
 
-            <!-- Results List -->
-            <div class="col-lg-9">
-                <div class="results-container bg-white rounded-4 p-4 p-md-5" style="box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
-                    <div class="results-summary mb-4 pb-3 border-bottom d-flex justify-content-between align-items-center">
-                        <div class="small text-muted">
-                            <?= $this->render('_results-summary', ['dataProvider' => $dataProvider]) ?>
-                        </div>
-                    </div>
-
-                    <?= ListView::widget([
-                        'dataProvider' => $dataProvider,
-                        'options' => ['class' => 'results-list'],
-                        'itemOptions' => ['class' => 'item'],
-                        'itemView' => '_data',
-                        'summary' => false,
-                        'pager' => require __DIR__ . '/_pager.php',
-                    ]) ?>
-                </div>
-            </div>
-        </div>
+        <section class="card" aria-label="<?= Yii::t('app', 'Hasil pencarian') ?>">
+            <p class="muted"><?= $this->render('_results-summary', ['dataProvider' => $dataProvider]) ?></p>
+            <?= ListView::widget([
+                'dataProvider' => $dataProvider,
+                'options' => ['class' => 'doc-list'],
+                'itemOptions' => ['tag' => false],
+                'itemView' => '_data',
+                'viewParams' => ['files' => $files],
+                'layout' => "{items}\n{pager}",
+                'emptyText' => Yii::t('app', 'Coba kurangi filter atau gunakan kata kunci lain.'),
+                'emptyTextOptions' => ['class' => 'empty'],
+                'pager' => require __DIR__ . '/_pager.php',
+            ]) ?>
+        </section>
     </div>
 </div>

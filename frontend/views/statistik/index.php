@@ -1,138 +1,44 @@
 <?php
 
-use yii\helpers\Html;
-use yii\helpers\Json;
-
+/* @var $this yii\web\View */
 /* @var $stats array */
-$this->title = 'Statistik Dokumen Hukum';
 
-$labelsType = ['Peraturan', 'Monografi', 'Artikel', 'Putusan'];
-$dataType = [
-    $stats['byType']['peraturan'] ?? 0,
-    $stats['byType']['monografi'] ?? 0,
-    $stats['byType']['artikel'] ?? 0,
-    $stats['byType']['putusan'] ?? 0,
+$this->title = Yii::t('app', 'Statistik');
+$lead = Yii::t('app', 'Ringkasan dokumen hukum dan pengunjung.');
+$this->registerMetaTag(['name' => 'description', 'content' => $lead], 'description');
+
+$number = static fn ($n) => Yii::$app->formatter->asInteger((int) $n);
+$types = [
+    Yii::t('app', 'Peraturan') => $stats['byType']['peraturan'],
+    Yii::t('app', 'Monografi Hukum') => $stats['byType']['monografi'],
+    Yii::t('app', 'Artikel Hukum') => $stats['byType']['artikel'],
+    Yii::t('app', 'Putusan') => $stats['byType']['putusan'],
 ];
-
-$statusLabels = array_keys($stats['peraturanByStatus'] ?? []);
-$statusData = array_values($stats['peraturanByStatus'] ?? []);
-
-$jenisLabels = array_keys($stats['peraturanByJenis'] ?? []);
-$jenisData = array_values($stats['peraturanByJenis'] ?? []);
-
-$chartConfig = [
-    'type' => [
-        'labels' => $labelsType,
-        'data' => $dataType,
-    ],
-    'status' => [
-        'labels' => $statusLabels,
-        'data' => $statusData,
-    ],
-    'jenis' => [
-        'labels' => $jenisLabels,
-        'data' => $jenisData,
-    ],
+$statuses = [];
+foreach ($stats['peraturanByStatus'] as $status => $total) {
+    $statuses[Yii::t('app', $status)] = $total;
+}
+$tiles = [
+    ['bi-files', Yii::t('app', 'Dokumen Hukum'), $stats['totalDokumen']],
+    ['bi-journal-text', Yii::t('app', 'Pembentukan PUU'), $stats['totalPuu']],
+    ['bi-people', Yii::t('app', 'Pengunjung situs'), $stats['siteVisitors']],
+    ['bi-eye', Yii::t('app', 'Pengunjung dokumen'), $stats['documentVisitors']],
 ];
 ?>
-
-<div class="container py-5">
-    <div class="text-center mb-5">
-        <h1 class="h2 font-weight-bold">Statistik Dokumen Hukum</h1>
-        <p class="text-muted mb-0">Ringkasan koleksi dan aktivitas pengunjung JDIH</p>
+<div class="container page">
+    <?= $this->render('/layouts/_page-header', ['title' => $this->title, 'lead' => $lead]) ?>
+    <div class="tiles">
+        <?php foreach ($tiles as [$icon, $label, $value]): ?>
+            <div class="card tile">
+                <span class="icon-box"><i class="bi <?= $icon ?>" aria-hidden="true"></i></span>
+                <strong><?= $number($value) ?></strong>
+                <span><?= $label ?></span>
+            </div>
+        <?php endforeach; ?>
     </div>
-
-    <div class="row g-4 mb-5">
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center">
-                    <div class="text-muted small">Total Dokumen Hukum</div>
-                    <div class="display-6 fw-bold text-primary"><?= number_format($stats['totalDokumen'] ?? 0) ?></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center">
-                    <div class="text-muted small">Koleksi PUU</div>
-                    <div class="display-6 fw-bold text-primary"><?= number_format($stats['totalPuu'] ?? 0) ?></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center">
-                    <div class="text-muted small">Pengunjung Akses Dokumen</div>
-                    <div class="display-6 fw-bold text-primary"><?= number_format($stats['documentVisitors'] ?? 0) ?></div>
-                </div>
-            </div>
-        </div>
+    <div class="columns">
+        <section class="card"><h2><?= Yii::t('app', 'Dokumen menurut tipe') ?></h2><?= $this->render('/layouts/_bars', ['rows' => $types]) ?></section>
+        <section class="card"><h2><?= Yii::t('app', 'Keberlakuan peraturan') ?></h2><?= $this->render('/layouts/_bars', ['rows' => $statuses]) ?></section>
     </div>
-
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <h2 class="h5 mb-3">Dokumen per Jenis Koleksi</h2>
-                    <canvas id="chart-type" height="220"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <h2 class="h5 mb-3">Status Keberlakuan Peraturan</h2>
-                    <canvas id="chart-status" height="220"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-12">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 mb-3">Peraturan per Jenis (Top 15)</h2>
-                    <canvas id="chart-jenis" height="120"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="alert alert-light border mt-4 mb-0">
-        Total pengunjung situs (unik): <strong><?= number_format($stats['siteVisitors'] ?? 0) ?></strong>
-    </div>
+    <section class="card"><h2><?= Yii::t('app', 'Peraturan menurut jenis') ?></h2><?= $this->render('/layouts/_bars', ['rows' => $stats['peraturanByJenis']]) ?></section>
 </div>
-
-<?php
-$this->registerJsFile('https://cdn.jsdelivr.net/npm/chart.js', ['depends' => [\frontend\assets\AppAsset::class]]);
-$chartJson = Json::encode($chartConfig);
-$this->registerJs(<<<JS
-(function () {
-    const config = {$chartJson};
-    const palette = ['#1e264c', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
-
-    function barChart(id, labels, data) {
-        const el = document.getElementById(id);
-        if (!el || !labels.length) return;
-        new Chart(el, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Jumlah',
-                    data: data,
-                    backgroundColor: palette
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-            }
-        });
-    }
-
-    barChart('chart-type', config.type.labels, config.type.data);
-    barChart('chart-status', config.status.labels, config.status.data);
-    barChart('chart-jenis', config.jenis.labels, config.jenis.data);
-})();
-JS);
-?>

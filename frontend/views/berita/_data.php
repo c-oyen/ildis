@@ -2,47 +2,22 @@
 
 use common\components\LazyImage;
 use yii\helpers\Html;
+use yii\helpers\StringHelper;
 
+/* @var $this yii\web\View */
 /* @var $model frontend\models\Berita */
+
+$excerpt = html_entity_decode(strip_tags((string) $model->isi), ENT_QUOTES | ENT_HTML5);
 ?>
-
-<div class="news-item mb-3">
-    <article class="card border-0 h-100 overflow-hidden news-list-card">
-        <div class="row g-0 h-100">
-            <div class="col-md-4">
-                <div class="news-image-wrapper h-100 position-relative">
-                    <?= Html::a(
-                        LazyImage::img('@web/common/dokumen/' . $model->image, [
-                            'class' => 'w-100 h-100 object-fit-cover position-absolute news-list-card__image',
-                            'alt' => $model->judul,
-                        ]),
-                        ['view', 'id' => $model->id],
-                        ['class' => 'd-block h-100']
-                    ) ?>
-                </div>
-            </div>
-
-            <div class="col-md-8">
-                <div class="card-body p-4 d-flex flex-column h-100">
-                    <time class="news-list-card__date" datetime="<?= Html::encode($model->tanggal) ?>">
-                        <?= \common\components\DateHelper::formatIndonesian($model->tanggal) ?>
-                    </time>
-
-                    <h3 class="news-list-card__title">
-                        <?= Html::a(Html::encode($model->judul), ['view', 'id' => $model->id]) ?>
-                    </h3>
-
-                    <p class="news-list-card__excerpt flex-grow-1">
-                        <?= strip_tags($model->isi) ?>
-                    </p>
-
-                    <?= Html::a(
-                        'Baca selengkapnya →',
-                        ['view', 'id' => $model->id],
-                        ['class' => 'news-read-more mt-auto']
-                    ) ?>
-                </div>
-            </div>
-        </div>
-    </article>
-</div>
+<article class="card news">
+    <div class="news__image">
+        <?php if ($model->image): ?>
+            <?= LazyImage::img('@web/common/dokumen/' . rawurlencode($model->image), ['alt' => '']) ?>
+        <?php endif; ?>
+    </div>
+    <div class="news__body">
+        <time datetime="<?= Html::encode($model->tanggal) ?>"><?= $model->tanggal ? Yii::$app->formatter->asDate(substr($model->tanggal, 0, 10), 'long') : '' ?></time>
+        <h3><?= Html::a(Html::encode($model->judul), ['/berita/view', 'id' => $model->id]) ?></h3>
+        <p><?= Html::encode(StringHelper::truncateWords($excerpt, 22)) ?></p>
+    </div>
+</article>

@@ -61,10 +61,10 @@ class VisitorStats extends ActiveRecord
             'id' => 'ID',
             'stat_type' => 'Stat Type',
             'stat_date' => 'Stat Date',
-            'total_visits' => 'Total Visits',
-            'unique_visits' => 'Unique Visits',
+            'total_visits' => 'Total kunjungan',
+            'unique_visits' => 'Pengunjung unik',
             'document_id' => 'Document ID',
-            'updated_at' => 'Updated At',
+            'updated_at' => 'Diubah pada',
         ];
     }
 }

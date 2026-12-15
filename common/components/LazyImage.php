@@ -29,38 +29,4 @@ class LazyImage
 
         return Html::img($src, $options);
     }
-
-    /**
-     * Renders a cover background section using a lazy-loaded inline img (better than CSS url()).
-     *
-     * @param string $src Image URL
-     * @param string $content Inner HTML
-     * @param array $options Section attributes; pass eager=true for above-the-fold banners
-     */
-    public static function coverSection(string $src, string $content, array $options = []): string
-    {
-        $eager = !empty($options['eager']);
-        unset($options['eager']);
-
-        $sectionClass = trim('lazy-cover ' . ($options['class'] ?? ''));
-        unset($options['class']);
-
-        $imgOptions = [
-            'class' => 'lazy-cover__img',
-            'alt' => $options['alt'] ?? '',
-            'decoding' => 'async',
-        ];
-        unset($options['alt']);
-
-        if ($eager) {
-            $imgOptions['loading'] = 'eager';
-            $imgOptions['fetchpriority'] = 'high';
-        } else {
-            $imgOptions['loading'] = 'lazy';
-        }
-
-        $img = Html::img($src, $imgOptions);
-
-        return Html::tag('section', $img . $content, array_merge($options, ['class' => $sectionClass]));
-    }
 }

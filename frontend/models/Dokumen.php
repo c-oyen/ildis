@@ -192,6 +192,12 @@ class Dokumen extends \yii\db\ActiveRecord
         );
     }
 
+    /** Every public page must load documents through this: drafts are not public. */
+    public static function findPublished($id): ?self
+    {
+        return static::findOne(['id' => $id, 'is_publish' => 1]);
+    }
+
     /**
      * {@inheritdoc}
      * @return DocumentQuery the active query used by this AR class.

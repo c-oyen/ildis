@@ -24,8 +24,8 @@ class SurveyKepuasanForm extends Model
     public function attributeLabels(): array
     {
         return [
-            'tingkat_kepuasan' => 'Tingkat Kepuasan',
-            'isi' => 'Masukan / Saran',
+            'tingkat_kepuasan' => Yii::t('app', 'Tingkat kepuasan'),
+            'isi' => Yii::t('app', 'Masukan atau saran (opsional)'),
         ];
     }
 
@@ -33,7 +33,7 @@ class SurveyKepuasanForm extends Model
     {
         $ip = Yii::$app->request->userIP ?: '127.0.0.1';
         if (SurveyKepuasan::hasSubmittedToday($ip)) {
-            $this->addError($attribute, 'Anda sudah mengisi survey hari ini. Terima kasih.');
+            $this->addError($attribute, Yii::t('app', 'Anda sudah mengisi survei hari ini. Terima kasih.'));
         }
     }
 
@@ -42,6 +42,9 @@ class SurveyKepuasanForm extends Model
         if (!$this->validate()) {
             return false;
         }
+
+        // The address only serves the once-a-day limit; the privacy page promises its removal
+        SurveyKepuasan::updateAll(['ip_address' => null], ['<', 'created_at', date('Y-m-d')]);
 
         $model = new SurveyKepuasan();
         $model->tingkat_kepuasan = (int) $this->tingkat_kepuasan;

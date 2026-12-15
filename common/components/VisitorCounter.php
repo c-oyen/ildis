@@ -36,16 +36,28 @@ class VisitorCounter extends Component implements BootstrapInterface
             return false;
         }
 
-        return strpos($path, 'dokumen/download') === 0;
+        return strpos($path, 'dokumen/download') === 0
+            || in_array($path, ['manifest.webmanifest', 'sitemap.xml'], true); // fetched by software, not read by people
     }
 
     public function generateFingerprint($ip, $userAgent)
     {
-        return md5($ip . '|' . $userAgent);
+        // Keyed: a plain hash of an IP address can be reversed by trying every address
+        $key = Yii::$app->request->cookieValidationKey ?? '';
+
+        return substr(hash_hmac('sha256', $ip . '|' . $userAgent, (string) $key), 0, 32);
     }
 
     public function getVisitorCookieId()
     {
+        if (!Consent::allowsAnalytics()) {
+            // No tracking cookie without opt-in; also removes the one left after consent is withdrawn
+            if (isset($_COOKIE[$this->cookieName])) {
+                Yii::$app->response->cookies->remove($this->cookieName);
+            }
+            return 'no-consent-' . date('Ymd');
+        }
+
         $cookies = Yii::$app->request->cookies;
         $cookieId = $cookies->getValue($this->cookieName, null);
 
@@ -86,17 +98,16 @@ class VisitorCounter extends Component implements BootstrapInterface
      */
     public function isFirstVisitInRange($fingerprint, $documentId, $fromDate)
     {
-        $query = VisitorLog::find()
-            ->where(['visitor_fingerprint' => $fingerprint])
-            ->andWhere(['>=', 'visit_date', $fromDate]);
+        $last = $this->lastVisit($fingerprint, $documentId);
 
-        if ($documentId !== null) {
-            $query->andWhere(['document_id' => $documentId]);
-        } else {
-            $query->andWhere(['document_id' => null]);
-        }
+        return $last === null || $last < $fromDate;
+    }
 
-        return !$query->exists();
+    private function lastVisit($fingerprint, $documentId): ?string
+    {
+        return VisitorLog::find()
+            ->where(['visitor_fingerprint' => $fingerprint, 'document_id' => $documentId])
+            ->max('visit_date') ?: null;
     }
 
     public function trackVisit($documentId = null, $pageUrl = null)
@@ -104,7 +115,11 @@ class VisitorCounter extends Component implements BootstrapInterface
         $request = Yii::$app->request;
         $ip = $request->userIP ?: '127.0.0.1';
         $userAgent = $request->userAgent ?: 'Unknown';
-        $fingerprint = $this->generateFingerprint($ip, $userAgent);
+        $analyticsAllowed = Consent::allowsAnalytics();
+        // Without analytics opt-in, rotate the fingerprint daily so visits cannot be linked across days.
+        $fingerprint = $analyticsAllowed
+            ? $this->generateFingerprint($ip, $userAgent)
+            : $this->generateFingerprint(date('Y-m-d') . '|' . $ip, $userAgent);
         $cookieId = $this->getVisitorCookieId();
         $pageUrl = $pageUrl ?: $request->absoluteUrl;
         $today = date('Y-m-d');
@@ -113,12 +128,9 @@ class VisitorCounter extends Component implements BootstrapInterface
         $monthStart = date('Y-m-01');
         $yearStart = date('Y-01-01');
 
-        // Compute uniqueness before insert so the new row is not counted.
-        $uniqueToday = $this->isFirstVisitInRange($fingerprint, $documentId, $today) ? 1 : 0;
-        $uniqueWeek = $this->isFirstVisitInRange($fingerprint, $documentId, $weekStart) ? 1 : 0;
-        $uniqueMonth = $this->isFirstVisitInRange($fingerprint, $documentId, $monthStart) ? 1 : 0;
-        $uniqueYear = $this->isFirstVisitInRange($fingerprint, $documentId, $yearStart) ? 1 : 0;
-        $uniqueAllTime = $this->isFirstVisitInRange($fingerprint, $documentId, '1970-01-01') ? 1 : 0;
+        // Read before the insert, so the new row is not counted
+        $last = $this->lastVisit($fingerprint, $documentId);
+        $isFirstSince = static fn (string $date): int => (int) ($last === null || $last < $date);
 
         $log = new VisitorLog();
         $log->visitor_fingerprint = $fingerprint;
@@ -127,46 +139,36 @@ class VisitorCounter extends Component implements BootstrapInterface
         $log->page_url = $pageUrl;
         $log->visit_date = $today;
         $log->visit_time = $now;
-        $log->is_unique = $uniqueToday;
+        $log->is_unique = $isFirstSince($today);
 
         try {
-            $log->save();
+            // One transaction: one write to disk instead of six
+            Yii::$app->db->transaction(function () use ($log, $documentId, $isFirstSince, $today, $weekStart, $monthStart, $yearStart) {
+                $log->save();
+                foreach ([
+                    VisitorStats::TYPE_DAILY => $today,
+                    VisitorStats::TYPE_WEEKLY => $weekStart,
+                    VisitorStats::TYPE_MONTHLY => $monthStart,
+                    VisitorStats::TYPE_YEARLY => $yearStart,
+                    VisitorStats::TYPE_ALL_TIME => '1970-01-01',
+                ] as $type => $date) {
+                    $this->addToStat($type, $date, $documentId, $isFirstSince($date));
+                }
+            });
         } catch (\yii\db\Exception $e) {
             Yii::error('VisitorCounter insertion failed: ' . $e->getMessage());
             return false;
         }
 
-        $this->upsertStat(VisitorStats::TYPE_DAILY, $today, $documentId, 1, $uniqueToday);
-        $this->upsertStat(VisitorStats::TYPE_WEEKLY, $weekStart, $documentId, 1, $uniqueWeek);
-        $this->upsertStat(VisitorStats::TYPE_MONTHLY, $monthStart, $documentId, 1, $uniqueMonth);
-        $this->upsertStat(VisitorStats::TYPE_YEARLY, $yearStart, $documentId, 1, $uniqueYear);
-        $this->upsertStat(VisitorStats::TYPE_ALL_TIME, '1970-01-01', $documentId, 1, $uniqueAllTime);
-
         return true;
     }
 
-    protected function upsertStat($type, $statDate, $documentId, $totalDelta, $uniqueDelta)
+    private function addToStat(string $type, string $date, $documentId, int $unique): void
     {
-        $existing = VisitorStats::find()
-            ->where([
-                'stat_type' => $type,
-                'stat_date' => $statDate,
-                'document_id' => $documentId,
-            ])
-            ->one();
-
-        if ($existing) {
-            $existing->total_visits += $totalDelta;
-            $existing->unique_visits += $uniqueDelta;
-            $existing->save();
-        } else {
-            $stat = new VisitorStats();
-            $stat->stat_type = $type;
-            $stat->stat_date = $statDate;
-            $stat->document_id = $documentId;
-            $stat->total_visits = $totalDelta;
-            $stat->unique_visits = $uniqueDelta;
-            $stat->save();
+        $key = ['stat_type' => $type, 'stat_date' => $date, 'document_id' => $documentId];
+        // The database adds up, so two visits at the same moment are both counted
+        if (!VisitorStats::updateAllCounters(['total_visits' => 1, 'unique_visits' => $unique], $key)) {
+            (new VisitorStats($key + ['total_visits' => 1, 'unique_visits' => $unique]))->save();
         }
     }
 }

@@ -3,14 +3,16 @@ $params = array_merge(
     require(__DIR__ . '/../../common/config/params.php'),
     require(__DIR__ . '/../../common/config/params-local.php'),
     require(__DIR__ . '/params.php'),
-    require(__DIR__ . '/params-local.php')
+    require(__DIR__ . '/params-local.php'),
+    // Settings of one deployment (e.g. the "Jaringan" links), copied in by its scripts and ignored by git
+    is_file(__DIR__ . '/params-situs.php') ? require(__DIR__ . '/params-situs.php') : []
 );
 
 return [
     'id' => 'app-frontend',
     'basePath' => dirname(__DIR__),
     'name' => 'Jaringan Dokumentasi dan Informasi Hukum',
-    'bootstrap' => ['log', 'userCounter', 'visitorCounter'],
+    'bootstrap' => ['log', 'visitorCounter'],
     'controllerNamespace' => 'frontend\controllers',
     'modules' => [
         'gridview' =>  [
@@ -19,16 +21,17 @@ return [
 
 
     ],
+    'on beforeRequest' => ['frontend\components\Language', 'apply'],
     'components' => [
-
-        'userCounter' => [
-            'class' => 'app\components\UserCounter',
-
-            // You can setup these options:
-            'tableUsers' => 'pcounter_users',
-            'tableSave' => 'pcounter_save',
-            'autoInstallTables' => false,
-            'onlineTime' => 10, // min
+        'i18n' => [
+            'translations' => [
+                // Texts are written in Indonesian; frontend/messages holds the other languages
+                'app' => [
+                    'class' => 'yii\i18n\PhpMessageSource',
+                    'sourceLanguage' => 'id',
+                    'basePath' => '@frontend/messages',
+                ],
+            ],
         ],
 
         'visitorCounter' => [
@@ -38,23 +41,21 @@ return [
             'cookieExpiryDays' => 180,
         ],
 
-        'view' => [
-            'class' => 'daxslab\taggedview\View',
-            
-        ],
+        'response' => ['on beforeSend' => ['common\components\SecurityHeaders', 'send']],
         'request' => [
             'csrfParam' => '_csrf-frontend',
+            'csrfCookie' => ['httpOnly' => true, 'secure' => getenv('YII_ENV') !== 'dev', 'sameSite' => 'Lax'],
         ],
         'user' => [
             'identityClass' => 'common\models\Member',
             'enableAutoLogin' => true,
-            'identityCookie' => ['name' => '_identity-frontend', 'httpOnly' => true, 'secure' => getenv('YII_ENV') === 'prod', 'sameSite' => 'Lax'],
+            'identityCookie' => ['name' => '_identity-frontend', 'httpOnly' => true, 'secure' => getenv('YII_ENV') !== 'dev', 'sameSite' => 'Lax'],
         ],
         'session' => [
             'name' => 'ildis-frontend',
             'cookieParams' => [
                 'httponly' => true,
-                'secure' => getenv('YII_ENV') === 'prod',
+                'secure' => getenv('YII_ENV') !== 'dev',
                 'sameSite' => 'Lax',
             ],
         ],
@@ -83,7 +84,10 @@ return [
                     'statistik' => 'statistik/index',
                     'survey-kepuasan' => 'site/survey',
                     'ikm' => 'site/survey',
+                    'privasi' => 'site/privasi',
+                    'kebijakan-privasi' => 'site/privasi',
                     'sitemap.xml' => 'sitemap/index',
+                    'manifest.webmanifest' => 'site/manifest',
                     '/rancangan' => 'rancangan/index',
                 ]
             ),

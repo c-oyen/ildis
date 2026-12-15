@@ -72,8 +72,7 @@ class PeraturanTerkait extends \yii\db\ActiveRecord
 
     public function getJudul($id)
     {
-        $peraturan = Dokumen::findOne($id);
-        return  $peraturan->judul;
+        return Dokumen::findPublished($id)->judul ?? '';
 //        return $this->hasOne(Peraturan::className(), ['id' => 'id_dokumen']);
     } 
     public function behaviors()

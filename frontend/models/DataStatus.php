@@ -92,7 +92,7 @@ class DataStatus extends \yii\db\ActiveRecord
 
     public function getJudul($id)
     {
-        $peraturan = Dokumen::findOne($id);
+        $peraturan = Dokumen::findPublished($id);
         if(!empty($peraturan)){
         return  $peraturan->judul;
     }else{

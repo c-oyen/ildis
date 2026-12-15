@@ -35,8 +35,6 @@ phpunit.phar
 # local phpunit config
 /phpunit.xml
 
-# vagrant runtime
-/.vagrant
 
 # root files
 /index.php
@@ -60,3 +58,7 @@ node_modules/
 /backups/*.sql.gz
 /backups/*.sql
 .superpowers/
+
+# Files of one deployment, copied in by its own scripts (see README.md)
+/frontend/assets/img/situs/
+/frontend/config/params-situs.php

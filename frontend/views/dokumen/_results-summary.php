@@ -18,11 +18,11 @@ if ($pagination !== false) {
 }
 
 if ($totalCount <= 0 || $pagination === false) {
-    echo 'Tidak ada dokumen ditemukan';
+    echo Yii::t('app', 'Tidak ada dokumen ditemukan');
     return;
 }
 
 $from = $pagination->getOffset() + 1;
 $to = min($pagination->getOffset() + $pagination->getLimit(), $totalCount);
 
-echo 'Menampilkan ' . $from . ' - ' . $to . ' dari ' . number_format($totalCount) . ' dokumen';
+echo Yii::t('app', 'Menampilkan {from}–{to} dari {total, number} dokumen', ['from' => $from, 'to' => $to, 'total' => $totalCount]);

@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Google Analytics (GA4) snippet for JDIH satker deployments.
+ * Google Analytics (GA4) metadata hook for JDIH satker deployments.
  *
- * Set GA_MEASUREMENT_ID in .env with the satker Measurement ID (e.g. G-ABC123XYZ).
- * Leave the template placeholder as-is (or empty) to keep analytics disabled.
+ * Strictly opt-in: does NOT connect to googletagmanager.com until the visitor
+ * grants analytics consent in site.js. Set GA_MEASUREMENT_ID in .env (e.g. G-ABC123XYZ).
  *
  * @var yii\web\View $this
  */
@@ -21,12 +21,4 @@ if ($isPlaceholder) {
     return;
 }
 ?>
-<!-- Google Analytics Start -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=<?= Html::encode($gaId) ?>"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', '<?= Html::encode($gaId) ?>');
-</script>
-<!-- Google Analytics End -->
+<meta name="jdih-ga-id" content="<?= Html::encode($gaId) ?>">

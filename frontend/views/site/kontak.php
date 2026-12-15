@@ -1,81 +1,38 @@
-<section class="page-title-section bg-img cover-background" data-overlay-dark="7" data-background="img/banner/bg1.jpg">
-    <div class="container">
-        <h1>Kontak</h1>
-        <ul class="text-center">
-            <li>
-                <a href="index.html">Home</a>
-            </li>
-            <li>
-                <span class="active">Kontak</span>
-            </li>
-        </ul>
-    </div>
-</section>
+<?php
 
-<section class="no-padding-bottom">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-6 order-2 order-lg-1">
-                <div class="padding-15px-all shadow bg-white">
-                    <iframe class="contact-map" id="gmap_canvas" src="https://maps.google.com/maps?q=london&t=&z=13&ie=UTF8&iwloc=&output=embed" scrolling="no" marginheight="0" marginwidth="0"></iframe>
-                </div>
-            </div>
-            <div class="col-lg-6 order-1 order-lg-2 sm-margin-30px-bottom">
-                <div class="padding-40px-left padding-40px-top sm-no-padding">
-                    <h3>Find Us There</h3>
-                    <p class="text-extra-dark-gray font-size16 line-height-28">It is a long established fact that a reader will be distracted by the readable.</p>
-                    <div class="margin-30px-bottom sm-margin-20px-bottom">
-                        <ul class="list-style-1 no-margin">
-                            <li>
-                                <span class="d-inline-block vertical-align-top font-size18"><i class="fas fa-map-marker-alt text-theme-color"></i></span>
-                                <span class="d-inline-block width-65 sm-width-85 vertical-align-top padding-10px-left">74 Guild Street 542B, Great North Town MT.</span>
-                            </li>
-                            <li>
-                                <span class="d-inline-block vertical-align-top font-size18"><i class="fas fa-phone text-theme-color"></i></span>
-                                <span class="d-inline-block width-65 sm-width-85 vertical-align-top padding-10px-left">4355 6567 789</span>
-                            </li>
-                            <li>
-                                <span class="d-inline-block vertical-align-top font-size18"><i class="fas fa-envelope text-theme-color"></i></span>
-                                <span class="d-inline-block width-65 sm-width-85 vertical-align-top padding-10px-left">example@yourname.com</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <ul class="social-icon-style sm-no-margin-bottom">
-                        <li><a href="javascript:void(0)"><i class="fab fa-facebook-f"></i></a></li>
-                        <li><a href="javascript:void(0)"><i class="fab fa-twitter"></i></a></li>
-                        <li><a href="javascript:void(0)"><i class="fab fa-instagram"></i></a></li>
-                        <li><a href="javascript:void(0)"><i class="fab fa-linkedin-in"></i></a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- end contact section -->
+use backend\models\FrontendConfig;
+use yii\helpers\Html;
 
-<!-- start contact form -->
-<section class="bg-light-gray contact-form">
-    <div class="container margin-30px-top">
-        <div class="row">
-            <div class="col-md-9 form-list center-col">
-                <div class="row">
-                    <div class="form-group col-md-6">
-                        <input type="text" class="form-control no-margin-bottom padding-10px-tb" name="exampleInputName" id="exampleInputName" placeholder="Your Name">
-                    </div>
-                    <div class="form-group col-md-6">
-                        <input type="text" class="form-control no-margin-bottom padding-10px-tb" name="exampleInputEmail" id="exampleInputEmail" placeholder="Email">
-                    </div>
-                    <div class="form-group col-md-12">
-                        <input type="text" class="form-control no-margin-bottom padding-10px-tb" name="exampleInputTitle" id="exampleInputTitle" placeholder="Subject Title">
-                    </div>
-                    <div class="form-group col-md-12">
-                        <textarea class="form-control" id="exampleFormControlTextarea1" rows="5" placeholder="Message"></textarea>
-                    </div>
-                    <div class="col-md-12">
-                        <button type="submit" class="butn"><span>submit message</span></button>
-                    </div>
+/* @var $this yii\web\View */
+
+$this->title = Yii::t('app', 'Kontak');
+
+$rows = array_filter([
+    Yii::t('app', 'Instansi') => FrontendConfig::text(FrontendConfig::NAMA),
+    Yii::t('app', 'Unit pengelola') => FrontendConfig::text(FrontendConfig::UNIT),
+    Yii::t('app', 'Alamat') => FrontendConfig::text(FrontendConfig::ALAMAT),
+    Yii::t('app', 'Telepon') => FrontendConfig::text(FrontendConfig::TELEPON),
+    Yii::t('app', 'Faks') => FrontendConfig::text(FrontendConfig::FAKS),
+    Yii::t('app', 'Email') => FrontendConfig::text(FrontendConfig::EMAIL),
+]);
+?>
+<div class="container page page--narrow">
+    <?= $this->render('/layouts/_page-header', ['title' => $this->title]) ?>
+    <article class="card">
+        <dl class="facts facts--single">
+            <?php foreach ($rows as $label => $value): ?>
+                <div>
+                    <dt><?= $label ?></dt>
+                    <dd><?= filter_var($value, FILTER_VALIDATE_EMAIL) ? Html::mailto(Html::encode($value), $value) : Html::encode($value) ?></dd>
                 </div>
-            </div>
-        </div>
-    </div>
-</section>
+            <?php endforeach; ?>
+        </dl>
+        <?php if ($address = FrontendConfig::text(FrontendConfig::ALAMAT)): ?>
+            <?= Html::a(
+                '<i class="bi bi-geo-alt" aria-hidden="true"></i> ' . Yii::t('app', 'Buka di Google Maps'),
+                'https://www.google.com/maps/search/?' . http_build_query(['api' => 1, 'query' => $address]),
+                ['class' => 'btn', 'target' => '_blank', 'rel' => 'noopener noreferrer']
+            ) ?>
+        <?php endif; ?>
+    </article>
+</div>

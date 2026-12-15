@@ -6,112 +6,81 @@ use common\components\DocumentCounter;
 use common\components\DocumentGroup;
 use frontend\models\DocumentType;
 use Yii;
+use yii\base\InlineAction;
 use frontend\models\Dokumen;
 use frontend\models\DokumenSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
-use yii\filters\AccessControl;
-use yii\web\UploadedFile;
 
 /**
- * DokumenController implements the CRUD actions for Dokumen model.
+ * Public lists, detail pages and downloads of published documents.
  */
 class DokumenController extends Controller
 {
-    /**
-     * @inheritdoc
-     */
-    public function behaviors()
+    /** Old list pages that are now plain filters. */
+    private const LEGACY_LISTS = [
+        'uu' => ['jenis_peraturan' => 'UNDANG-UNDANG'],
+        'buku' => ['jenis_peraturan' => 'BUKU HUKUM'],
+        'majalah' => ['jenis_peraturan' => 'MAJALAH HUKUM'],
+        'ma' => ['jenis_peraturan' => 'PUTUSAN MAHKAMAH AGUNG'],
+        'inggris' => ['singkatan_jenis' => 'PERATURAN BERBAHASA INGGRIS'],
+        'berlaku' => ['tipe_dokumen' => Dokumen::TYPE_PERATURAN, 'status' => 'Berlaku'],
+        'tberlaku' => ['tipe_dokumen' => Dokumen::TYPE_PERATURAN, 'status' => 'Tidak Berlaku'],
+    ];
+
+    public function createAction($id)
     {
-        return [
-            'access' => [
-                'class' => AccessControl::className(),
-                'only' => ['create', 'update', 'delete'],
-                'rules' => [
-                    [
-                        'actions' => ['create', 'update', 'delete'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                    ],
-                ],
-            ],
-            'verbs' => [
-                'class' => VerbFilter::className(),
-                'actions' => [
-                    'delete' => ['POST'],
-                ],
-            ],
-        ];
+        if (isset(self::LEGACY_LISTS[$id])) {
+            return new InlineAction($id, $this, 'actionLegacyList');
+        }
+
+        return parent::createAction($id);
     }
 
-    /**
-     * Lists all Dokumen models.
-     * @return mixed
-     */
-    public function actionIndex()
+    public function actionLegacyList()
     {
-        $searchModel = new DokumenSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        
-        return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+        return $this->redirect(['index', 'DokumenSearch' => self::LEGACY_LISTS[$this->action->id] ?? []], 301);
     }
 
     public function actionIndex2($id)
     {
-        $searchModel = new DokumenSearch(['bentuk_peraturan' => $id]);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        return $this->redirect(['index', 'DokumenSearch' => ['bentuk_peraturan' => $id]], 301);
+    }
 
-        return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+    public function actionIndex()
+    {
+        return $this->renderList(null, Yii::t('app', 'Dokumen Hukum'), Yii::t('app', 'Cari dan telusuri peraturan, monografi, artikel, dan putusan pengadilan.'));
     }
 
     public function actionPeraturan()
     {
-        $searchModel = new DokumenSearch(['tipe_dokumen' => Dokumen::TYPE_PERATURAN]);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-peraturan', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+        return $this->renderList(Dokumen::TYPE_PERATURAN, Yii::t('app', 'Peraturan'), Yii::t('app', 'Peraturan daerah, peraturan kepala daerah, keputusan, dan peraturan lainnya.'));
     }
 
     public function actionMonografi()
     {
-        $searchModel = new DokumenSearch(['tipe_dokumen' => Dokumen::TYPE_MONOGRAFI]);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-monografi', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+        return $this->renderList(Dokumen::TYPE_MONOGRAFI, Yii::t('app', 'Monografi Hukum'), Yii::t('app', 'Naskah akademik, kajian hukum, risalah rapat, dan buku hukum.'));
     }
 
     public function actionArtikel()
     {
-        $searchModel = new DokumenSearch(['tipe_dokumen' => Dokumen::TYPE_ARTIKEL]);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-artikel', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+        return $this->renderList(Dokumen::TYPE_ARTIKEL, Yii::t('app', 'Artikel Hukum'), Yii::t('app', 'Artikel dan majalah hukum.'));
     }
 
     public function actionPutusan()
     {
-        $searchModel = new DokumenSearch(['tipe_dokumen' => Dokumen::TYPE_PUTUSAN]);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        return $this->renderList(Dokumen::TYPE_PUTUSAN, Yii::t('app', 'Putusan'), Yii::t('app', 'Putusan pengadilan yang terkait dengan produk hukum daerah.'));
+    }
 
-        return $this->render('index-putusan', [
+    private function renderList(?int $type, string $title, string $description): string
+    {
+        $searchModel = new DokumenSearch(['tipe_dokumen' => $type]);
+
+        return $this->render('index', [
             'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
+            'dataProvider' => $searchModel->search(Yii::$app->request->queryParams),
+            'title' => $title,
+            'description' => $description,
         ]);
     }
 
@@ -121,7 +90,7 @@ class DokumenController extends Controller
         $type = $slug ? DocumentType::findBySlugInGroup($slug, $group) : null;
 
         if ($slug !== null && $slug !== '' && $type === null) {
-            throw new NotFoundHttpException('Tipe dokumen tidak ditemukan.');
+            throw new NotFoundHttpException(Yii::t('app', 'Tipe dokumen tidak ditemukan.'));
         }
 
         $searchModel = new DokumenSearch();
@@ -133,90 +102,14 @@ class DokumenController extends Controller
             Yii::$app->request->queryParams
         );
 
-        return $this->render('index-legislation-formation', [
+        return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'currentType' => $type,
-        ]);
-    }
-    
-    public function actionUu()
-    {
-        $searchModel = new DokumenSearch(['jenis_peraturan' => 'UNDANG-UNDANG']);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-uu', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
+            'title' => $type ? ucwords(strtolower($type->name)) : Yii::t('app', 'Dokumen Pembentukan PUU'),
+            'description' => Yii::t('app', 'Dokumen dalam proses pembentukan peraturan perundang-undangan.'),
         ]);
     }
 
-    public function actionBuku()
-    {
-        $searchModel = new DokumenSearch(['jenis_peraturan' => 'BUKU HUKUM']);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-buku', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
-    }
-
-    public function actionMajalah()
-    {
-        $searchModel = new DokumenSearch(['jenis_peraturan' => 'MAJALAH HUKUM']);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-majalah', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
-    }
-
-    public function actionMa()
-    {
-        $searchModel = new DokumenSearch(['jenis_peraturan' => 'PUTUSAN MAHKAMAH AGUNG']);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-putusan', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
-    }
-
-     public function actionInggris()
-    {
-        $searchModel = new DokumenSearch(['singkatan_jenis' => 'PERATURAN BERBAHASA INGGRIS']);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-inggris', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
-    }
-    
-     public function actionBerlaku()
-    {
-        $searchModel = new DokumenSearch(['status' => 'Berlaku', 'tipe_dokumen' => Dokumen::TYPE_PERATURAN]);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-berlaku', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
-    }
-
-     public function actionTberlaku()
-    {
-        $searchModel = new DokumenSearch(['status' => 'Tidak Berlaku', 'tipe_dokumen' => Dokumen::TYPE_PERATURAN]);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-tberlaku', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
-    }
-    
     /**
      * Displays a single Dokumen model.
      * @param integer $id
@@ -232,9 +125,6 @@ class DokumenController extends Controller
             return $this->redirect(['/dokumen/view', 'id' => $model->id, 'slug' => $model->getUrlSlug()], 301);
         }
 
-        $title = $model->judul;
-        $deskripsi = $model->judul;
-
         $jenisperaturan = DocumentType::find()->where(['singkatan' => $model->singkatan_jenis])->one();
         if (!empty($jenisperaturan)) {
             $keywords = [
@@ -247,27 +137,11 @@ class DokumenController extends Controller
             ];
         }
 
-        $viewParams = [
+        return $this->render('view', [
             'model' => $model,
-            'title' => $title,
-            'deskripsi' => $deskripsi,
+            'keywords' => $keywords ?? [],
             'documentStats' => $documentStats,
-        ];
-
-        switch ($model->tipe_dokumen) {
-            case Dokumen::TYPE_PERATURAN:
-                $viewParams['keywords'] = $keywords ?? [];
-                return $this->render('view-peraturan', $viewParams);
-
-            case Dokumen::TYPE_MONOGRAFI:
-                return $this->render('view-monografi', $viewParams);
-
-            case Dokumen::TYPE_ARTIKEL:
-                return $this->render('view-artikel', $viewParams);
-
-            case Dokumen::TYPE_PUTUSAN:
-                return $this->render('view-putusan', $viewParams);
-        }
+        ]);
     }
 
     /**
@@ -279,11 +153,11 @@ class DokumenController extends Controller
      */
     protected function findModel($id)
     {
-        if (($model = Dokumen::findOne($id)) !== null) {
+        if (($model = Dokumen::findPublished($id)) !== null) {
             return $model;
-        } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
         }
+
+        throw new NotFoundHttpException(Yii::t('app', 'Dokumen tidak ditemukan atau belum dipublikasikan.'));
     }
 
 

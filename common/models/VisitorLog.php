@@ -57,7 +57,7 @@ class VisitorLog extends ActiveRecord
             'is_unique' => 'Is Unique',
             'visit_date' => 'Visit Date',
             'visit_time' => 'Visit Time',
-            'created_at' => 'Created At',
+            'created_at' => 'Dibuat pada',
         ];
     }
 }

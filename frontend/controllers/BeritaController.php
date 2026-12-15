@@ -26,7 +26,7 @@ class BeritaController extends Controller
      */
     public function actionCreate()
     {
-        throw new ForbiddenHttpException('Pengelolaan berita hanya tersedia melalui panel administrasi.');
+        throw new ForbiddenHttpException(Yii::t('app', 'Pengelolaan berita hanya tersedia melalui panel administrasi.'));
     }
 
     /**
@@ -36,7 +36,7 @@ class BeritaController extends Controller
      */
     public function actionUpdate($id)
     {
-        throw new ForbiddenHttpException('Pengelolaan berita hanya tersedia melalui panel administrasi.');
+        throw new ForbiddenHttpException(Yii::t('app', 'Pengelolaan berita hanya tersedia melalui panel administrasi.'));
     }
 
     /**
@@ -46,7 +46,7 @@ class BeritaController extends Controller
      */
     public function actionDelete($id)
     {
-        throw new ForbiddenHttpException('Pengelolaan berita hanya tersedia melalui panel administrasi.');
+        throw new ForbiddenHttpException(Yii::t('app', 'Pengelolaan berita hanya tersedia melalui panel administrasi.'));
     }
 
     public function actionIndex()
@@ -63,7 +63,7 @@ class BeritaController extends Controller
     {
         $model = $this->findModel($id);
         if ($model->status !== null && (int) $model->status === 0) {
-            throw new NotFoundHttpException('Berita tidak ditemukan atau belum dipublikasikan.');
+            throw new NotFoundHttpException(Yii::t('app', 'Berita tidak ditemukan atau belum dipublikasikan.'));
         }
 
         $searchModel = new BeritaSearch();
@@ -80,7 +80,7 @@ class BeritaController extends Controller
         if (($model = Berita::findOne($id)) !== null) {
             return $model;
         }
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException(Yii::t('app', 'Berita tidak ditemukan atau belum dipublikasikan.'));
     }
 
     public function actionParent($id)

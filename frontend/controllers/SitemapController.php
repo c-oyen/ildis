@@ -2,46 +2,66 @@
 
 namespace frontend\controllers;
 
+use backend\models\FrontendConfig;
+use common\components\DocumentGroup;
+use frontend\models\Berita;
+use frontend\models\DocumentType;
+use frontend\models\Dokumen;
 use Yii;
 use yii\web\Controller;
 use yii\web\Response;
-use frontend\models\Dokumen;
-use frontend\models\Berita;
 
 class SitemapController extends Controller
 {
-    public function behaviors()
-    {
-        return [
-            [
-                'class' => 'yii\filters\ContentNegotiator',
-                'formats' => [
-                    'application/xml' => Response::FORMAT_XML,
-                ],
-            ],
-        ];
-    }
-
     public function actionIndex()
     {
         $urls = [];
 
         $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/']), 'changefreq' => 'daily', 'priority' => '1.0'];
-        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/kontak']), 'changefreq' => 'monthly', 'priority' => '0.3'];
-        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/sekilas-sejarah']), 'changefreq' => 'monthly', 'priority' => '0.3'];
-        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/visi']), 'changefreq' => 'monthly', 'priority' => '0.3'];
-        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/misi']), 'changefreq' => 'monthly', 'priority' => '0.3'];
-        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/sto']), 'changefreq' => 'monthly', 'priority' => '0.3'];
-        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/dasar-hukum']), 'changefreq' => 'monthly', 'priority' => '0.3'];
+        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/index']), 'changefreq' => 'daily', 'priority' => '0.9'];
         $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/peraturan']), 'changefreq' => 'daily', 'priority' => '0.9'];
         $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/monografi']), 'changefreq' => 'daily', 'priority' => '0.9'];
         $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/artikel']), 'changefreq' => 'daily', 'priority' => '0.9'];
         $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/putusan']), 'changefreq' => 'daily', 'priority' => '0.9'];
+        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/legislation-formation']), 'changefreq' => 'weekly', 'priority' => '0.8'];
+        foreach (DocumentType::findByGroup(DocumentGroup::LEGISLATION_FORMATION) as $type) {
+            $urls[] = [
+                'loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/legislation-formation', 'slug' => $type->slug]),
+                'changefreq' => 'weekly',
+                'priority' => '0.7',
+            ];
+        }
+        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/berita/index']), 'changefreq' => 'daily', 'priority' => '0.8'];
+        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/statistik/index']), 'changefreq' => 'daily', 'priority' => '0.6'];
+        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/kontak']), 'changefreq' => 'monthly', 'priority' => '0.4'];
+        foreach ([
+            FrontendConfig::PROFIL => '/site/profil',
+            FrontendConfig::VISI => '/site/visi',
+            FrontendConfig::MISI => '/site/misi',
+            FrontendConfig::TUGAS => '/site/tugas-fungsi',
+            FrontendConfig::STRUKTUR_JDIH => '/site/sto',
+            FrontendConfig::STRUKTUR_UNIT => '/site/stoinstansi',
+            FrontendConfig::TIM_PENGELOLA => '/site/pengelola',
+            FrontendConfig::SOP => '/site/sop',
+            FrontendConfig::DASAR_HUKUM => '/site/dasar-hukum',
+            FrontendConfig::SEJARAH => '/site/sekilas-sejarah',
+        ] as $id => $route) {
+            if (FrontendConfig::value($id) !== null) {
+                $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl([$route]), 'changefreq' => 'monthly', 'priority' => '0.3'];
+            }
+        }
+        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/survey']), 'changefreq' => 'monthly', 'priority' => '0.3'];
+        $urls[] = ['loc' => Yii::$app->urlManager->createAbsoluteUrl(['/site/privasi']), 'changefreq' => 'monthly', 'priority' => '0.3'];
 
-        $dokumen = Dokumen::find()->select(['id', 'updated_at'])->where(['sembunyikan_di_opac' => null])->orWhere(['sembunyikan_di_opac' => ''])->orderBy(['id' => SORT_DESC])->asArray()->all();
+        $dokumen = Dokumen::find()
+            ->select(['id', 'slug', 'updated_at'])
+            ->where(['is_publish' => 1, 'sembunyikan_di_opac' => [null, '']])
+            ->orderBy(['id' => SORT_DESC])
+            ->asArray()
+            ->all();
         foreach ($dokumen as $doc) {
             $urls[] = [
-                'loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/view', 'id' => $doc['id']]),
+                'loc' => Yii::$app->urlManager->createAbsoluteUrl(['/dokumen/view', 'id' => $doc['id'], 'slug' => $doc['slug'] ?: null]),
                 'changefreq' => 'weekly',
                 'priority' => '0.7',
                 'lastmod' => !empty($doc['updated_at']) ? date('c', strtotime($doc['updated_at'])) : null,
@@ -58,24 +78,20 @@ class SitemapController extends Controller
             ];
         }
 
-        Yii::$app->response->format = Response::FORMAT_RAW;
-        $response = Yii::$app->response;
-        $response->headers->set('Content-Type', 'application/xml; charset=utf-8');
-
-        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($urls as $url) {
-            echo '  <url>' . "\n";
-            echo '    <loc>' . htmlspecialchars($url['loc'], ENT_XML1, 'UTF-8') . '</loc>' . "\n";
-            if (!empty($url['lastmod'])) {
-                echo '    <lastmod>' . $url['lastmod'] . '</lastmod>' . "\n";
-            }
-            echo '    <changefreq>' . $url['changefreq'] . '</changefreq>' . "\n";
-            echo '    <priority>' . $url['priority'] . '</priority>' . "\n";
-            echo '  </url>' . "\n";
+            $xml .= '  <url><loc>' . htmlspecialchars($url['loc'], ENT_XML1, 'UTF-8') . '</loc>'
+                . (empty($url['lastmod']) ? '' : '<lastmod>' . $url['lastmod'] . '</lastmod>')
+                . '<changefreq>' . $url['changefreq'] . '</changefreq><priority>' . $url['priority'] . "</priority></url>\n";
         }
-        echo '</urlset>';
 
-        Yii::$app->end();
+        $response = Yii::$app->response;
+        $response->format = Response::FORMAT_RAW;
+        $response->headers->set('Content-Type', 'application/xml; charset=utf-8');
+        $response->headers->set('Cache-Control', 'public, max-age=3600');
+        $response->content = $xml . '</urlset>';
+
+        return $response;
     }
 }

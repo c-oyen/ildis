@@ -1,163 +1,91 @@
 <?php
 
+use backend\models\FrontendConfig;
+use common\components\DocumentGroup;
+use common\models\DocumentType;
 use yii\helpers\Html;
-use yii\bootstrap\Nav;
-use yii\bootstrap\NavBar;
 use yii\helpers\Url;
-use yii\widgets\Menu;
-?>
 
-<?php
-$parentTemplate = static function (string $icon): string {
-    return '<span class="submenu-button"></span>'
-        . '<a href="javascript:void(0)" class="mobile-menu-link mobile-menu-link--parent href_class">'
-        . '<span class="mobile-menu-icon" aria-hidden="true"><i class="bi ' . $icon . '"></i></span>'
-        . '<span class="mobile-menu-label">{label}</span>'
-        . '<i class="bi bi-chevron-down mobile-menu-chevron" aria-hidden="true"></i>'
-        . '</a>';
-};
+/* @var $this \yii\web\View */
 
-$parentLinkTemplate = static function (string $icon): string {
-    return '<span class="submenu-button"></span>'
-        . '<a href={url} class="mobile-menu-link mobile-menu-link--parent">'
-        . '<span class="mobile-menu-icon" aria-hidden="true"><i class="bi ' . $icon . '"></i></span>'
-        . '<span class="mobile-menu-label">{label}</span>'
-        . '<i class="bi bi-chevron-down mobile-menu-chevron" aria-hidden="true"></i>'
-        . '</a>';
-};
+// The portal being visited does not need a link to itself
+$network = array_filter(Yii::$app->params['jaringanLinks'], static function (string $url) {
+    return parse_url($url, PHP_URL_HOST) !== Yii::$app->request->hostName;
+});
 
-$linkTemplate = static function (string $icon): string {
-    return '<a href="{url}" class="mobile-menu-link">'
-        . '<span class="mobile-menu-icon" aria-hidden="true"><i class="bi ' . $icon . '"></i></span>'
-        . '<span class="mobile-menu-label">{label}</span>'
-        . '</a>';
-};
-
-$menuItems = [
-    [
-        'label' => 'Beranda',
-        'url' => ['/site/index'],
-        'options' => ['class' => 'mobile-menu-item'],
-        'template' => $linkTemplate('bi-house-door'),
-    ],
-
-    [
-        'label' => 'Tentang Kami',
-        'url' => '#',
-        'options' => ['class' => 'dropdown mobile-menu-item'],
-        'template' => $parentTemplate('bi-info-circle'),
-        'items' => [
-            ['label' => 'Sekilas Sejarah', 'url' => ['site/sekilas-sejarah']],
-            ['label' => 'Dasar Hukum', 'url' => ['site/dasar-hukum']],
-            ['label' => 'Visi ', 'url' => ['site/visi']],
-            ['label' => 'Misi', 'url' => ['site/misi']],
-            [
-                'label' => 'Struktur Organisasi',
-                'options' => ['class' => 'dropdown'],
-                'template' => '<a href="javascript:void(0)" class="mobile-menu-link mobile-menu-link--parent href_class">'
-                    . '<span class="mobile-menu-label">{label}</span>'
-                    . '<i class="bi bi-chevron-down mobile-menu-chevron" aria-hidden="true"></i>'
-                    . '</a>',
-                'items' => [
-                    ['label' => 'JDIH Instansi', 'url' => ['site/sto']],
-                    ['label' => 'Biro/Bagian Hukum', 'url' => ['site/stoinstansi']],
-                ]
-            ],
-            ['label' => 'SK Tim Pengelola', 'url' => ['site/pengelola']],
-            ['label' => 'SOP', 'url' => ['site/sop']],
-        ]
-    ],
-
-    [
-        'label' => 'Jenis Dokumen',
-        'url' => '#',
-        'options' => ['class' => 'dropdown mobile-menu-item'],
-        'activateItems' => true,
-        'activeCssClass' => 'active',
-        'template' => $parentLinkTemplate('bi-folder2-open'),
-
-        'items' => [
-            ['label' => 'Peraturan', 'url' => ['dokumen/peraturan']],
-            ['label' => 'Monografi', 'url' => ['dokumen/monografi']],
-            ['label' => 'Artikel/Majalah Hukum', 'url' => ['dokumen/artikel']],
-            ['label' => 'Putusan', 'url' => ['dokumen/putusan']],
-        ]
-    ],
-    [
-        'label' => \common\components\DocumentGroup::label(
-            \common\components\DocumentGroup::LEGISLATION_FORMATION
-        ),
-        'url' => Url::to(['/dokumen-pembentukan-puu']),
-        'options' => ['class' => 'dropdown mobile-menu-item'],
-        'activateItems' => true,
-        'activeCssClass' => 'active',
-        'template' => $parentLinkTemplate('bi-journal-text'),
-        'items' => array_map(static function (\common\models\DocumentType $t) {
-            return [
-                'label' => ucwords(strtolower($t->name)),
-                'url' => Url::to(['/dokumen-pembentukan-puu/' . $t->slug]),
-            ];
-        }, \common\models\DocumentType::findByGroup(
-            \common\components\DocumentGroup::LEGISLATION_FORMATION
-        )),
-    ],
-    [
-        'label' => 'Berita',
-        'url' => ['berita/index'],
-        'options' => ['class' => 'mobile-menu-item'],
-        'template' => $linkTemplate('bi-newspaper'),
-    ],
-    [
-        'label' => 'Link Terkait',
-        'url' => '#',
-        'options' => ['class' => 'dropdown mobile-menu-item'],
-        'activateItems' => true,
-        'activeCssClass' => 'active',
-        'template' => $parentLinkTemplate('bi-link-45deg'),
-
-        'items' => [
-            ['label' => 'jdihn.go.id', 'url' => Url::to('https://jdihn.go.id/')],
-            ['label' => 'bphn.go.id', 'url' => Url::to('https://bphn.go.id/')],
-        ]
-    ],
-    [
-        'label' => 'Statistik dokumen hukum',
-        'url' => ['/statistik'],
-        'options' => ['class' => 'mobile-menu-item nav-chart-item'],
-        'template' => '<a href="{url}" class="mobile-menu-link nav-chart-link" title="Statistik dokumen hukum" aria-label="Statistik dokumen hukum">'
-            . '<span class="mobile-menu-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>'
-            . '<span class="mobile-menu-label">{label}</span>'
-            . '</a>',
-    ],
-
-];
-
-if (Yii::$app->user->isGuest) {
-    $menuItems[] = [
-        'label' => '',
-        'url' => ['site/login'],
-        'options' => ['class' => 'mobile-menu-item--hidden'],
-    ];
-} else {
-    $menuItems[] = [
-        'label' => 'Profile User',
-        'url' => ['/profile/index'],
-        'options' => ['class' => 'mobile-menu-item mobile-menu-auth'],
-        'template' => $linkTemplate('bi-person-circle'),
-    ];
-    $menuItems[] = [
-        'label' => 'Sign out',
-        'url' => ['/site/logout'],
-        'options' => ['class' => 'mobile-menu-item mobile-menu-auth'],
-        'template' => $linkTemplate('bi-box-arrow-right'),
-        'linkOptions' => ['data' => ['method' => 'post']],
-    ];
+$formation = [];
+foreach (DocumentType::findByGroup(DocumentGroup::LEGISLATION_FORMATION) as $type) {
+    $formation[ucwords(strtolower($type->name))] = ['/dokumen/legislation-formation', 'slug' => $type->slug];
 }
 
-echo Menu::widget([
-    'items' => $menuItems,
-    'options' => [],
-    'activateParents' => true,
-    'activeCssClass' => 'current',
-]);
+// Profile pages appear once they are filled in at Profil Instansi
+$about = [];
+foreach ([
+    FrontendConfig::PROFIL => [Yii::t('app', 'Profil'), '/site/profil'],
+    FrontendConfig::VISI => [Yii::t('app', 'Visi'), '/site/visi'],
+    FrontendConfig::MISI => [Yii::t('app', 'Misi'), '/site/misi'],
+    FrontendConfig::TUGAS => [Yii::t('app', 'Tugas dan Fungsi'), '/site/tugas-fungsi'],
+    FrontendConfig::STRUKTUR_JDIH => [Yii::t('app', 'Struktur Organisasi JDIH'), '/site/sto'],
+    FrontendConfig::STRUKTUR_UNIT => [Yii::t('app', 'Struktur Biro/Bagian Hukum'), '/site/stoinstansi'],
+    FrontendConfig::TIM_PENGELOLA => [Yii::t('app', 'Tim Pengelola'), '/site/pengelola'],
+    FrontendConfig::SOP => [Yii::t('app', 'Standar Operasional Prosedur'), '/site/sop'],
+    FrontendConfig::DASAR_HUKUM => [Yii::t('app', 'Dasar Hukum'), '/site/dasar-hukum'],
+    FrontendConfig::SEJARAH => [Yii::t('app', 'Sekilas Sejarah'), '/site/sekilas-sejarah'],
+] as $id => [$label, $route]) {
+    if (FrontendConfig::value($id) !== null) {
+        $about[$label] = [$route];
+    }
+}
+$about[Yii::t('app', 'Survei Kepuasan')] = ['/site/survey'];
+$about[Yii::t('app', 'Kontak')] = ['/site/kontak'];
+
+// label => route, or label => [label => route]
+$items = [
+    Yii::t('app', 'Beranda') => ['/site/index'],
+    Yii::t('app', 'Dokumen Hukum') => [
+        Yii::t('app', 'Semua Dokumen') => ['/dokumen/index'],
+        Yii::t('app', 'Peraturan') => ['/dokumen/peraturan'],
+        Yii::t('app', 'Monografi Hukum') => ['/dokumen/monografi'],
+        Yii::t('app', 'Artikel Hukum') => ['/dokumen/artikel'],
+        Yii::t('app', 'Putusan') => ['/dokumen/putusan'],
+    ],
+    Yii::t('app', 'Pembentukan PUU') => $formation,
+    Yii::t('app', 'Statistik') => ['/statistik/index'],
+    Yii::t('app', 'Berita') => ['/berita/index'],
+    Yii::t('app', 'Tentang') => $about,
+    Yii::t('app', 'Jaringan') => $network,
+];
+
+$current = Yii::$app->controller->route;
+$slug = Yii::$app->request->get('slug');
+$isCurrent = static function ($route) use ($current, $slug) {
+    return is_array($route) && ltrim($route[0], '/') === $current && ($route['slug'] ?? $slug) === $slug;
+};
+$link = static fn (string $label, $route) => Html::a(
+    Html::encode($label),
+    Url::to($route),
+    ['aria-current' => $isCurrent($route) ? 'page' : null]
+);
+$number = 0;
 ?>
+<nav class="nav" id="site-nav" aria-label="<?= Yii::t('app', 'Menu utama') ?>">
+    <ul class="nav__list">
+        <?php foreach ($items as $label => $target): ?>
+            <?php if (isset($target[0])): ?>
+                <li><?= $link($label, $target) ?></li>
+            <?php elseif ($target !== []): ?>
+                <?php $id = 'nav-menu-' . ++$number; ?>
+                <li class="dropdown<?= array_filter($target, $isCurrent) ? ' is-current' : '' ?>">
+                    <button type="button" data-toggle-menu aria-expanded="false" aria-controls="<?= $id ?>">
+                        <?= Html::encode($label) ?> <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <ul class="menu" id="<?= $id ?>">
+                        <?php foreach ($target as $name => $route): ?>
+                            <li><?= $link($name, $route) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </ul>
+</nav>
