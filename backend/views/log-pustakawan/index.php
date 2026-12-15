@@ -9,7 +9,7 @@ use kartik\grid\GridView;
 /* @var $searchModel backend\models\LogPustakawanSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = 'Log Pustakawan';
+$this->title = 'Audit Aktivitas';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -22,7 +22,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
         'panel' => [
             'type' => GridView::TYPE_PRIMARY,
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-book"></i> Data ' . 'Log Pustakawan' . '</h3>',
+            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-book"></i> Data ' . 'Audit Aktivitas' . '</h3>',
         ],
         'toolbar' =>  [
 
@@ -65,7 +65,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
             // 'keterangan:ntext',
             [
-                'label' => 'Aktifitas yang lakukan',
+                'label' => 'Aktivitas yang lakukan',
                 'attribute' => 'keterangan',
                 'format' => 'raw',
             ]

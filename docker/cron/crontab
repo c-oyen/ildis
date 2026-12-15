@@ -1,5 +1,0 @@
-# Run feed/generate-document every day at 2:00 AM
-0 2 * * * php /var/www/yii feed/generate-document >> /var/log/cron.log 2>&1
-
-# Retry at 3:00 AM if the first run failed (file doesn't exist or is empty)
-0 3 * * * test -s /var/www/feed/document.json || php /var/www/yii feed/generate-document >> /var/log/cron.log 2>&1

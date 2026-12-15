@@ -42,7 +42,6 @@ return [
         'setExecutable' => [
             'yii',
             'yii_test',
-            'update.sh',
         ],
         'setCookieValidationKey' => [
             'backend/config/main-local.php',
@@ -61,7 +60,6 @@ return [
         ],
         'setExecutable' => [
             'yii',
-            'update.sh',
         ],
         'setCookieValidationKey' => [
             'backend/config/main-local.php',
