@@ -15,7 +15,7 @@ class DocumentTypeTest extends Unit
             DocumentGroup::LEGISLATION_FORMATION
         );
         $this->assertNotNull($type);
-        $this->assertSame('PENELITIAN HUKUM', $type->name);
+        $this->assertSame('PENELITIAN/KAJIAN HUKUM', $type->name);
     }
 
     public function testFindBySlugInGroupRejectsUntaggedSlug(): void

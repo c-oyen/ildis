@@ -41,7 +41,7 @@ class LoginLinkTest extends Unit
         $row = static fn ($jenis, $set, $promulgated) => ['jenis' => $jenis, 'tanggal_penetapan' => $set, 'tanggal_pengundangan' => $promulgated];
         $this->assertTrue($check->invoke(null, $row('PERATURAN BUPATI', '2024-02-01', '-'), 1));
         $this->assertFalse($check->invoke(null, $row('KEPUTUSAN DPRD', '2024-02-01', '-'), 1));
-        $this->assertFalse($check->invoke(null, $row('PERJANJIAN KERJASAMA', '2024-02-01', '-'), 1));
+        $this->assertFalse($check->invoke(null, $row('PERJANJIAN KERJA SAMA', '2024-02-01', '-'), 1));
         $this->assertTrue($check->invoke(null, $row('KEPUTUSAN DPRD', '-', '-'), 1));
         $this->assertFalse($check->invoke(null, $row('NASKAH AKADEMIK', '-', '-'), 2));
     }
