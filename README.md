@@ -1,115 +1,46 @@
 # ILDIS (Indonesian Law Documentation Information System)
 
-🇮🇩 ILDIS adalah sistem informasi dokumentasi hukum Indonesia yang dikembangkan untuk membantu anggota JDIHN (Jaringan Dokumentasi dan Informasi Hukum Nasional) mengelola data dokumen hukum secara mandiri, efisien, dan sesuai standar.
+Sistem informasi dokumentasi hukum untuk anggota JDIHN (Jaringan Dokumentasi dan Informasi Hukum Nasional): instansi pusat, pemerintah daerah, dan DPRD. ILDIS dikembangkan oleh Pusdatin dan BPHN Kementerian Hukum RI. Repositori ini adalah fork yang menghapus fitur perpustakaan (eksemplar, peminjaman, anggota) dan memperketat keamanannya.
 
-## Pasang Cepat
+ILDIS mengelola dokumen hukum (peraturan, monografi, artikel, putusan, dokumen pembentukan PUU), menerbitkannya ke portal publik, dan menyediakan feed JSON untuk `connect.jdihn.go.id`.
 
-Pasang ILDIS dengan satu perintah (memerlukan [Docker](https://docs.docker.com/engine/install/) atau [Podman](https://podman.io/getting-started/installation)):
+## Bagian
+
+| Folder | Isi |
+|---|---|
+| `frontend/` | Portal publik (bahasa Indonesia, Inggris, Mandarin) |
+| `backend/` | Panel admin, dilayani di `/administrasi` (symlink `administrasi -> backend`) |
+| `common/` | Model, komponen bersama, dan berkas dokumen (`common/dokumen/`) |
+| `console/` | Migrasi database dan perintah `php yii` |
+| `schema/` | Skema feed JDIHN |
+
+## Memasang
+
+Persyaratan: PHP 8.3+, MariaDB/MySQL, Nginx atau Apache. Tidak memakai Node.js.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bphndigitalservice/ildis/main/install.sh | bash
+composer install
+php init --env=Production   # atau Development
+cp .env.example .env        # isi koneksi database, PUBLIC_DOMAIN, kunci cookie
+php yii migrate/up
+php yii user/create --username=<nama> --email=<email> --password=<min. 15 karakter> --role=superadmin
+php yii feed/generate-document
 ```
 
-Untuk pemasangan non-interaktif (CI/otomatisasi):
+Jalankan `php yii` sebagai pengguna web server, bukan root. Hanya `index.php` dan `backend/index.php` yang boleh dieksekusi oleh web server.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/bphndigitalservice/ildis/main/install.sh | bash -s -- --non-interactive
-```
+## Identitas instansi
 
-Untuk memperbarui instalasi yang ada:
+ILDIS tidak membawa data instansi tertentu. Sebelum diisi, portal memakai nama "JDIH", logo JDIHN, dan ikon bawaan di `frontend/assets/img/ikon/`. Ada tiga cara mengisinya:
 
-```bash
-./install.sh --update
-```
+1. **Panel admin**: *Berita & Profil Portal > Profil Instansi* (nama, alamat, kontak, media sosial, halaman profil, logo).
+2. **Folder profil**, cocok untuk pemasangan otomatis: `php yii profil/isi /jalur/ke/profil`. Folder ini berisi `data.php` dan berkas yang disebutnya; contohnya ada di `common/tests/_data/profil/`. Perintah ini hanya mengisi yang masih kosong atau masih teks contoh ILDIS, jadi aman dijalankan ulang.
+3. **Berkas milik pemasangan** yang diabaikan git:
+   - `frontend/assets/img/situs/`: ikon sendiri (`icon-32.png`, `icon-48.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `share.jpg`). Ikon yang tidak ada di sini diambil dari `ikon/`.
+   - `frontend/config/params-situs.php`: pengaturan tambahan, misalnya daftar tautan menu "Jaringan" (`jaringanLinks`).
 
-Skrip secara otomatis mendeteksi Docker Compose atau Podman Compose.
-
-## 🔍 Apa itu ILDIS?
-
-ILDIS adalah aplikasi terbuka yang memungkinkan instansi pemerintah pusat maupun daerah untuk:
-
-- Mengelola metadata dokumen hukum (judul, jenis, nomor, tahun, dll)
-- Mengunggah file dokumen hukum (PDF, dsb)
-- Menyediakan API publik dan terstandar untuk integrasi ke portal JDIHN
-- Menyediakan antarmuka pengguna yang sederhana
-- Mengelola peran dan pengguna untuk tim pengelola dokumentasi hukum
-
-
-> ⚠️ Kami sedang dalam proses menyesuaikan ILDIS agar bisa menggunakan dependensi terbaru tanpa breaking compatibility. Kontribusi untuk refactor dan modernisasi sangat dibutuhkan.
-
-## Persyaratan Teknis
-- PHP versi 7 atau terbaru
-- MySQL Database atau yang mendukung (MariaDB)
-- Apache2 sebagai web server
+Simpan ketiganya di luar repositori ini, bersama skrip pemasangan instansi Anda, supaya `git pull` tetap bersih.
 
 ## Pengembangan
 
-### Menggunakan Docker & VSCode
-1. Buka repositori ini dengan VSCode kemudian pilih menu `Open in container...`
-2. Jalankan program `init` atau `init.bat` (jika menggunakan _Windows_). Pilih opsi yang sesuai hingga selesai.
-3. Pasang _dependency_ menggunakan `composer` dengan menjalankan perintah
-   ```console
-   composer update --ignore-platform-reqs
-   ```
-4. Salin contoh pengaturan `.env.example`, kemudian isikan pengaturan seperti berikut:
-   ```
-   # Environment configuration file for the application.
-   YII_ENV=prod
-   YII_DEBUG=false
-
-   #  Database configuration
-   DB_HOST=db # Pengaturan sesuai docker compose
-   DB_USER=mariadb # Pengaturan sesuai docker compose
-   DB_PASSWORD=mariadb # Pengaturan sesuai docker compose
-   DB_DATABASE=mariadb # Pengaturan sesuai docker compose
-   DB_DATABASE_PORT=3306
-   PUBLIC_DOMAIN=http://ildis-frontend.test
-
-   #  Cookie validation keys for different environments
-   COOKIE_VALIDATION_KEY_BE=<Isikan kunci rahasia yang susah ditebak>
-   COOKIE_VALIDATION_KEY_FE=<Isikan kunci rahasia yang susah ditebak>
-
-   # reCAPTCHA configuration
-   RECAPTCHA_SITE_KEY=
-   RECAPTCHA_SECRET_KEY=
-   ```
-5. Isi database dengan `sql` yang disediakan, ketika ditanya password, isikan dengan `mariadb` sesuai dengan konfigurasi docker-compose
-   ```
-   mysql -h db -u mariadb -p mariadb < DATABASE/ildis_v4.sql
-   ```
-6. Jalankan _Debugger_ menu dan pilih `Launch Built-in web server` dan lanjutkan pengembangan.
-
-### Menggunakan Docker (Production)
-
-1. Salin `.env.example` ke `.env` dan sesuaikan konfigurasi.
-2. Jalankan `docker compose up -d` — container akan otomatis menjalankan database migration saat pertama kali startup.
-3. Aplikasi tersedia di `http://localhost:8080`.
-
-Untuk update ke versi terbaru:
-```bash
-./update.sh              # Update ke versi terbaru
-./update.sh --check      # Cek versi yang tersedia
-./update.sh --help       # Lihat semua opsi
-```
-
-## 📝 TODO
-
-- [x] Membuat instalasi di _production_ lebih mudah (misalnya dengan Docker atau installer GUI sederhana)
-- [x] Update library dengan **CVE** agar sistem lebih aman dan terjaga dari kerentanan
-- [x] Panduan pengembangan lokal
-- [x] Update ke Versi Yii 2.0.52
-- [x] Update ke PHP 8.3
-- [x] Migration Script untuk database yang sudah ada
-- [ ] Headless mode untuk flexibilitas frontend
-- [ ] Dokumentasi API yang lebih lengkap
-
----
-
-> ILDIS dikembangkan oleh **Pusat Data dan Teknologi Informasi** & **Badan Pembinaan Hukum Nasional** Kementerian Hukum Republik Indonesia sebagai bentuk dukungan terhadap keterbukaan informasi hukum dan penguatan kelembagaan JDIHN.
-
-
-## Contributing
-
-If you've ever wanted to contribute to open source, and a great cause, now is your chance!
-
-See the [contributing docs](CONTRIBUTING.md) for more information
+Aturan kerja ada di [AGENTS.md](AGENTS.md). Tes: `vendor/bin/codecept run unit -c common` (gunakan database tes tersendiri, karena fixture mengosongkan tabel `user`). Laporan keamanan: [SECURITY.md](SECURITY.md).

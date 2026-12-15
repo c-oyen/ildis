@@ -356,7 +356,7 @@ Browser request
 
 ## Related
 - `/docs/adr/FRONTEND-DESIGN-COMPARISON.md` — Three designs compared
-- `/docs/ARCHITECTURE-BLUEPRINT.md` Section 9 — Original placeholder section (now superseded)
+- `/docs/ARCHITECTURE-BLUEPRINT.md` (removed) Section 9 — Original placeholder section (now superseded)
 
 ---
 *Proposed during P1.6 exploration, 2026-06-13.*

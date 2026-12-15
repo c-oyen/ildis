@@ -27,7 +27,7 @@ Bibliographic metadata attached to Documents:
 - **Author Tracking** (`DataPengarang`) — Persons or bodies associated with the document; `teu` is also used as a document field
 - **Status History** (`DataStatus`) — Audit trail of document state changes
 
-Physical copy tracking (`Eksemplar`) and circulation (loan/return/fines) are present in the current application and must not be treated as deprecated based on this glossary.
+The physical library module (copies/`Eksemplar`, barcodes, loans, stock taking, library members) was removed per `docs/adr/ADR-0002-deprecate-eksemplar-circulation.md`. Its database tables and rows are kept, but no page uses them.
 
 ### Community
 Public-facing interactions:
@@ -44,7 +44,7 @@ Access control uses Yii RBAC data stored in the database (`auth_item`, `auth_ass
 - **TEU** — Application field associated with document responsibility/author-body metadata; do not expand the acronym without a verified domain source
 - **Lampiran** — Attachment/file upload
 - **Subyek** — Subject/topic classification
-- **Eksemplar** — Physical copy/exemplar
+- **Eksemplar** — Physical copy/exemplar (table only; module removed)
 - **Pembentukan PUU** — Legislation formation process
 - **Hasil Uji Materi** — Material test results (constitutional review)
 - **Pencabutan** — Revocation (of a regulation by another)

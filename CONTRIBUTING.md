@@ -37,4 +37,4 @@ Jika kamu ingin berkontribusi dalam dokumentasi, silakan buka repositori tersebu
 
 ## 🧪 Panduan Pengembangan Lokal
 
-Coming soon! or see [Yii2 Practical-A Template](README_Yii2_Practical-A_Template.md) for more information.
+See [README.md](README.md) and [AGENTS.md](AGENTS.md).

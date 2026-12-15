@@ -1,7 +1,7 @@
 # ADR-0004: StatusTransition Module Design
 
 ## Status
-Proposed (pending user approval)
+Accepted. Implemented for the Yii2 app in `common/components/StatusTransition.php`, with one difference: amending or undoing never revives a regulation that another one still revokes.
 
 ## Context
 
@@ -209,7 +209,7 @@ No new tables needed beyond existing `document_status_history` and `documents`.
 
 ## Related
 - `/docs/adr/STATUS-TRANSITION-DESIGN-COMPARISON.md` — Three designs explored
-- `/docs/ARCHITECTURE-BLUEPRINT.md` Section 5.3 — Original placeholder interface
+- `/docs/ARCHITECTURE-BLUEPRINT.md` (removed) Section 5.3 — Original placeholder interface
 
 ---
 *Proposed during P1.5 exploration, 2026-06-13.*

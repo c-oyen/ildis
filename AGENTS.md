@@ -77,7 +77,7 @@ php yii migrate/down                 # Rollback last migration
 
 ### General Conventions
 
-- **PHP Version**: PHP 8.3+ (matches `composer.json` and the production Docker image)
+- **PHP Version**: PHP 8.3+ (matches `composer.json`; servers run PHP 8.4 on AlmaLinux 10)
 - **Indentation**: 4 spaces (no tabs)
 - **Line Endings**: Unix-style (LF)
 - **Max Line Length**: 120 characters (soft limit)
