@@ -39,7 +39,7 @@ use yii\helpers\Url;
         <?= $form->field($model, 'status_perter')->dropDownList(
             ['Melaksanakan' => 'Melaksanakan', 'Dilaksanakan' => 'Dilaksanakan'],
             [
-                'prompt' => '-- Silahkan Pilih --',
+                'prompt' => '-- Silakan Pilih --',
             ])->label('Status'); ?>
 
         <?=  $form->field($model, 'peraturan_terkait')->widget(Select2::classname(), [
@@ -57,7 +57,7 @@ use yii\helpers\Url;
                 'allowClear' => false,
                 'minimumInputLength' => 2,
                 'language' => [
-                    'errorLoading' => new JsExpression("function () { return 'Waiting for results...'; }"),
+                    'errorLoading' => new JsExpression("function () { return 'Gagal memuat, coba lagi...'; }"),
                 ],
                 'ajax' => [
                     'url' => Url::to(['/peraturan/loadperaturan']),

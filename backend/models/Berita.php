@@ -57,12 +57,12 @@ class Berita extends \yii\db\ActiveRecord
             'tanggal' => 'Tanggal',
             'judul' => 'Judul',
             'isi' => 'Isi',
-            'image' => 'Image',
+            'image' => 'Gambar',
             'status' => 'Status',
-            'created_at' => 'Created At',
-            'created_by' => 'Created By',
-            'updated_at' => 'Update At',
-            'updated_by' => 'Updated By',
+            'created_at' => 'Dibuat pada',
+            'created_by' => 'Dibuat oleh',
+            'updated_at' => 'Diubah pada',
+            'updated_by' => 'Diubah oleh',
         ];
     }
 

@@ -50,13 +50,13 @@ class BidangHukum extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'name' => 'Name',
+            'name' => 'Nama',
             'status' => 'Status',
             'integrasi' => 'Integrasi',
-            'created_by' => 'Created By',
-            'updated_by' => 'Updated By',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'created_by' => 'Dibuat oleh',
+            'updated_by' => 'Diubah oleh',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
         ];
     }
 

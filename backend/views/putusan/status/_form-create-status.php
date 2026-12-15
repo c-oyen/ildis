@@ -35,7 +35,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'status_peraturan')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\Status::find()->asArray()->all(), 'status', 'status'),
             [
-                'prompt' => '-- Silahkan Pilih --',
+                'prompt' => '-- Silakan Pilih --',
             ]
         )->label('Status Peraturan');
         ?>

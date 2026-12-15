@@ -107,7 +107,7 @@ class VisitorReportController extends Controller
                 [
                     'label' => 'Kunjungan Unik',
                     'data' => $data,
-                    'borderColor' => '#007bff',
+                    'borderColor' => '#18181b',
                     'fill' => false,
                 ],
             ],

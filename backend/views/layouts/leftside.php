@@ -1,134 +1,116 @@
 <?php
 
+/* @var $this \yii\web\View */
+
+use common\components\Agency;
 use adminlte\widgets\Menu;
+use backend\models\DokumenJdih;
+use common\components\DocumentGroup;
+use common\models\DocumentType;
+use mdm\admin\components\MenuHelper;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
+$callback = function ($menu) {
+    $data = $menu['data'];
+    return [
+        'label' => $menu['name'],
+        'url' => [$menu['route']],
+        'option' => $data,
+        'icon' => $menu['data'],
+        'items' => $menu['children'],
+    ];
+};
+$items2 = MenuHelper::getAssignedMenu(Yii::$app->user->id, null, $callback, true);
 
+$puuTypes = DocumentType::findByGroup(DocumentGroup::LEGISLATION_FORMATION);
+if ($puuTypes && Yii::$app->user->can('/document-group/legislation-formation')) {
+    $puuChildren = array_map(static function (DocumentType $t) {
+        return [
+            'label' => $t->name,
+            'url' => [
+                '/dokumen-pembentukan-puu/index',
+                'DokumenPembentukanPuuSearch[documentTypeId]' => $t->id,
+            ],
+        ];
+    }, $puuTypes);
 
-use common\components\DocumentGroup;
-use common\models\DocumentType;
-use mdm\admin\components\Helper;
-use mdm\admin\components\MenuHelper;
-?>
-<!-- Left side column. contains the logo and sidebar -->
-<aside class="main-sidebar">
-    <!-- sidebar: style can be found in sidebar.less -->
-    <section class="sidebar">
-        <!-- Sidebar user panel -->
-        <div class="user-panel">
-            <div class="pull-left image">
+    $puuGroup = [
+        'label' => 'Dokumen Penyusunan PUU',
+        'url' => ['#'],
+        'icon' => 'fa fa-file-text-o',
+        'items' => $puuChildren,
+    ];
 
-                <?= Html::img(\Yii::getAlias('@imageurl') . '/common/dokumen/' . (\Yii::$app->user->identity->picture ?? ''), ['class' => 'img-circle', 'alt' => 'myImage', 'width' => '160', 'height' => 'auto']); ?>
-
-            </div>
-            <div class="pull-left info">
-                <p><?= \Yii::$app->user->identity->username ?? '' ?></p>
-                <a href="#"><i class="fa fa-circle text-success"></i> Online</a>
-            </div>
-        </div>
-        <!-- search form 
-        <form action="#" method="get" class="sidebar-form">
-            <div class="input-group">
-                <input type="text" name="q" class="form-control" placeholder="Search...">
-                <span class="input-group-btn">
-                    <button type="submit" name="search" id="search-btn" class="btn btn-flat"><i class="fa fa-search"></i></button>
-                </span>
-            </div>
-        </form>
-       search form -->
-        <!-- sidebar menu: : style can be found in sidebar.less -->
-        <?php
-        $menuItems = [['label' => 'MAIN NAVIGATION', 'options' => ['class' => 'header']]];
-
-        $callback = function ($menu) {
-            $data = $menu['data'];
-            return [
-                'label' => $menu['name'],
-                'url' => [$menu['route']],
-                'option' => $data,
-                'icon' => $menu['data'],
-                'items' => $menu['children'],
-            ];
-        };
-        // $items2 = MenuHelper::getAssignedMenu(Yii::$app->user->id);
-        $items2 = MenuHelper::getAssignedMenu(Yii::$app->user->id, null, $callback, true);
-
-        $puuTypes = DocumentType::findByGroup(DocumentGroup::LEGISLATION_FORMATION);
-        if ($puuTypes && Yii::$app->user->can('/document-group/legislation-formation')) {
-            $puuChildren = array_map(static function (DocumentType $t) {
-                return [
-                    'label' => $t->name,
-                    'url' => [
-                        '/dokumen-pembentukan-puu/index',
-                        'DokumenPembentukanPuuSearch[documentTypeId]' => $t->id,
-                    ],
-                ];
-            }, $puuTypes);
-
-            $puuGroup = [
-                'label' => 'Dokumen Penyusunan PUU',
-                'url' => ['#'],
-                'icon' => 'fa fa-file-text-o',
-                'items' => $puuChildren,
-            ];
-
-            $found = false;
-            foreach ($items2 as $i => $item) {
-                if ($item['label'] === 'Dokumen Hukum') {
-                    $existingPuuGroupIndex = null;
-                    foreach (($items2[$i]['items'] ?? []) as $childIndex => $child) {
-                        if (($child['label'] ?? null) === 'Dokumen Penyusunan PUU') {
-                            $existingPuuGroupIndex = $childIndex;
-                            break;
-                        }
-                    }
-
-                    if ($existingPuuGroupIndex !== null) {
-                        $existingItems = $items2[$i]['items'][$existingPuuGroupIndex]['items'] ?? [];
-                        $existingLabels = array_map(static function (array $menuItem) {
-                            return $menuItem['label'] ?? null;
-                        }, $existingItems);
-
-                        foreach ($puuChildren as $childItem) {
-                            if (!in_array($childItem['label'], $existingLabels, true)) {
-                                $existingItems[] = $childItem;
-                            }
-                        }
-
-                        $items2[$i]['items'][$existingPuuGroupIndex]['items'] = $existingItems;
-                    } else {
-                        $items2[$i]['items'][] = $puuGroup;
-                    }
-
-                    $found = true;
+    $found = false;
+    foreach ($items2 as $i => $item) {
+        if ($item['label'] === 'Dokumen Hukum') {
+            $existingPuuGroupIndex = null;
+            foreach (($items2[$i]['items'] ?? []) as $childIndex => $child) {
+                if (($child['label'] ?? null) === 'Dokumen Penyusunan PUU') {
+                    $existingPuuGroupIndex = $childIndex;
                     break;
                 }
             }
 
-            if (!$found) {
-                $items2[] = $puuGroup;
+            if ($existingPuuGroupIndex !== null) {
+                $existingItems = $items2[$i]['items'][$existingPuuGroupIndex]['items'] ?? [];
+                $existingLabels = array_map(static function (array $menuItem) {
+                    return $menuItem['label'] ?? null;
+                }, $existingItems);
+
+                foreach ($puuChildren as $childItem) {
+                    if (!in_array($childItem['label'], $existingLabels, true)) {
+                        $existingItems[] = $childItem;
+                    }
+                }
+
+                $items2[$i]['items'][$existingPuuGroupIndex]['items'] = $existingItems;
+            } else {
+                $items2[$i]['items'][] = $puuGroup;
             }
+
+            $found = true;
+            break;
         }
+    }
 
-        //$items = $menuItems + $items2;
-        ?>
+    if (!$found) {
+        $items2[] = $puuGroup;
+    }
+}
 
-        <?= Menu::widget(
-            [
-                'options' => ['class' => 'sidebar-menu'],
-                'items' => $menuItems,
-            ]
-        )
-        ?>
-        <?= Menu::widget(
-            [
-                'options' => ['class' => 'sidebar-menu'],
-                'items' => $items2,
-            ]
-        )
-        ?>
+// How many documents wait for verification, shown where they are handled
+$pending = (int) DokumenJdih::find()->where(['is_publish' => 0])->count();
+if ($pending) {
+    foreach ($items2 as $i => $item) {
+        if (($item['url'][0] ?? null) === '/verifikasi/index') {
+            $items2[$i]['label'] = Html::encode($item['label']) . " <b class=\"menu-count\" title=\"Menunggu verifikasi\">$pending</b>";
+            $items2[$i]['encode'] = false;
+        }
+    }
+}
 
-    </section>
-    <!-- /.sidebar -->
+// Keep the list entry highlighted on its create, update and detail pages
+$controller = Yii::$app->controller;
+$isRecordPage = in_array($controller->action->id, ['create', 'update', 'view'], true);
+$route = $isRecordPage ? $controller->uniqueId . '/index' : $controller->route;
+?>
+<aside class="app-sidebar" id="sidebar">
+    <a class="app-brand" href="<?= Url::to(['/site/index']) ?>">
+        <img class="app-brand-mark" src="<?= Agency::icon('icon-192.png') ?>" alt="" width="34" height="34">
+        <span>
+            <strong>Administrasi JDIH</strong>
+            <?php if (Agency::name() !== ''): ?><small><?= Html::encode(Agency::name()) ?></small><?php endif; ?>
+        </span>
+    </a>
+    <nav aria-label="Menu utama">
+        <?= Menu::widget([
+            'options' => ['class' => 'sidebar-menu'],
+            'submenuTemplate' => "\n<ul class='treeview-menu'>\n{items}\n</ul>\n",
+            'items' => $items2,
+            'route' => $route,
+        ]) ?>
+    </nav>
 </aside>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>

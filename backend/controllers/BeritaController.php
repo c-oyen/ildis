@@ -71,7 +71,6 @@ class BeritaController extends Controller
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->image;
                 $image->saveAs($path);
             }
-            $model->judul = htmlentities($model->judul);
 
 
             if ($model->save()) {
@@ -103,7 +102,6 @@ class BeritaController extends Controller
             }else{
             $model->image = $old_image;
             }
-            $model->judul = htmlentities($model->judul);
 
             if ($model->save()) {
                 Yii::$app->session->setFlash('success', 'Data Berita berhasil diubah');
@@ -150,7 +148,7 @@ class BeritaController extends Controller
         if (($model = Berita::findOne($id)) !== null) {
             return $model;
         } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
+            throw new NotFoundHttpException('Halaman yang dicari tidak ada.');
         }
     }
 

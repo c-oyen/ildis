@@ -82,7 +82,7 @@ use kartik\editors\Codemirror;
 
         <?=
             $form->field($model, 'status')->dropDownList(
-                ['1' => 'Publish', '0' => 'Tidak Publish'],
+                ['1' => 'Terbit', '0' => 'Tidak terbit'],
                 ['prompt' => 'Pilih Status...']
             );
         ?>

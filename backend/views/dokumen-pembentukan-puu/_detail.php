@@ -4,12 +4,7 @@ use yii\helpers\Html;
 use yii\widgets\DetailView;
 ?>
 
-<div class="box-header">
-    <?= Html::a('<i class="fa fa-mail-reply"></i> Kembali', ['index'], ['class' => 'btn btn-success btn-flat']) ?>
-    <?= Html::a('<i class="fa fa-pencil"></i> Ubah Data Utama', ['update', 'id' => $model->id], ['class' => 'btn btn-primary btn-flat']) ?>
-
-
-    <p></p>
+<div>
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
@@ -42,7 +37,6 @@ use yii\widgets\DetailView;
 'isbn',
             'nomor_panggil',
             'deskripsi_fisik',
-            'klasifikasi:ntext',
         
 [
 'label'=>'Anotasi',
@@ -63,7 +57,7 @@ use yii\widgets\DetailView;
             // [
             //     'label' => 'Judul Lampiran',
             //     'value'=>function($data){
-            //         return $data->dokumen->judul_lampiran;}
+            //         return $data->dokumen?->judul_lampiran;}
             // ], 
 
 
@@ -71,7 +65,7 @@ use yii\widgets\DetailView;
                 'label' => 'Cover',
                 'format' => 'raw',
                 'value' => function ($data) {
-                    return Html::img(\Yii::getAlias('@imageurl') . '/common/dokumen/' . $data->gambar_sampul, ['alt' => 'myImage', 'width' => '300', 'height' => 'auto']);
+                    return empty($data->gambar_sampul) ? '-' : Html::img(\Yii::getAlias('@imageurl') . '/common/dokumen/' . rawurlencode($data->gambar_sampul), ['alt' => 'Sampul', 'width' => '300', 'height' => 'auto']);
                 },
             ],
 
@@ -83,7 +77,7 @@ use yii\widgets\DetailView;
             ],
 
             [
-                'attribute' => 'created_by',
+                'attribute' => 'created_by', 'label' => 'Dibuat oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_created_by);
                 },
@@ -95,7 +89,7 @@ use yii\widgets\DetailView;
                 },
             ],
             [
-                'attribute' => 'updated_by',
+                'attribute' => 'updated_by', 'label' => 'Diubah oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_updated_by);
                 },

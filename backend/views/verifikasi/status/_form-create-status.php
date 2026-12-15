@@ -42,7 +42,7 @@ use yii\helpers\Url;
         <?= $form->field($model, 'status_peraturan')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\Status::find()->where(['not', ['status' => ['Berlaku', 'Tidak Berlaku', 'tidak memiliki daya guna']]])->asArray()->all(), 'status', 'status'),
             [
-                'prompt' => '--Silahkan Pilih--',
+                'prompt' => 'Pilih...',
             ]
         )->label('Keterangan Status');
         ?>
@@ -73,7 +73,7 @@ use yii\helpers\Url;
                 'allowClear' => false,
                 'minimumInputLength' => 2,
                 'language' => [
-                    'errorLoading' => new JsExpression("function () { return 'Waiting for results...'; }"),
+                    'errorLoading' => new JsExpression("function () { return 'Gagal memuat, coba lagi...'; }"),
                 ],
                 'ajax' => [
                     'url' => Url::to(['loadperaturan']),

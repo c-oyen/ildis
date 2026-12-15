@@ -24,11 +24,11 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'status')->dropDownList(
         [
-            'Publish' => 'Publish',
-            'Tidak Publish' => 'Tidak Publish',
+            'Publish' => 'Terbit',
+            'Tidak Publish' => 'Tidak terbit',
 
         ],
-        ['prompt' => '--Silahkan Pilih--'],
+        ['prompt' => 'Pilih...'],
     );
     ?>
 
@@ -39,8 +39,8 @@ use yii\widgets\ActiveForm;
     ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>
-        <?= Html::resetButton('Reset', ['class' => 'btn btn-default']) ?>
+        <?= Html::submitButton('Cari', ['class' => 'btn btn-primary']) ?>
+        <?= Html::resetButton('Atur ulang', ['class' => 'btn btn-default']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

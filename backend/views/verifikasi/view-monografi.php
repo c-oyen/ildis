@@ -10,14 +10,15 @@ $this->params['breadcrumbs'][] = ['label' => 'Monografi', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
+<?= $this->render('/document/_head', ['model' => $model, 'verify' => true]) ?>
+
 <div class="nav-tabs-custom">
     <ul class="nav nav-tabs dashboard_tabs_cl">
         <li class="active"><a href="#tab_1" data-toggle="tab">Data Utama</a></li>
-        <li><a href="#tab_2" data-toggle="tab">T.E.U</a></li>
+        <li><a href="#tab_2" data-toggle="tab">Pengarang (T.E.U.)</a></li>
         <li><a href="#tab_3" data-toggle="tab">Subjek</a></li>
-        <li><a href="#tab_4" data-toggle="tab">Data Lampiran</a></li>
-        <li><a href="#tab_5" data-toggle="tab">Eksemplar</a></li>
-        <li><a href="#tab_9" data-toggle="tab">Log User</a></li>
+        <li><a href="#tab_4" data-toggle="tab">Berkas</a></li>
+        <li><a href="#tab_9" data-toggle="tab">Riwayat</a></li>
     </ul>
 
     <div class="tab-content">
@@ -35,11 +36,8 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= $this->render('lampiran/_lampiran', ['lampiran' => $lampiran, 'id' => $model->id]) ?>
         </div>
 
-        <div class="tab-pane" id="tab_5">
-            <?= $this->render('eksemplar/_eksemplar', ['eksemplar' => $eksemplar, 'id' => $model->id]) ?>
-        </div>
-
         <div class="tab-pane" id="tab_9">
             <?= $this->render('log/_log', ['log' => $log]) ?>
         </div>
     </div>
+</div>

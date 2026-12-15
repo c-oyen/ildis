@@ -24,7 +24,7 @@ use kartik\grid\GridView;
                 'label' => 'Peraturan Terkait',
                 'format' => 'html',
                 'value' => function ($data) {
-                    return Html::a($data->peraturan->judul, ['view', 'id' => $data->peraturan_terkait], ['target' => '_blank']);
+                    return Html::a($data->peraturan?->judul, ['view', 'id' => $data->peraturan_terkait], ['target' => '_blank']);
                 }
             ],
             [
@@ -37,14 +37,14 @@ use kartik\grid\GridView;
                 'value' => 'catatan_perter',
             ],
             [
-                'attribute' => 'created_by',
+                'attribute' => 'created_by', 'label' => 'Dibuat oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_created_by);
                 },
             ],
 
             [
-                'attribute' => 'updated_by',
+                'attribute' => 'updated_by', 'label' => 'Diubah oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_updated_by);
                 },

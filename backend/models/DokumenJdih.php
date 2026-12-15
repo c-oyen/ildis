@@ -116,7 +116,7 @@ class DokumenJdih extends \yii\db\ActiveRecord
             'id' => 'ID',
             'tipe_dokumen' => 'Tipe Dokumen',
             'judul' => 'Judul',
-            'teu' => 'Teu',
+            'teu' => 'T.E.U.',
             'nomor_peraturan' => 'Nomor Peraturan',
             'nomor_panggil' => 'Nomor Panggil',
             'bentuk_peraturan' => 'Bentuk Peraturan',
@@ -128,7 +128,7 @@ class DokumenJdih extends \yii\db\ActiveRecord
             'tanggal_penetapan' => 'Tanggal Penetapan',
             'deskripsi_fisik' => 'Deskripsi Fisik',
             'sumber' => 'Sumber',
-            'isbn' => 'Isbn',
+            'isbn' => 'ISBN',
             'bahasa' => 'Bahasa',
             'bidang_hukum' => 'Bidang Hukum',
             'nomor_induk_buku' => 'Nomor Induk Buku',
@@ -141,7 +141,7 @@ class DokumenJdih extends \yii\db\ActiveRecord
             'tanggal_dibacakan' => 'Tanggal Dibacakan',
             'pernyataan_tanggung_jawab' => 'Pernyataan Tanggung Jawab',
             'edisi' => 'Edisi',
-            'gmd' => 'Gmd',
+            'gmd' => 'GMD',
             'judul_seri' => 'Judul Seri',
             'klasifikasi' => 'Klasifikasi',
             'info_detil_spesifik' => 'Info Detil Spesifik',
@@ -153,10 +153,10 @@ class DokumenJdih extends \yii\db\ActiveRecord
             'status_terakhir' => 'Status Terakhir',
             'status' => 'Status',
             'integrasi' => 'Integrasi',
-            '_created_by' => 'Created By',
-            '_updated_by' => 'Updated By',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            '_created_by' => 'Dibuat oleh',
+            '_updated_by' => 'Diubah oleh',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
             'inisiatif' => 'Inisiatif',
             'pemrakarsa' => 'Pemrakarsa',
             'tanggal_pengundangan' => 'Tanggal Pengundangan',
@@ -171,10 +171,10 @@ class DokumenJdih extends \yii\db\ActiveRecord
             'berkekuatan_hukum_tetap' => 'Berkekuatan Hukum Tetap',
             'urusan_pemerintahan' => 'Urusan Pemerintahan',
             'catatan_status_peraturan' => 'Catatan Status Peraturan',
-            'hit_see' => 'Hit See',
-            'hit_download' => 'Hit Download',
+            'hit_see' => 'Dilihat',
+            'hit_download' => 'Diunduh',
             'sumber_perolehan' => 'Sumber Perolehan',
-            'is_publish' => 'Is Publish',
+            'is_publish' => 'Terbit',
         ];
     }
 
@@ -215,7 +215,7 @@ class DokumenJdih extends \yii\db\ActiveRecord
     {
         if (!empty($id)) {
             //return 'ada';
-            return Html::a($id, ['../common/dokumen/' . $id], ['target' => '_blank', 'data-pjax' => 0, 'title' => 'lihat file']);
+            return Html::a($id, ['../common/dokumen/' . $id], ['target' => '_blank', 'data-pjax' => 0, 'title' => 'Lihat berkas']);
         }
     }
 
@@ -233,16 +233,16 @@ class DokumenJdih extends \yii\db\ActiveRecord
             if (!empty($catatan)) {
 
                 if ($catatan->created_by == \Yii::$app->user->identity->id) {
-                    return Html::a(strtoupper($dokumen->judul), ['view', 'id' => $dokumen->id]) . '<br>' .
-                        "<span class='label label-danger'>verifikator :" . $catatan->catatan . "</span>";
+                    return Html::a(\yii\helpers\Html::encode($dokumen->judul, false), ['view', 'id' => $dokumen->id]) . '<br>' .
+                        "<span class='label label-danger'>verifikator :" . \yii\helpers\Html::encode($catatan->catatan) . "</span>";
                 } else {
-                    return Html::a(strtoupper($dokumen->judul), ['view', 'id' => $dokumen->id]) . '<br>' . "<span class='label label-success'>operator :" . $catatan->catatan . "</span>";
+                    return Html::a(\yii\helpers\Html::encode($dokumen->judul, false), ['view', 'id' => $dokumen->id]) . '<br>' . "<span class='label label-success'>operator :" . \yii\helpers\Html::encode($catatan->catatan) . "</span>";
                 }
             }
 
-            return Html::a(strtoupper($dokumen->judul), ['view', 'id' => $dokumen->id]);
+            return Html::a(\yii\helpers\Html::encode($dokumen->judul, false), ['view', 'id' => $dokumen->id]);
         } else {
-            return Html::a(strtoupper($dokumen->judul), ['view', 'id' => $dokumen->id]);
+            return Html::a(\yii\helpers\Html::encode($dokumen->judul, false), ['view', 'id' => $dokumen->id]);
         }
         //return $jenis->name;
     }
@@ -253,11 +253,6 @@ class DokumenJdih extends \yii\db\ActiveRecord
     public function getDokumen()
     {
         return $this->hasOne(DataLampiran::className(), ['id_dokumen' => 'id']);
-    }
-
-    public function getBuku()
-    {
-        return $this->hasMany(Eksemplar::className(), ['id_dokumen' => 'id']);
     }
 
     public function getSubjek()
@@ -323,21 +318,10 @@ class DokumenJdih extends \yii\db\ActiveRecord
         $eksempar = DataSubyek::find()->where(['id_dokumen' => $id])->all();
         if (!empty($eksempar)) {
             foreach ($eksempar as $data) {
-                $return = $return . $data->subyek . '<br>';
+                $return = $return . \yii\helpers\Html::encode($data->subyek) . '<br>';
             }
         }
         return $return;
     }
 
-    public function getEksemplar($id)
-    {
-        $return = '';
-        $eksempar = Eksemplar::find()->where(['id_dokumen' => $id])->all();
-        if (!empty($eksempar)) {
-            foreach ($eksempar as $data) {
-                $return = $return . Html::a($data->kode_eksemplar, ['/eksemplar/view', 'id' => $data->id], ['class' => 'text-primary', 'title' => 'lihat detail']) . '<br>';
-            }
-        }
-        return $return;
-    }
 }

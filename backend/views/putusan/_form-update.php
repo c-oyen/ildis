@@ -89,23 +89,23 @@ use kartik\datecontrol\DateControl;
                 <?= $form->field($model, 'penandatanganan')->textInput(['placeholder' => 'tulis penandatangan peraturan', 'maxlength' => true]) ?>
 
 
-                <?= $form->field($model, 'klasifikasi')->textarea(['placeholder' => 'contoh LN Nomor 21 Tahun 2017 ', 'rows' => 6]) ?>
+                <?= $form->field($model, 'klasifikasi')->textarea(['placeholder' => 'contoh: Pidana Khusus, Tata Usaha Negara', 'rows' => 2])->label('Klasifikasi Perkara') ?>
 
                 <?= $form->field($model, 'bahasa')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => '--Silahkan Pilih--',
+                        'prompt' => 'Pilih...',
                     ]
                 )->label('Bahasa');
                 ?>
 <?=
 $form->field($model, 'sub_klasifikasi')->dropDownList(
-            ['Perama' => 'Pertama', 'Banding' => 'Banding', 'Kasasi' => 'Kasasi','Peninjauan Kembali'=>'Peninjauan Kembali'],['prompt'=>'--Silahkan Pilih--']
-    )->label('Tingkat Kasasi'); ?>
+            ['Pertama' => 'Pertama', 'Banding' => 'Banding', 'Kasasi' => 'Kasasi','Peninjauan Kembali'=>'Peninjauan Kembali'],['prompt'=>'Pilih...']
+    )->label('Tingkat Peradilan'); ?>
                 <?= $form->field($model, 'bidang_hukum')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => '--Silahkan Pilih--',
+                        'prompt' => 'Pilih...',
                     ]
                 )->label('Bidang Hukum');
                 ?>

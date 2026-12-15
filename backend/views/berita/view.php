@@ -49,7 +49,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         },
                     ],
                     [
-                        'label' => 'Photo Berita',
+                        'label' => 'Foto berita',
                         'format' => 'raw',
                         'value' => function ($data) {
                             return Html::img(\Yii::getAlias('@imageurl') . '/common/dokumen/' . $data->image, ['alt' => 'myImage', 'width' => '300', 'height' => 'auto']);

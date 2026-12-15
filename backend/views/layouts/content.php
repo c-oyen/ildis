@@ -1,37 +1,19 @@
 <?php
-use yii\widgets\Breadcrumbs;
+
+/* @var $this \yii\web\View */
+/* @var $content string */
+
 use adminlte\widgets\Alert;
+use yii\helpers\Html;
 
 ?>
-	  <!-- Content Wrapper. Contains page content -->
-	  <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <section class="content-header">
-			<?php if (isset($this->blocks['content-header'])) { ?>
-				<h1><?= $this->blocks['content-header'] ?></h1>
-			<?php } else { ?>
-				<h1>
-					<?php
-					if ($this->title !== null) {
-						echo \yii\helpers\Html::encode($this->title);
-					} else {
-						echo \yii\helpers\Inflector::camel2words(
-							\yii\helpers\Inflector::id2camel($this->context->module->id)
-						);
-						echo ($this->context->module->id !== \Yii::$app->id) ? '<small>Module</small>' : '';
-					} ?>
-				</h1>
-			<?php } ?>
+<main class="app-content" id="content" tabindex="-1">
+    <?php if (isset($this->blocks['content-header'])): ?>
+        <h1 class="page-title"><?= $this->blocks['content-header'] ?></h1>
+    <?php elseif ((string) $this->title !== ''): ?>
+        <h1 class="page-title"><?= Html::encode($this->title) ?></h1>
+    <?php endif; ?>
 
-			<?=
-			Breadcrumbs::widget([
-				'links' => isset($this->params['breadcrumbs']) ? $this->params['breadcrumbs'] : [],
-			]) ?>
-        </section>
-
-        <!-- Main content -->
-        <section class="content">
-        	<?= Alert::widget(); ?>
-			<?= $content ?>
-        </section><!-- /.content -->
-      </div><!-- /.content-wrapper -->
+    <?= Alert::widget() ?>
+    <?= $content ?>
+</main>

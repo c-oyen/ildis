@@ -51,10 +51,10 @@ class Daerah extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'nama' => 'Nama',
-            'created_at' => 'Created At',
-            'created_by' => 'Created By',
-            'updated_at' => 'Updated At',
-            'updated_by' => 'Updated By',
+            'created_at' => 'Dibuat pada',
+            'created_by' => 'Dibuat oleh',
+            'updated_at' => 'Diubah pada',
+            'updated_by' => 'Diubah oleh',
         ];
     }
 

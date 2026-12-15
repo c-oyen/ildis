@@ -23,7 +23,7 @@ use kartik\grid\GridView;
                 'value' =>'subyek',
             ],            
             [
-                'label' =>'Type Subjek',
+                'label' =>'Tipe subjek',
                 'value' =>'tipe_subyek',
             ],
             [

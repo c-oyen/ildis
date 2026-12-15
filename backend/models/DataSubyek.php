@@ -55,16 +55,16 @@ class DataSubyek extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'id_dokumen' => 'Id Dokumen',
-            'subyek' => 'Subyek',
-            'tipe_subyek' => 'Tipe Subyek',
-            'jenis_subyek' => 'Jenis Subyek',
+            'id_dokumen' => 'Dokumen',
+            'subyek' => 'Subjek',
+            'tipe_subyek' => 'Tipe subjek',
+            'jenis_subyek' => 'Jenis subjek',
             'status' => 'Status',
             'integrasi' => 'Integrasi',
-            '_created_by' => 'Created By',
-            '_updated_by' => 'Updated By',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            '_created_by' => 'Dibuat oleh',
+            '_updated_by' => 'Diubah oleh',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
         ];
     }
 

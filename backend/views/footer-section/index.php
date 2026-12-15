@@ -69,7 +69,7 @@ Pjax::begin(['enablePushState' => false]);
                         return Html::a('<span class="btn btn-sm btn-success"><b class="fa fa-search-plus"></b></span>', ['view', 'id' => $model->id], ['title' => 'Lihat']);
                     },
                     'links' => function ($url, $model) {
-                        return Html::a('<span class="btn btn-sm btn-info"><b class="fa fa-link"></b></span>', ['/footer-link/index', 'FooterLinkSearch[section_id]' => $model->id], ['title' => 'Kelola Link']);
+                        return Html::a('<span class="btn btn-sm btn-info"><b class="fa fa-link"></b></span>', ['/footer-link/index', 'FooterLinkSearch[section_id]' => $model->id], ['title' => 'Kelola tautan']);
                     },
                     'update' => function ($url, $model) {
                         return Html::a('<span class="btn btn-sm btn-warning"><b class="fa fa-pencil"></b></span>', ['update', 'id' => $model->id], ['title' => 'Ubah']);

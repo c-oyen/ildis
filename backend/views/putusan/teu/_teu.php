@@ -24,7 +24,7 @@ use kartik\grid\GridView;
             ],
 
             [
-                'label' => 'Type T.E.U',
+                'label' => 'Tipe T.E.U.',
                 'value' => 'tipePengarang.name',
             ],
 

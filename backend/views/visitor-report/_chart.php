@@ -1,5 +1,9 @@
 <?php
-use yii\helpers\Html;
+use dosamigos\chartjs\ChartJsAsset;
+use yii\helpers\Json;
+use yii\helpers\Url;
+
+ChartJsAsset::register($this);
 ?>
 
 <div class='card'>
@@ -10,9 +14,8 @@ use yii\helpers\Html;
         <canvas id='visitorTrendChart'></canvas>
     </div>
 </div>
-<script src='https://cdn.jsdelivr.net/npm/chart.js'></script>
 <script>
-fetch('/visitor-report/ajax-chart')
+window.addEventListener('load', () => fetch(<?= Json::htmlEncode(Url::to(['ajax-chart'])) ?>)
     .then(res => res.json())
     .then(data => {
         new Chart(document.getElementById('visitorTrendChart'), {
@@ -20,5 +23,5 @@ fetch('/visitor-report/ajax-chart')
             data: data,
             options: { responsive: true }
         });
-    });
+    }));
 </script>

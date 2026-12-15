@@ -49,12 +49,12 @@ class CatatanVerifikasi extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'dokumen_id' => 'Dokumen ID',
+            'dokumen_id' => 'Dokumen',
             'catatan' => 'Catatan',
-            'created_at' => 'Created At',
-            'created_by' => 'Created By',
-            'updated_at' => 'Updated At',
-            'updated_by' => 'Updated By',
+            'created_at' => 'Dibuat pada',
+            'created_by' => 'Dibuat oleh',
+            'updated_at' => 'Diubah pada',
+            'updated_by' => 'Diubah oleh',
         ];
     }
 

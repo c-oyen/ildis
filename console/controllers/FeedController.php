@@ -2,16 +2,14 @@
 
 namespace console\controllers;
 
-use backend\models\DataLampiran;
 use backend\models\DokumenJdih;
 use backend\models\JenisPeraturan;
 use common\components\FeedExportFilter;
+use common\components\JdihnFeed;
 use yii\console\Controller;
 use yii\console\ExitCode;
-use yii\db\ActiveQuery;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Console;
-use yii\helpers\FileHelper;
 
 class FeedController extends Controller
 {
@@ -44,28 +42,40 @@ class FeedController extends Controller
 
     public function actionGenerateDocument()
     {
-        $filePath = \Yii::getAlias('@feed/document.json');
-
         try {
-            $dokumen = $this->fetchDocuments($this->buildBaseQuery());
-
-            if (empty($dokumen)) {
-                echo "[feed] Peringatan: Tidak ada dokumen yang dipublikasikan. File tidak diperbarui.\n";
-                return self::EXIT_CODE_ERROR;
-            }
-
-            $dokumen = $this->enrichRows($dokumen);
-
-            $bytes = $this->writeJsonFile($filePath, $dokumen);
-
-            echo "[feed] Berhasil: {$filePath} (" . count($dokumen) . " dokumen, {$bytes} bytes)\n";
-            return self::EXIT_CODE_NORMAL;
-
+            $count = JdihnFeed::generate();
         } catch (\Exception $e) {
-            \Yii::error("[feed] Gagal generate document.json: " . $e->getMessage(), 'feed');
-            echo "[feed] ERROR: " . $e->getMessage() . "\n";
-            return self::EXIT_CODE_ERROR;
+            \Yii::error('[feed] Gagal generate document.json: ' . $e->getMessage(), 'feed');
+            Console::error('[feed] ERROR: ' . $e->getMessage());
+            return ExitCode::UNSPECIFIED_ERROR;
         }
+
+        if ($count === 0) {
+            Console::error('[feed] Peringatan: Tidak ada dokumen yang dipublikasikan. File tidak diperbarui.');
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        Console::output('[feed] Berhasil: ' . \Yii::getAlias(JdihnFeed::FILE) . " ({$count} dokumen)");
+        return ExitCode::OK;
+    }
+
+    /**
+     * Checks every published document against schema/document-schema.json. Writes nothing.
+     */
+    public function actionCheck()
+    {
+        $rows = JdihnFeed::rows(JdihnFeed::query());
+        $invalid = 0;
+        foreach ($rows as $row) {
+            $errors = JdihnFeed::schemaErrors($row);
+            if ($errors !== []) {
+                $invalid++;
+                Console::output("#{$row['idData']} " . implode('; ', $errors));
+            }
+        }
+
+        Console::output('[feed] ' . count($rows) . " dokumen diperiksa, {$invalid} tidak sesuai schema JDIHN.");
+        return $invalid === 0 ? ExitCode::OK : ExitCode::DATAERR;
     }
 
     public function actionExportDocument()
@@ -81,7 +91,7 @@ class FeedController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
-        $query = $this->buildBaseQuery();
+        $query = JdihnFeed::query();
         FeedExportFilter::applyToQuery($query, $filter);
 
         $count = (int) $query->count();
@@ -101,8 +111,7 @@ class FeedController extends Controller
         }
 
         try {
-            $dokumen = $this->enrichRows($this->fetchDocuments($query));
-            $bytes = $this->writeJsonFile($outputPath, $dokumen);
+            $bytes = JdihnFeed::write($outputPath, JdihnFeed::rows($query));
             Console::output("[feed] Berhasil: {$outputPath} ({$count} dokumen, {$bytes} bytes)");
             return ExitCode::OK;
         } catch (\Exception $e) {
@@ -185,130 +194,5 @@ class FeedController extends Controller
         Console::output('  Output     : ' . $outputPath);
         Console::output('  Dokumen    : ' . $count);
         Console::output('');
-    }
-
-    /**
-     * @return string[]
-     */
-    private function getDocumentSelectColumns(): array
-    {
-        return [
-            'd.id AS idData',
-            'd.tahun_terbit AS tahun_pengundangan',
-            'd.tanggal_penetapan',
-            'd.tanggal_pengundangan',
-            'd.jenis_peraturan AS jenis',
-            'd.nomor_peraturan AS noPeraturan',
-            'd.judul',
-            'd.nomor_panggil AS noPanggil',
-            'd.singkatan_jenis AS singkatanJenis',
-            'd.tempat_terbit AS tempatTerbit',
-            'd.penerbit',
-            'd.deskripsi_fisik AS deskripsiFisik',
-            'd.sumber',
-            'd.isbn',
-            'd.status',
-            'd.bahasa',
-            'd.bidang_hukum AS bidangHukum',
-            'd.teu AS teuBadan',
-            'd.nomor_induk_buku AS nomorIndukBuku',
-            'd.abstrak',
-            'd.updated_at AS last_updated',
-        ];
-    }
-
-    private function buildBaseQuery(): ActiveQuery
-    {
-        return DokumenJdih::find()
-            ->alias('d')
-            ->select($this->getDocumentSelectColumns())
-            ->where(['d.is_publish' => 1]);
-    }
-
-    private function fetchDocuments(ActiveQuery $query): array
-    {
-        return $query->asArray()->all();
-    }
-
-    private function enrichRows(array $dokumen): array
-    {
-        $baseUrl = \Yii::getAlias('@imageurl');
-
-        $lampiranMap = [];
-        $allLampiran = DataLampiran::find()
-            ->select(['id_dokumen', 'dokumen_lampiran', 'url_lampiran'])
-            ->where(['id_dokumen' => array_column($dokumen, 'idData')])
-            ->orderBy(['urutan' => SORT_ASC, 'id' => SORT_ASC])
-            ->asArray()
-            ->all();
-
-        foreach ($allLampiran as $lampiran) {
-            $docId = $lampiran['id_dokumen'];
-            if (!isset($lampiranMap[$docId]) && !empty($lampiran['dokumen_lampiran'])) {
-                $lampiranMap[$docId] = $lampiran;
-            }
-        }
-
-        foreach ($dokumen as &$row) {
-            if (!empty($row['abstrak'])) {
-                $row['urlAbstrak'] = rtrim($baseUrl, '/') . '/common/dokumen/' . $row['abstrak'];
-            } else {
-                $row['abstrak'] = '';
-                $row['urlAbstrak'] = '';
-            }
-
-            $row['urlDetailPeraturan'] = \Yii::$app->urlManager->createAbsoluteUrl([
-                'dokumen/view', 'id' => $row['idData']
-            ]);
-
-            $docId = $row['idData'];
-            if (isset($lampiranMap[$docId])) {
-                $row['fileDownload'] = $lampiranMap[$docId]['dokumen_lampiran'];
-                if (!empty($lampiranMap[$docId]['url_lampiran'])) {
-                    $row['urlDownload'] = $lampiranMap[$docId]['url_lampiran'];
-                } else {
-                    $row['urlDownload'] = rtrim($baseUrl, '/') . '/common/dokumen/' . $lampiranMap[$docId]['dokumen_lampiran'];
-                }
-            } else {
-                $row['fileDownload'] = '-';
-                $row['urlDownload'] = '-';
-            }
-
-            $row['subjek'] = '';
-            $row['operasi'] = '4';
-            $row['display'] = '1';
-        }
-
-        return $dokumen;
-    }
-
-    private function writeJsonFile(string $filePath, array $dokumen): int
-    {
-        $tempPath = $filePath . '.tmp.' . getmypid();
-
-        try {
-            FileHelper::createDirectory(dirname($filePath));
-
-            $json = json_encode($dokumen, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            if ($json === false) {
-                throw new \RuntimeException('Gagal encode JSON: ' . json_last_error_msg());
-            }
-
-            $bytes = file_put_contents($tempPath, $json);
-            if ($bytes === false) {
-                throw new \RuntimeException("Gagal menulis file temporer: {$tempPath}");
-            }
-
-            if (!rename($tempPath, $filePath)) {
-                throw new \RuntimeException("Gagal rename {$tempPath} ke {$filePath}");
-            }
-
-            return $bytes;
-        } catch (\Exception $e) {
-            if (file_exists($tempPath)) {
-                @unlink($tempPath);
-            }
-            throw $e;
-        }
     }
 }

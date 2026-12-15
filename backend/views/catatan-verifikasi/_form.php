@@ -27,7 +27,7 @@ use kartik\datecontrol\DateControl;
 
 <div class="box box-primary box-solid">
     <div class="box-header with-border">
-        <b>Form Tambah Catatan</b>
+        <b>Catatan</b>
 
     </div>
 
@@ -39,11 +39,11 @@ use kartik\datecontrol\DateControl;
     </div>
     <div class="box-footer">
         <?= Html::submitButton(
-            '<i class="fa fa-save"></i> Simpan',
+            !empty($publish) ? 'Simpan dan terbitkan' : 'Simpan',
             [
                 'class' => 'btn btn-success btn-flat',
                 'data' => [
-                    'confirm' => 'Yakin data sudah benar.',
+                    'confirm' => !empty($publish) ? 'Dokumen akan tampil di portal publik dan feed JDIHN. Lanjutkan?' : 'Simpan catatan ini?',
                     'method' => 'post',
                     'data-pjax' => false
                 ],

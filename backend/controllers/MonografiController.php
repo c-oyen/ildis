@@ -14,7 +14,6 @@ use backend\models\DataStatus;
 use backend\models\DataLampiran;
 use backend\models\HasilUjiMateri;
 use backend\models\DokumenTerkait;
-use backend\models\Eksemplar;
 use backend\models\PeraturanTerkait;
 use backend\models\MonografiSearch;
 use backend\models\PengarangSearch;
@@ -27,7 +26,6 @@ use common\components\SafeDownload;
 use yii\data\ActiveDataProvider;
 use yii\helpers\Json;
 use backend\models\DataSubjekSearch;
-use backend\models\EksemplarSearch;
 use kartik\mpdf\Pdf;
 
 /**
@@ -65,31 +63,6 @@ class MonografiController extends Controller
         ]);
     }
 
-    public function actionCetak()
-    {
-        $list = Yii::$app->request->post('list', '');
-        if (!empty($list))
-        {
-            $ids = array_map('intval', explode(',', $list));
-            $searchModel = new EksemplarSearch();
-            $dataProvider = $searchModel->get_eksemplarByIds($ids);
-            $result = $dataProvider->getModels();
-
-            if(empty($result))
-            {
-                Yii::$app->session->setFlash('error', 'Tidak ada eksemplar pada judul buku yang telah dipilih.');
-            }
-
-            return $this->render('eksemplar/barcode', [
-                 'result' => $result
-            ]);
-        }
-        else
-        {
-            Yii::$app->session->setFlash('error', 'Tidak ada data yang dipilih.');
-        }
-    }
-
     public function actionSubjek()
     {
         $searchModel = new DataSubjekSearch();
@@ -114,17 +87,6 @@ class MonografiController extends Controller
         return $this->render('view-subyek', [
             'id' => $id,
             'subyek' => $subyek,
-        ]);
-    }
-
-    public function actionEksemplar()
-    {
-        $searchModel = new EksemplarSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        return $this->render('index-eksemplar', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
         ]);
     }
 
@@ -180,11 +142,6 @@ class MonografiController extends Controller
             'pagination' => ['pageSize' => 10]
         ]);
 
-        $eksemplar = new ActiveDataProvider([
-            'query' => Eksemplar::find()->where(['id_dokumen' => $id]),
-            'pagination' => ['pageSize' => 10]
-        ]);
-
         $peraturan = new ActiveDataProvider([
             'query' => PeraturanTerkait::find()->where(['id_dokumen' => $id]),
             'pagination' => ['pageSize' => 10]
@@ -220,7 +177,6 @@ class MonografiController extends Controller
             'status' => $status,
             'ujimateri' => $ujimateri,
             'log' => $log,
-            'eksemplar' => $eksemplar,
 
         ]);
     }
@@ -370,17 +326,6 @@ class MonografiController extends Controller
     }
 
 
-    public function actionHapusEksemplar2($id)
-    {
-
-        $model = Eksemplar::findOne($id);
-        $model->delete();
-        Yii::$app->session->setFlash('danger', 'Data Eksemplar berhasil dihapus');
-        return $this->redirect('eksemplar');
-    }
-
-
-
     /**
      * Finds the Peraturan model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
@@ -393,7 +338,7 @@ class MonografiController extends Controller
         if (($model = Monografi::findOne($id)) !== null) {
             return $model;
         } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
+            throw new NotFoundHttpException('Halaman yang dicari tidak ada.');
         }
     }
 
@@ -510,7 +455,7 @@ class MonografiController extends Controller
                 $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
                 $log->save();
 
-                Yii::$app->session->setFlash('success', 'Data Subyek berhasil ditambah');
+                Yii::$app->session->setFlash('success', 'Data Subjek berhasil ditambah');
                 return $this->redirect(['view', 'id' => $id]);
             }
         } else {
@@ -532,7 +477,7 @@ class MonografiController extends Controller
                 $log->aksi = 'Ubah Subjek';
                 $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
                 $log->save();
-                Yii::$app->session->setFlash('warning', 'Data Subyek berhasil diubah');
+                Yii::$app->session->setFlash('warning', 'Data Subjek berhasil diubah');
                 return $this->redirect(['view', 'id' => $model->id_dokumen]);
             }
         } else {
@@ -552,106 +497,11 @@ class MonografiController extends Controller
         $log->aksi = 'Hapus Subjek';
         $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan hapus data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
         $log->save();
-        Yii::$app->session->setFlash('danger', 'Data Subyek berhasil dihapus');
+        Yii::$app->session->setFlash('danger', 'Data Subjek berhasil dihapus');
         return $this->redirect(['view', 'id' => $model->id_dokumen]);
     }
 
     /*---------- END SUBYEK -----------------*/
-
-    /*---------- BEGIN Eksemplar -----------------*/
-
-    public function actionTambahEksemplar($id)
-    {
-        $model = new Eksemplar();
-        $monografi = \backend\models\Monografi::findOne($id);
-
-        if ($model->load(Yii::$app->request->post())) {
-            $model->id_dokumen = $id;
-            $model->no_panggil = $monografi->nomor_panggil;
-
-            $barcode = UploadedFile::getInstance($model, 'barcode_image');
-            if (!empty($barcode)) {
-                $model->barcode_image = FileHelper::sanitizeFilename($barcode->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $model->barcode_image;
-                $barcode->saveAs($path);
-            }
-            if ($model->save()) {
-
-                $log = new LogPustakawan();
-                $log->dokumen_id = $id;
-                $log->controller = 'Monografi';
-                $log->aksi = 'Tambah Eksemplar';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data kode eksemplar pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-
-                Yii::$app->session->setFlash('success', 'Data Eksemplar berhasil ditambah');
-                return $this->redirect(['view', 'id' => $id]);
-            } else {
-                Yii::$app->session->setFlash('error', 'Data Kode Eksemplar sudah ada');
-                return $this->render('eksemplar/create-eksemplar', [
-                    'model' => $model,
-                    'id' => $id,
-                ]);
-            }
-        } else {
-            return $this->render('eksemplar/create-eksemplar', [
-                'model' => $model,
-                'id' => $id,
-            ]);
-        }
-    }
-
-    public function actionUbahEksemplar($id)
-    {
-        $model = Eksemplar::findOne($id);
-        $old_barcode = $model->barcode_image;
-        if ($model->load(Yii::$app->request->post())) {
-
-            $barcode = UploadedFile::getInstance($model, 'barcode_image');
-            if (!empty($barcode)) {
-                $model->barcode_image = FileHelper::sanitizeFilename($barcode->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $model->barcode_image;
-                $barcode->saveAs($path);
-            } else {
-                $model->barcode_image =  $old_barcode;
-            }
-
-            if ($model->save()) {
-
-                $log = new LogPustakawan();
-                $log->dokumen_id = $model->id_dokumen;
-                $log->controller = 'Monografi';
-                $log->aksi = 'Ubah Eksemplar';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data eksemplar monografi pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-                Yii::$app->session->setFlash('warning', 'Data Eksemplar berhasil diubah');
-                return $this->redirect(['view', 'id' => $model->id_dokumen]);
-            }
-        } else {
-            return $this->render('eksemplar/update-eksemplar', [
-                'model' => $model,
-
-            ]);
-        }
-    }
-
-    public function actionHapusEksemplar($id)
-    {
-        $model = Eksemplar::findOne($id);
-        $model->delete();
-        $log = new LogPustakawan();
-        $log->dokumen_id = $model->id_dokumen;
-        $log->controller = 'Monografi';
-        $log->aksi = 'Hapus Subjek';
-        $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan hapus data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-        $log->save();
-        Yii::$app->session->setFlash('danger', 'Data Subyek berhasil dihapus');
-        return $this->redirect(['view', 'id' => $model->id_dokumen]);
-    }
-
-
-    /*---------- END EKSEMPLAR -----------------*/
-
 
     /*---------- BEGIN LAMPIRAN -----------------*/
 

@@ -6,7 +6,7 @@ use yii\helpers\Html;
 /* @var $this yii\web\View */
 /* @var $model backend\models\Peraturan */
 
-$this->title = 'Tambah Data Subyek';
+$this->title = 'Tambah Data Subjek';
 $this->params['breadcrumbs'][] = ['label' => 'Artikel', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>

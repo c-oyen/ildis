@@ -52,16 +52,16 @@ class PeraturanTerkait extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'id_dokumen' => 'Id Dokumen',
+            'id_dokumen' => 'Dokumen',
             'peraturan_terkait' => 'Peraturan Terkait',
             'status_perter' => 'Status Peraturan Terkait',
             'catatan_perter' => 'Catatan Peraturan Terkait',
             'integrasi' => 'Integrasi',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
             'urutan' => 'Urutan',
-            '_created_by' => 'Created By',
-            '_updated_by' => 'Updated By',
+            '_created_by' => 'Dibuat oleh',
+            '_updated_by' => 'Diubah oleh',
         ];
     }
 

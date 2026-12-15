@@ -28,12 +28,12 @@ use kartik\grid\GridView;
                 'label' => 'Peraturan',
                 'format' => 'html',
                 'value' => function ($data) {
-                    if (empty($data->peraturan->judul)) {
+                    if (empty($data->peraturan?->judul)) {
                         return '-';
                     } else {
 
 
-                        return Html::a($data->peraturan->judul, ['view', 'id' => $data->id_dokumen_target], ['target' => '_blank']);
+                        return Html::a($data->peraturan?->judul, ['view', 'id' => $data->id_dokumen_target], ['target' => '_blank']);
                     }
                 }
             ],
@@ -49,14 +49,14 @@ use kartik\grid\GridView;
                 }
             ],
             [
-                'attribute' => 'created_by',
+                'attribute' => 'created_by', 'label' => 'Dibuat oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_created_by);
                 },
             ],
 
             [
-                'attribute' => 'updated_by',
+                'attribute' => 'updated_by', 'label' => 'Diubah oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_updated_by);
                 },

@@ -75,7 +75,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'bahasa')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => '--Silahkan Pilih--',
+                'prompt' => 'Pilih...',
             ]
         )->label('Bahasa');
         ?>
@@ -83,7 +83,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'bidang_hukum')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => '--Silahkan Pilih--',
+                'prompt' => 'Pilih...',
             ]
         )->label('Bidang Hukum');
         ?>
@@ -107,10 +107,6 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($lampiran, 'dokumen_lampiran')->widget(FileInput::classname(), [
             'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false,],
         ]); ?>
-
-       <!-- <?= $form->field($model, 'abstrak')->widget(FileInput::classname(), [
-            'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false,],
-        ]); ?> -->
 
     </div>
 </div>

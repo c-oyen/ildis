@@ -36,7 +36,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'status_peraturan')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\Status::find()->where(['not', ['status' => ['Berlaku', 'Tidak Berlaku']]])->asArray()->all(), 'status', 'status'),
             [
-                'prompt' => '--Silahkan Pilih--',
+                'prompt' => 'Pilih...',
             ]
         )->label('Keterangan Status');
         ?>

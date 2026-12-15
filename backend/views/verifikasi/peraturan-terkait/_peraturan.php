@@ -24,7 +24,7 @@ use kartik\grid\GridView;
                 'label' => 'Peraturan Terkait',
                 'format' => 'html',
                 'value' => function ($data) {
-                    return Html::a($data->peraturan->judul, ['view', 'id' => $data->peraturan_terkait], ['target' => '_blank']);
+                    return Html::a($data->peraturan?->judul, ['view', 'id' => $data->peraturan_terkait], ['target' => '_blank']);
                 }
             ],
             [

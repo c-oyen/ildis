@@ -7,7 +7,7 @@ use yii\widgets\DetailView;
 /* @var $model backend\models\DataSubyek */
 
 $this->title = $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Data Subyeks', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Data Subjeks', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -16,7 +16,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="box box-primary box-solid">
         <div class="box-header with-border">
             
-            <b>Detail Data Data Subyek</b>
+            <b>Detail Data Data Subjek</b>
         </div>
           
         <div class="box-body">

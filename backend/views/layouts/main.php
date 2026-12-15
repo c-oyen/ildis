@@ -1,47 +1,40 @@
 <?php
-$dir = 'assets/';
-array_map('unlink', glob("{$dir}*.*"));
 
 /* @var $this \yii\web\View */
 /* @var $content string */
 
+use common\components\Agency;
+use backend\assets_b\AppAsset;
 use yii\helpers\Html;
-//use app\assets\AppAsset;
-use backend\assets_b\AdminLteAsset;
 
-//AppAsset::register($this);
-$asset      = AdminLteAsset::register($this);
-$baseUrl    = $asset->baseUrl;
-
+AppAsset::register($this);
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
-<html lang="<?= Yii::$app->language ?>">
+<html lang="id">
 <head>
     <meta charset="<?= Yii::$app->charset ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="<?= Agency::icon('icon-32.png') ?>" sizes="32x32" type="image/png">
+    <link rel="icon" href="<?= Agency::icon('icon-48.png') ?>" sizes="48x48" type="image/png">
+    <link rel="apple-touch-icon" href="<?= Agency::icon('apple-touch-icon.png') ?>">
+    <meta name="robots" content="noindex, nofollow">
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
     <?php $this->head() ?>
 </head>
-<body class="hold-transition skin-red sidebar-mini">
+<body class="app">
+<?php // Runs before the first paint, so a hidden sidebar does not flash ?>
+<script>try { if (localStorage.getItem('sidebar') === 'closed') document.body.classList.add('sidebar-closed'); } catch (e) {}</script>
 <?php $this->beginBody() ?>
 
-<div class="wrapper">
-    <?= $this->render('header.php', ['baserUrl' => $baseUrl, 'title'=>Yii::$app->name]) ?>
-    <?= $this->render('leftside.php', ['baserUrl' => $baseUrl]) ?>
-    <?= $this->render('content.php', ['content' => $content]) ?>
-    <?= $this->render('footer.php', ['baserUrl' => $baseUrl]) ?>
-    <?= $this->render('rightside.php', ['baserUrl' => $baseUrl]) ?>
+<a class="skip-link" href="#content">Langsung ke konten</a>
+<?= $this->render('leftside') ?>
+<div class="app-main">
+    <?= $this->render('header', ['sidebar' => true]) ?>
+    <?= $this->render('content', ['content' => $content]) ?>
+    <?= $this->render('footer') ?>
 </div>
-
-<!--footer class="footer">
-    <div class="container">
-        <p class="pull-left">&copy; My Company <?//= date('Y') ?></p>
-
-        <p class="pull-right"><?//= Yii::powered() ?></p>
-    </div>
-</footer-->
 
 <?php $this->endBody() ?>
 </body>

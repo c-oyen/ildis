@@ -152,6 +152,7 @@ class CatatanVerifikasiController extends Controller
 
         return $this->render('create', [
             'model' => $model,
+            'publish' => true,
         ]);
     }
 
@@ -240,6 +241,6 @@ class CatatanVerifikasiController extends Controller
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('Halaman yang dicari tidak ada.');
     }
 }

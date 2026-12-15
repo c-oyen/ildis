@@ -139,7 +139,7 @@ class BidangHukumController extends Controller
         if (($model = BidangHukum::findOne($id)) !== null) {
             return $model;
         } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
+            throw new NotFoundHttpException('Halaman yang dicari tidak ada.');
         }
     }
 

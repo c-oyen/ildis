@@ -65,11 +65,11 @@ class MasukanMasyarakat extends \yii\db\ActiveRecord
             'komentar' => 'Komentar',
             'masukan_mewakili' => 'Masukan Mewakili',
             'file_pendukung' => 'File Pendukung',
-            'is_publish' => 'Is Publish',
-            'created_at' => 'Created At',
-            'created_by' => 'Created By',
-            'updated_at' => 'Updated At',
-            'updated_by' => 'Updated By',
+            'is_publish' => 'Terbit',
+            'created_at' => 'Dibuat pada',
+            'created_by' => 'Dibuat oleh',
+            'updated_at' => 'Diubah pada',
+            'updated_by' => 'Diubah oleh',
         ];
     }
 

@@ -140,7 +140,7 @@ class ArtikelController extends Controller
 #$model->tipe_dokumen=3;
             $abstrak = UploadedFile::getInstance($model, 'abstrak');
             if (!empty($abstrak)) {
-                $model->abstrak =  strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $abstrak->name));
+                $model->abstrak =  \backend\web\components\FileHelper::sanitizeFilename($abstrak->name);
                 $model->abstrak = FileHelper::sanitizeFilename($abstrak->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->abstrak;
                 $abstrak->saveAs($path);
@@ -151,7 +151,7 @@ class ArtikelController extends Controller
             $dokumen_lampiran = UploadedFile::getInstance($lampiran, 'dokumen_lampiran');
 
             if (!empty($dokumen_lampiran)) {
-                $lampiran->dokumen_lampiran =  strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $dokumen_lampiran->name));
+                $lampiran->dokumen_lampiran =  \backend\web\components\FileHelper::sanitizeFilename($dokumen_lampiran->name);
                 $lampiran->dokumen_lampiran = FileHelper::sanitizeFilename($dokumen_lampiran->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $lampiran->dokumen_lampiran;
                 $dokumen_lampiran->saveAs($path);
@@ -216,7 +216,7 @@ return $this->render('create',['model'=>$model]);
 
             $abstrak = UploadedFile::getInstance($model, 'abstrak');
             if (!empty($abstrak)) {
-                $model->abstrak =  mt_rand().'_'.strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $abstrak->name));
+                $model->abstrak =  mt_rand().'_'.\backend\web\components\FileHelper::sanitizeFilename($abstrak->name);
                 $model->abstrak = FileHelper::sanitizeFilename($abstrak->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->abstrak;
                 $abstrak->saveAs($path);
@@ -309,7 +309,7 @@ return $this->render('create',['model'=>$model]);
         if (($model = Artikel::findOne($id)) !== null) {
             return $model;
         } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
+            throw new NotFoundHttpException('Halaman yang dicari tidak ada.');
         }
     }
 
@@ -428,7 +428,7 @@ return $this->render('create',['model'=>$model]);
                 $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
                 $log->save();
 
-                Yii::$app->session->setFlash('success', 'Data Subyek berhasil ditambah');
+                Yii::$app->session->setFlash('success', 'Data Subjek berhasil ditambah');
                 return $this->redirect(['view', 'id' => $id]);
             }
         } else {
@@ -450,7 +450,7 @@ return $this->render('create',['model'=>$model]);
                 $log->aksi = 'Ubah Subjek';
                 $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
                 $log->save();
-                Yii::$app->session->setFlash('warning', 'Data Subyek berhasil diubah');
+                Yii::$app->session->setFlash('warning', 'Data Subjek berhasil diubah');
                 return $this->redirect(['view', 'id' => $model->id_dokumen]);
             }
         } else {
@@ -470,7 +470,7 @@ return $this->render('create',['model'=>$model]);
         $log->aksi = 'Hapus Subjek';
         $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan hapus data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
         $log->save();
-        Yii::$app->session->setFlash('danger', 'Data Subyek berhasil dihapus');
+        Yii::$app->session->setFlash('danger', 'Data Subjek berhasil dihapus');
         return $this->redirect(['view', 'id' => $model->id_dokumen]);
     }
 
@@ -487,7 +487,7 @@ return $this->render('create',['model'=>$model]);
             $dokumen_lampiran = UploadedFile::getInstance($model, 'dokumen_lampiran');
 
             if (!empty($dokumen_lampiran)) {
-                $model->dokumen_lampiran =  strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $dokumen_lampiran->name));
+                $model->dokumen_lampiran =  \backend\web\components\FileHelper::sanitizeFilename($dokumen_lampiran->name);
                 $model->dokumen_lampiran = FileHelper::sanitizeFilename($dokumen_lampiran->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->dokumen_lampiran;
                 $dokumen_lampiran->saveAs($path);
@@ -523,7 +523,7 @@ return $this->render('create',['model'=>$model]);
             $dokumen_lampiran = UploadedFile::getInstance($model, 'dokumen_lampiran');
 
             if (!empty($dokumen_lampiran)) {
-                $model->dokumen_lampiran =  mt_rand().'_'.strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $dokumen_lampiran->name));
+                $model->dokumen_lampiran =  mt_rand().'_'.\backend\web\components\FileHelper::sanitizeFilename($dokumen_lampiran->name);
                 $model->dokumen_lampiran = FileHelper::sanitizeFilename($dokumen_lampiran->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->dokumen_lampiran;
                 $dokumen_lampiran->saveAs($path);
@@ -636,7 +636,7 @@ return $this->render('create',['model'=>$model]);
             $document_terkait = UploadedFile::getInstance($model, 'document_terkait');
 
             if (!empty($document_terkait)) {
-                $model->document_terkait =  strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $document_terkait->name));
+                $model->document_terkait =  \backend\web\components\FileHelper::sanitizeFilename($document_terkait->name);
                 $model->document_terkait = FileHelper::sanitizeFilename($document_terkait->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->document_terkait;
                 $document_terkait->saveAs($path);
@@ -690,7 +690,7 @@ return $this->render('create',['model'=>$model]);
             $document_terkait = UploadedFile::getInstance($model, 'document_terkait');
 
             if (!empty($document_terkait)) {
-                $model->document_terkait =  strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $document_terkait->name));
+                $model->document_terkait =  \backend\web\components\FileHelper::sanitizeFilename($document_terkait->name);
                 $model->document_terkait = FileHelper::sanitizeFilename($document_terkait->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->document_terkait;
                 $document_terkait->saveAs($path);
@@ -741,7 +741,7 @@ return $this->render('create',['model'=>$model]);
             $hasil_uji_materi = UploadedFile::getInstance($model, 'hasil_uji_materi');
 
             if (!empty($hasil_uji_materi)) {
-                $model->hasil_uji_materi =  strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $hasil_uji_materi->name));
+                $model->hasil_uji_materi =  \backend\web\components\FileHelper::sanitizeFilename($hasil_uji_materi->name);
                 $model->hasil_uji_materi = FileHelper::sanitizeFilename($hasil_uji_materi->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->hasil_uji_materi;
                 $hasil_uji_materi->saveAs($path);
@@ -773,7 +773,7 @@ return $this->render('create',['model'=>$model]);
             $hasil_uji_materi = UploadedFile::getInstance($model, 'hasil_uji_materi');
 
             if (!empty($hasil_uji_materi)) {
-                $model->hasil_uji_materi =  strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $hasil_uji_materi->name));
+                $model->hasil_uji_materi =  \backend\web\components\FileHelper::sanitizeFilename($hasil_uji_materi->name);
                 $model->hasil_uji_materi = FileHelper::sanitizeFilename($hasil_uji_materi->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->hasil_uji_materi;
                 $hasil_uji_materi->saveAs($path);

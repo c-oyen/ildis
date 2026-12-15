@@ -53,6 +53,6 @@ class SurveyKepuasanController extends Controller
             return $model;
         }
 
-        throw new NotFoundHttpException('Data survey tidak ditemukan.');
+        throw new NotFoundHttpException('Data survei tidak ditemukan.');
     }
 }

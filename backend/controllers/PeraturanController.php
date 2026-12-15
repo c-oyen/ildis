@@ -23,7 +23,9 @@ use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\web\UploadedFile;
 use backend\web\components\FileHelper;
+use common\components\LogService;
 use common\components\SafeDownload;
+use common\components\StatusTransition;
 use yii\data\ActiveDataProvider;
 use yii\helpers\Json;
 use yii\helpers\Html;
@@ -133,74 +135,6 @@ class PeraturanController extends Controller
     }
 
 
-    public function actionCreate2()
-    {
-        $model = new Peraturan();
-        $lampiran = new DataLampiran();
-        $teu = new DataPengarang();
-        $log = new LogPustakawan();
-
-        if ($model->load(Yii::$app->request->post()) && $lampiran->load(Yii::$app->request->post()) && $teu->load(Yii::$app->request->post())) {
-
-            $model->tipe_dokumen = DokumenJdih::TYPE_PERATURAN;
-            $jenisperaturan = JenisPeraturan::findOne($model->jenis_peraturan);
-            if (!empty($jenisperaturan)) {
-                $model->jenis_peraturan = $jenisperaturan->name;
-                $model->singkatan_jenis = $jenisperaturan->singkatan;
-            }
-
-            $abstrak = UploadedFile::getInstance($model, 'abstrak');
-            if (!empty($abstrak)) {
-                $model->abstrak = FileHelper::sanitizeFilename($abstrak->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $model->abstrak;
-                $abstrak->saveAs($path);
-            }
-            if (!$model->save()) {
-                Yii::$app->session->setFlash('error', 'Gagal menyimpan data peraturan.');
-                return $this->render('create', [
-                    'model' => $model,
-                    'lampiran' => $lampiran,
-                    'teu' => $teu,
-                ]);
-            }
-
-            $lampiran->id_dokumen = $model->id;
-            $dokumen_lampiran = UploadedFile::getInstance($lampiran, 'dokumen_lampiran');
-
-            if (!empty($dokumen_lampiran)) {
-                $lampiran->dokumen_lampiran = FileHelper::sanitizeFilename($dokumen_lampiran->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $lampiran->dokumen_lampiran;
-                $dokumen_lampiran->saveAs($path);
-            }
-            $lampiran->url_lampiran = Yii::getAlias('@imageurl') . '/common/dokumen/' . $lampiran->dokumen_lampiran;
-
-            if (!$lampiran->save()) {
-                Yii::$app->session->setFlash('error', 'Gagal menyimpan data lampiran.');
-            }
-
-            $teu->id_dokumen = $model->id;
-            $teu->save();
-
-
-            $log->dokumen_id = $model->id;
-            $log->controller = 'Peraturan';
-            $log->aksi = 'Tambah Peraturan';
-            $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-            $log->save();
-
-            Yii::$app->session->setFlash('success', 'Data Peraturan berhasil ditambahkan');
-            return $this->redirect(['view', 'id' => $model->id]);
-        } else {
-            Yii::$app->session->setFlash('warning', 'Pastikan Data Tajuk Entry Utama Sudah diinput terlebih dahulu');
-            return $this->render('create', [
-                'model' => $model,
-                'lampiran' => $lampiran,
-                'teu' => $teu,
-
-            ]);
-        }
-    }
-
     public function actionCreate()
     {
         $model = new Peraturan();
@@ -211,7 +145,7 @@ class PeraturanController extends Controller
         if ($model->load(Yii::$app->request->post()) && $lampiran->load(Yii::$app->request->post())) {
 
             $model->tipe_dokumen = DokumenJdih::TYPE_PERATURAN;
-            $jenisperaturan = JenisPeraturan::findOne($model->jenis_peraturan);
+            $jenisperaturan = JenisPeraturan::findOne(['parent_id' => DokumenJdih::TYPE_PERATURAN, 'name' => $model->jenis_peraturan]);
             if (!empty($jenisperaturan)) {
                 $model->jenis_peraturan = $jenisperaturan->name;
                 $model->singkatan_jenis = $jenisperaturan->singkatan;
@@ -225,21 +159,10 @@ class PeraturanController extends Controller
                 $abstrak->saveAs($path);
             }
 
-            $model->jenis_peraturan = htmlentities($model->jenis_peraturan);
-            $model->bentuk_peraturan = htmlentities($model->bentuk_peraturan);
-            $model->judul = htmlentities($model->judul);
-            $model->nomor_peraturan = htmlentities($model->nomor_peraturan);
-            $model->tahun_terbit = htmlentities($model->tahun_terbit);
-            $model->tempat_terbit = htmlentities($model->tempat_terbit);
-            $model->tanggal_penetapan = htmlentities($model->tanggal_penetapan);
-            $model->penandatanganan = htmlentities($model->penandatanganan);
-            $model->tanggal_pengundangan = htmlentities($model->tanggal_pengundangan);
-            $model->pemrakarsa = htmlentities($model->pemrakarsa);
-            $model->sumber = htmlentities($model->sumber);
             
             if (!$model->save()) {
                 Yii::$app->session->setFlash('error', 'Gagal menyimpan data peraturan.');
-                return $this->render('create2', [
+                return $this->render('create', [
                     'model' => $model,
                     'lampiran' => $lampiran,
                 ]);
@@ -269,7 +192,7 @@ class PeraturanController extends Controller
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
 
-            return $this->render('create2', [
+            return $this->render('create', [
                 'model' => $model,
                 'lampiran' => $lampiran,
 
@@ -289,6 +212,7 @@ class PeraturanController extends Controller
             if (!empty($jenisperaturan)) {
                 $model->jenis_peraturan = $jenisperaturan->name;
                 $model->singkatan_jenis = $jenisperaturan->singkatan;
+                $model->dokumen_type_id = $jenisperaturan->id;
             }
 
             $abstrak = UploadedFile::getInstance($model, 'abstrak');
@@ -299,24 +223,6 @@ class PeraturanController extends Controller
             } else {
                 $model->abstrak = $old_abstrak;
             }
-
-            $jenisperaturan = JenisPeraturan::findOne($model->jenis_peraturan);
-            if (!empty($jenisperaturan)) {
-                $model->jenis_peraturan = $jenisperaturan->name;
-                $model->bentuk_peraturan = $jenisperaturan->name;
-            }
-            
-            $model->jenis_peraturan = htmlentities($model->jenis_peraturan);
-            $model->bentuk_peraturan = htmlentities($model->bentuk_peraturan);
-            $model->judul = htmlentities($model->judul);
-            $model->nomor_peraturan = htmlentities($model->nomor_peraturan);
-            $model->tahun_terbit = htmlentities($model->tahun_terbit);
-            $model->tempat_terbit = htmlentities($model->tempat_terbit);
-            $model->tanggal_penetapan = htmlentities($model->tanggal_penetapan);
-            $model->penandatanganan = htmlentities($model->penandatanganan);
-            $model->tanggal_pengundangan = htmlentities($model->tanggal_pengundangan);
-            $model->pemrakarsa = htmlentities($model->pemrakarsa);
-            $model->sumber = htmlentities($model->sumber);
 
             if ($model->save()) {
                 $log = new LogPustakawan();
@@ -407,7 +313,7 @@ class PeraturanController extends Controller
         if (($model = Peraturan::findOne($id)) !== null) {
             return $model;
         } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
+            throw new NotFoundHttpException('Halaman yang dicari tidak ada.');
         }
     }
 
@@ -525,7 +431,7 @@ class PeraturanController extends Controller
                 $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data subjek peraturan ' . Html::a($peraturan->judul, ['/peraturan/view', 'id' => $id], ['target' => '_blank']) . ' pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
                 $log->save();
 
-                Yii::$app->session->setFlash('success', 'Data Subyek berhasil ditambah');
+                Yii::$app->session->setFlash('success', 'Data Subjek berhasil ditambah');
                 return $this->redirect(['view', 'id' => $id]);
             }
         } else {
@@ -547,7 +453,7 @@ class PeraturanController extends Controller
                 $log->aksi = 'Ubah Subjek';
                 $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
                 $log->save();
-                Yii::$app->session->setFlash('warning', 'Data Subyek berhasil diubah');
+                Yii::$app->session->setFlash('warning', 'Data Subjek berhasil diubah');
                 return $this->redirect(['view', 'id' => $model->id_dokumen]);
             }
         } else {
@@ -567,7 +473,7 @@ class PeraturanController extends Controller
         $log->aksi = 'Hapus Subjek';
         $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan hapus data subjek peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
         $log->save();
-        Yii::$app->session->setFlash('danger', 'Data Subyek berhasil dihapus');
+        Yii::$app->session->setFlash('danger', 'Data Subjek berhasil dihapus');
         return $this->redirect(['view', 'id' => $model->id_dokumen]);
     }
 
@@ -909,273 +815,57 @@ class PeraturanController extends Controller
 
     public function actionTambahStatus($id)
     {
+        $this->findModel($id);
         $model = new DataStatus();
         if ($model->load(Yii::$app->request->post())) {
             $model->id_dokumen = $id;
-            if ($model->save()) {
-
-                switch ($model->status_peraturan) {
-                    case 'dicabut':
-                        $model2 = new DataStatus();
-                        $model2->id_dokumen = Yii::$app->request->post('DataStatus')['id_dokumen_target'];
-                        $model2->status_peraturan = 'mencabut';
-                        $model2->id_dokumen_target = $id;
-                        $model2->tanggal_perubahan = Yii::$app->request->post('DataStatus')['tanggal_perubahan'];
-                        $model2->save(false);
-
-                        $model3 = Peraturan::findOne($id);
-
-                        if (!empty($model3)) {
-                            $model3->status = 'Tidak Berlaku';
-                            $model3->status_terakhir = 'dicabut';
-                            $model3->save(false);
-                        }
-
-                        $model4 = Peraturan::findOne($model2->id_dokumen);
-
-                        if (!empty($model4)) {
-                            $model4->status = 'Berlaku';
-                            $model4->status_terakhir = 'mencabut';
-                            $model4->save(false);
-                        }
-                        break;
-
-                    case 'mencabut':
-
-                        $peraturan = Peraturan::findOne($model->id_dokumen_target);
-                        if (!empty($peraturan)) {
-                            if ($peraturan->status_terakhir == 'Tidak Berlaku') {
-                                Yii::$app->session->setFlash('danger', 'peraturan sudah tidak berlaku');
-                                return $this->redirect(['view', 'id' => $id]);
-                            } else {
-                                $model2 = new DataStatus();
-                                $model2->id_dokumen = Yii::$app->request->post('DataStatus')['id_dokumen_target'];
-                                $model2->status_peraturan = 'dicabut';
-                                $model2->id_dokumen_target = $id;
-                                $model2->tanggal_perubahan = Yii::$app->request->post('DataStatus')['tanggal_perubahan'];
-                                $model2->save(false);
-
-                                $model3 = Peraturan::findOne($id);
-                                if (!empty($model3)) {
-                                    $model3->status = 'Berlaku';
-                                    $model3->status_terakhir = 'mencabut';
-                                    $model3->save(false);
-                                }
-
-                                $model4 = Peraturan::findOne($model2->id_dokumen);
-
-                                if (!empty($model4)) {
-                                    $model4->status = 'Tidak Berlaku';
-                                    $model4->status_terakhir = 'dicabut';
-                                    $model4->save(false);
-                                }
-                            }
-                        }
-                        break;
-
-                    case 'mengubah':
-                        $model2 = new DataStatus();
-                        $peraturan = Peraturan::findOne($model->id_dokumen_target);
-                        if (!empty($peraturan)) {
-                            if ($peraturan->status == 'Tidak Berlaku') {
-                                Yii::$app->session->setFlash('danger', 'peraturan sudah tidak berlaku');
-                                return $this->redirect(['view', 'id' => $id]);
-                            } else {
-                                $model2->id_dokumen = Yii::$app->request->post('DataStatus')['id_dokumen_target'];
-                                $model2->status_peraturan = 'diubah';
-                                $model2->id_dokumen_target = $id;
-                                $model2->tanggal_perubahan = Yii::$app->request->post('DataStatus')['tanggal_perubahan'];
-                                $model2->save(false);
-
-                                $model3 = Peraturan::findOne($id);
-                                $model3->status = 'Berlaku';
-                                $model3->status_terakhir = 'Mengubah';
-                                $model3->save(false);
-
-                                $model4 = Peraturan::findOne($model2->id_dokumen);
-
-                                if (!empty($model4)) {
-                                    $model4->status = 'Berlaku';
-                                    $model4->status_terakhir = 'Diubah';
-                                    $model4->save(false);
-                                }
-                            }
-                        }
-                        break;
-
-                    case 'diubah':
-                        $model2 = new DataStatus();
-                        $model2->id_dokumen = Yii::$app->request->post('DataStatus')['id_dokumen_target'];
-                        $model2->status_peraturan = 'mengubah';
-                        $model2->id_dokumen_target = $id;
-                        $model2->tanggal_perubahan = Yii::$app->request->post('DataStatus')['tanggal_perubahan'];
-                        $model2->save(false);
-
-                        $model3 = Peraturan::findOne($id);
-                        if (!empty($model3)) {
-                            $model3->status = 'Berlaku';
-                            $model3->status_terakhir = 'diubah';
-                            $model3->save(false);
-                        }
-
-                        $model4 = Peraturan::findOne($model2->id_dokumen);
-
-                        if (!empty($model4)) {
-                            $model4->status = 'Berlaku';
-                            $model4->status_terakhir = 'mengubah';
-                            $model4->save(false);
-                        }
-                        break;
-
-                    case '-':
-                        $model2 = new DataStatus();
-                        $model2->id_dokumen = 0;
-                        $model2->status_peraturan = '-';
-                        $model2->id_dokumen_target = $id;
-                        $model2->tanggal_perubahan = Yii::$app->request->post('DataStatus')['tanggal_perubahan'];
-                        $model2->save(false);
-
-                        $model3 = Peraturan::findOne($id);
-                        if (!empty($model3)) {
-                            $model3->status = '-';
-                            $model3->status_terakhir = '-';
-                            $model3->save(false);
-                        }
-
-                        $model4 = Peraturan::findOne($model2->id_dokumen);
-
-                        if (!empty($model4)) {
-                            $model4->status = '-';
-                            $model4->status_terakhir = '-';
-                            $model4->save(false);
-                        }
-                        break;
-                }
-
-                $log = new LogPustakawan();
-                $log->dokumen_id = $model->id_dokumen;
-                $log->controller = 'Peraturan';
-                $log->aksi = 'Tambah Status';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data status peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-                Yii::$app->session->setFlash('success', 'Data Status berhasil ditambah');
+            if (StatusTransition::apply($model)) {
+                LogService::log($model->id_dokumen, 'Peraturan', 'Tambah Status');
+                Yii::$app->session->setFlash('success', 'Status berhasil ditambah dan peraturan yang dituju ikut diperbarui.');
                 return $this->redirect(['view', 'id' => $id]);
             }
         } else {
-            Yii::$app->session->setFlash('danger', 'harap diperhatikan, Perubahan status berefek pada peraturan yang dituju dan status dari peraturan');
-            return $this->render('status/create-status', [
-                'model' => $model,
-            ]);
+            Yii::$app->session->setFlash('warning', 'Perubahan status juga mengubah status peraturan yang dituju.');
         }
+
+        return $this->render('status/create-status', ['model' => $model]);
     }
 
     public function actionUbahStatus($id)
     {
-        $model = DataStatus::findOne($id);
+        $old = $this->findStatus($id);
+        $model = new DataStatus($old->getAttributes(null, ['id']));
         if ($model->load(Yii::$app->request->post())) {
-            if ($model->save()) {
-                $log = new LogPustakawan();
-                $log->dokumen_id = $model->id_dokumen;
-                $log->controller = 'Peraturan';
-                $log->aksi = 'Ubah Status';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data status peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-                Yii::$app->session->setFlash('warning', 'Data status berhasil diubah');
+            $model->id_dokumen = $old->id_dokumen;
+            if (StatusTransition::replace($old, $model)) {
+                LogService::log($model->id_dokumen, 'Peraturan', 'Ubah Status');
+                Yii::$app->session->setFlash('success', 'Status berhasil diubah.');
                 return $this->redirect(['view', 'id' => $model->id_dokumen]);
             }
-        } else {
-            return $this->render('status/update-status', [
-                'model' => $model,
-            ]);
         }
+
+        return $this->render('status/update-status', ['model' => $model]);
     }
 
     public function actionHapusStatus($id)
     {
-        $model = DataStatus::findOne($id);
-        $model->delete();
+        $model = $this->findStatus($id);
+        StatusTransition::revert($model);
+        LogService::log($model->id_dokumen, 'Peraturan', 'Hapus Status');
+        Yii::$app->session->setFlash('success', 'Status berhasil dihapus.');
 
-        switch ($model->status_peraturan) {
-            case 'dicabut':
-                $model3 = Peraturan::findOne($model->id_dokumen);
-                if (!empty($model3)) {
-                    $model3->status = 'Berlaku';
-                    $model3->status_terakhir = '';
-                    $model3->save(false);
-                }
-
-                $model4 = Peraturan::findOne($model->id_dokumen_target);
-
-                if (!empty($model4)) {
-                    $model4->status = 'Berlaku';
-                    $model4->status_terakhir = '';
-                    $model4->save(false);
-                }
-                break;
-
-            case 'mencabut':
-                $model3 = Peraturan::findOne($model->id_dokumen);
-                if (!empty($model3)) {
-                    $model3->status = 'Berlaku';
-                    $model3->status_terakhir = '';
-                    $model3->save(false);
-                }
-
-                $model4 = Peraturan::findOne($model->id_dokumen_target);
-
-                if (!empty($model4)) {
-                    $model4->status = 'Berlaku';
-                    $model4->status_terakhir = '';
-                    $model4->save(false);
-                }
-                break;
-
-            case 'mengubah':
-                $model3 = Peraturan::findOne($model->id_dokumen);
-                if (!empty($model3)) {
-                    $model3->status = 'Berlaku';
-                    $model3->status_terakhir = 'Berlaku';
-                    $model3->save(false);
-                }
-
-                $model4 = Peraturan::findOne($model->id_dokumen_target);
-
-                if (!empty($model4)) {
-                    $model4->status = 'Berlaku';
-                    $model4->status_terakhir = 'Berlaku';
-                    $model4->save(false);
-                }
-                break;
-
-            case 'diubah':
-                $model3 = Peraturan::findOne($model->id_dokumen);
-                if (!empty($model3)) {
-                    $model3->status = 'Berlaku';
-                    $model3->status_terakhir = 'Berlaku';
-                    $model3->save(false);
-                }
-
-                $model4 = Peraturan::findOne($model->id_dokumen_target);
-
-                if (!empty($model4)) {
-                    $model4->status = 'Berlaku';
-                    $model4->status_terakhir = 'Berlaku';
-                    $model4->save(false);
-                }
-                break;
-        }
-
-
-        $log = new LogPustakawan();
-        $log->dokumen_id = $model->id_dokumen;
-        $log->controller = 'Peraturan';
-        $log->aksi = 'Hapus Status';
-        $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan hapus data status peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-        $log->save();
-        Yii::$app->session->setFlash('danger', 'Data status berhasil dihapus');
         return $this->redirect(['view', 'id' => $model->id_dokumen]);
     }
 
+    private function findStatus($id): DataStatus
+    {
+        $model = DataStatus::findOne($id);
+        if ($model === null) {
+            throw new NotFoundHttpException('Data status tidak ditemukan.');
+        }
+
+        return $model;
+    }
 
     /*---------- END STATUS -----------------*/
 
@@ -1413,7 +1103,7 @@ class PeraturanController extends Controller
             $model->is_publish = 0;
             if ($model->save()) {
                 Yii::$app->user->logout();
-                Yii::$app->session->setFlash('success', 'Account inactive');
+                Yii::$app->session->setFlash('success', 'Akun dinonaktifkan.');
                 return $this->goHome();
             }
         }

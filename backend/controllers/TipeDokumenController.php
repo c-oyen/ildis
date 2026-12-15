@@ -94,10 +94,6 @@ class TipeDokumenController extends Controller
             $jenis = $_POST['TipeDokumen']['field']);    
             $model->tahun_ln =  date('Y', strtotime($_POST['Peraturan']['tgl_diundangkan']));
             */
-            $model->second_id = htmlentities($model->second_id);
-            $model->parent_id = htmlentities($model->parent_id);
-            $model->name = htmlentities($model->name);
-            $model->singkatan = htmlentities($model->singkatan);
             
             if ($model->save()) 
             {
@@ -129,10 +125,6 @@ class TipeDokumenController extends Controller
 
         if ($model->load(Yii::$app->request->post())) {
 
-            $model->second_id = htmlentities($model->second_id);
-            $model->parent_id = htmlentities($model->parent_id);
-            $model->name = htmlentities($model->name);
-            $model->singkatan = htmlentities($model->singkatan);
 
             if($model->save())
             {
@@ -188,7 +180,7 @@ class TipeDokumenController extends Controller
         if (($model = TipeDokumen::findOne($id)) !== null) {
             return $model;
         } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
+            throw new NotFoundHttpException('Halaman yang dicari tidak ada.');
         }
     }
 

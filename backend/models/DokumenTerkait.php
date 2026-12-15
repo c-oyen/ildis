@@ -54,17 +54,17 @@ class DokumenTerkait extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'id_dokumen' => 'Id Dokumen',
+            'id_dokumen' => 'Dokumen',
             'id_dokumen_terkait' => 'ID Dokumen Terkait',
             'document_terkait' => 'Dokumen Terkait',
             'status_docter' => 'Status Dokumen Terkait',
             'catatan_docter' => 'Catatan Dokumen Terkait',
             'integrasi' => 'Integrasi',
             'urutan' => 'Urutan',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
-            '_created_by' => 'Created By',
-            '_updated_by' => 'Updated By',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
+            '_created_by' => 'Dibuat oleh',
+            '_updated_by' => 'Diubah oleh',
         ];
     }
 

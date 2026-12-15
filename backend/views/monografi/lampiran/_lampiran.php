@@ -39,14 +39,14 @@ use kartik\grid\GridView;
                 'value' => 'url_lampiran',
             ],
             [
-                'attribute' => 'created_by',
+                'attribute' => 'created_by', 'label' => 'Dibuat oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_created_by);
                 },
             ],
 
             [
-                'attribute' => 'updated_by',
+                'attribute' => 'updated_by', 'label' => 'Diubah oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_updated_by);
                 },

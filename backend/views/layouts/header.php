@@ -1,138 +1,52 @@
 <?php
 
+/* @var $this \yii\web\View */
+/* @var $sidebar bool whether the page has a sidebar to toggle */
+
 use yii\helpers\Html;
-use backend\models\Circulation;
+use yii\helpers\StringHelper;
+use yii\widgets\Breadcrumbs;
 
-
-
-
+$user = Yii::$app->user->identity;
 ?>
-<header class="main-header">
-  <!-- Logo -->
-  <a href="index" class="logo">
-    <!-- mini logo for sidebar mini 50x50 pixels -->
-    <span class="logo-mini"><b><?= $title ?></b></span>
-    <!-- logo for regular state and mobile devices -->
-    <span class="logo-lg"></span>
-  </a>
-  <!-- Header Navbar: style can be found in header.less -->
-  <nav class="navbar navbar-static-top" role="navigation">
-    <!-- Sidebar toggle button-->
-    <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
-      <span class="sr-only">Toggle navigation</span>
-    </a>
-    <div class="navbar-custom-menu">
-      <ul class="nav navbar-nav">
-        <!-- Messages: style can be found in dropdown.less-->
+<header class="app-header">
+    <?php if ($sidebar): ?>
+        <button type="button" class="icon-btn" id="sidebar-toggle" aria-controls="sidebar" aria-label="Buka atau tutup menu">
+            <i class="fa fa-bars" aria-hidden="true"></i>
+        </button>
+    <?php endif; ?>
 
-        <!-- Notifications: style can be found in dropdown.less -->
-        <li class="dropdown notifications-menu">
-          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-            <i class="fa fa-bell-o"></i>
-            
-<?php
-$sirkulasi = Circulation::find()->where(['status_peminjaman'=>'Dipinjam']);
+    <?= Breadcrumbs::widget([
+        'homeLink' => ['label' => 'Beranda', 'url' => ['/site/index']],
+        'links' => $this->params['breadcrumbs'] ?? [],
+    ]) ?>
 
-$all= $sirkulasi->all();
-
-$pinjam = $sirkulasi->count();
-
-if(!empty($all)){
-  $i=0;
-  foreach ($all as $data) {
-        $timeStart = strtotime($data->tanggal_kembali);
-        $timeEnd = strtotime(date('Y-m-d'));
-        $terlambat = date("d", $timeEnd) - date("d", $timeStart);
-        if ($terlambat>3){
-            $i = $i+1;   
-      }
-  }
-  if ($i!== 0){
-echo
-  '<span class="label label-warning">
-            '.$pinjam.'</span>';
-}
-}
- ?>
-
-          </a>
-
-          <?php
-           if (!empty($all)){
-          echo'
-          <ul class="dropdown-menu">
-            
-            <li>
-              
-              <ul class="menu">
-                <li>
-                  <a href="#">
-                    <i class="fa fa-users text-aqua"></i> '.$pinjam.' buku dipinjam
-                  </a>
+    <?php if ($user): ?>
+        <?= Html::beginForm(['/site/cari'], 'get', ['class' => 'app-search', 'role' => 'search']) ?>
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <input type="search" name="q" id="app-search" class="form-control" autocomplete="off"
+                   placeholder="Cari semua dokumen" aria-label="Cari semua dokumen" title="Tekan / untuk mencari"
+                   value="<?= Html::encode(Yii::$app->controller->route === 'site/cari' ? (string) Yii::$app->request->get('q') : '') ?>">
+        <?= Html::endForm() ?>
+        <div class="dropdown user-menu">
+            <button type="button" class="user-menu-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <?php if (!empty($user->picture) && is_file(Yii::getAlias('@common/dokumen/') . $user->picture)): ?>
+                    <?= Html::img(Yii::getAlias('@imageurl') . '/common/dokumen/' . $user->picture, ['class' => 'avatar', 'alt' => '']) ?>
+                <?php else: ?>
+                    <span class="avatar" aria-hidden="true"><?= Html::encode(mb_strtoupper(mb_substr($user->username, 0, 2))) ?></span>
+                <?php endif; ?>
+                <span class="hidden-xs"><?= Html::encode($user->username) ?></span>
+                <i class="fa fa-angle-down" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right">
+                <li class="user-menu-info">
+                    <strong><?= Html::encode($user->username) ?></strong>
+                    <span title="<?= Html::encode($user->email) ?>"><?= Html::encode(StringHelper::truncate((string) $user->email, 40)) ?></span>
                 </li>
-
-                                <li>
-                  <a href="#">
-                    <i class="fa fa-users text-danger"></i> '.$i.' buku terlambat kembali
-                  </a>
-                </li>
-     
-              </ul>
-            </li>
-           <li class="footer">'. Html::a('Lihat Semua', ['sirkulasi/pengembalian']).'
-           </li>
-          </ul>';
-        }
-          ?>
-        </li>
-
-
-        <!-- User Account: style can be found in dropdown.less -->
-        <li class="dropdown user user-menu">
-          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-
-            <?= Html::img(\Yii::getAlias('@imageurl') . '/common/dokumen/' . (\Yii::$app->user->identity->picture ?? ''), ['class' => 'user-image', 'alt' => 'myImage', 'width' => '160', 'height' => 'auto']); ?>
-
-            <span class="hidden-xs"><?= \Yii::$app->user->identity->username ?? '' ?></span>
-          </a>
-          <ul class="dropdown-menu">
-            <!-- User image -->
-            <li class="user-header">
-              <?= Html::img('@web/img/user2-160x160.jpg', ['class' => 'img-circle', 'alt' => 'User Image']) ?>
-              <p>
-                <?= \Yii::$app->user->identity->username ?? '' ?>
-              </p>
-              <p>
-                <?= \Yii::$app->user->identity->email ?? '' ?>
-              </p>
-            </li>
-            <!-- Menu Body -->
-
-            <!-- Menu Footer-->
-            <li class="user-footer">
-              <div class="pull-left">
-
-                <?= Html::a(
-                  'Profile',
-                  ['/admin/user/profile', 'id' => Yii::$app->user->identity->id ?? 0],
-                  ['class' => 'btn btn-default btn-flat']
-                ) ?>
-              </div>
-              <div class="pull-right">
-                <?= Html::a(
-                  'Sign out',
-                  ['/site/logout'],
-                  ['data-method' => 'post', 'class' => 'btn btn-default btn-flat']
-                ) ?>
-              </div>
-            </li>
-          </ul>
-        </li>
-        <!-- Control Sidebar Toggle Button -->
-        <!-- <li>
-                <a href="#" data-toggle="control-sidebar"><i class="fa fa-gears"></i></a>
-              </li> -->
-      </ul>
-    </div>
-  </nav>
+                <li class="divider"></li>
+                <li><?= Html::a('<i class="fa fa-user-o" aria-hidden="true"></i> Profil', ['/admin/user/profile', 'id' => $user->id]) ?></li>
+                <li><?= Html::a('<i class="fa fa-sign-out" aria-hidden="true"></i> Keluar', ['/site/logout'], ['data-method' => 'post']) ?></li>
+            </ul>
+        </div>
+    <?php endif; ?>
 </header>

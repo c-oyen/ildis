@@ -51,11 +51,11 @@ class Provinsi extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'name' => 'Name',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
-            'updated_by' => 'Updated By',
-            'created_by' => 'Created By',
+            'name' => 'Nama',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
+            'updated_by' => 'Diubah oleh',
+            'created_by' => 'Dibuat oleh',
         ];
     }
 

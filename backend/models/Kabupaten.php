@@ -57,12 +57,12 @@ class Kabupaten extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'province_id' => 'Province ID',
-            'name' => 'Name',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'name' => 'Nama',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
             'id_kab' => 'Id Kab',
-            'updated_by' => 'Updated By',
-            'created_by' => 'Created By',
+            'updated_by' => 'Diubah oleh',
+            'created_by' => 'Dibuat oleh',
         ];
     }
 

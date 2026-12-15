@@ -4,7 +4,6 @@ namespace backend\controllers;
 
 use Yii;
 use backend\models\DokumenJdih;
-use backend\models\Eksemplar;
 use backend\models\Pengarang;
 use backend\models\LogPustakawan;
 use common\components\DateHelper;
@@ -87,7 +86,7 @@ class VerifikasiController extends Controller
 
             $abstrak = UploadedFile::getInstance($model, 'abstrak');
             if (!empty($abstrak)) {
-                $model->abstrak =  strtolower(preg_replace('/[^a-zA-Z0-9-_\.]/', '', $abstrak->name));
+                $model->abstrak =  \backend\web\components\FileHelper::sanitizeFilename($abstrak->name);
                 $path = Yii::getAlias('@common') . '/dokumen/' . $model->abstrak;
                 $abstrak->saveAs($path);
             } else {
@@ -201,11 +200,6 @@ class VerifikasiController extends Controller
             'pagination' => ['pageSize' => 10]
         ]);
 
-        $eksemplar = new ActiveDataProvider([
-            'query' => Eksemplar::find()->where(['id_dokumen' => $id]),
-            'pagination' => ['pageSize' => 10]
-        ]);
-
         switch ($model->tipe_dokumen) {
             case (string)DokumenJdih::TYPE_PERATURAN:
             return $this->render('view-peraturan', [
@@ -234,7 +228,6 @@ class VerifikasiController extends Controller
                 'status' => $status,
                 'ujimateri' => $ujimateri,
                 'log' => $log,
-                'eksemplar' => $eksemplar,
 
             ]);
 
@@ -293,7 +286,7 @@ class VerifikasiController extends Controller
         if ($id != null) {
             $model = $this->findModel($id);
             $model->is_publish = 0;
-            if ($model->save()) {
+            if ($model->save(false)) {
                 Yii::$app->session->setFlash('danger', 'Produk Hukum tidak  diverifikasi');
                 return $this->redirect(['index']);
             } else {
@@ -302,9 +295,9 @@ class VerifikasiController extends Controller
         } else {
             $model = $this->findModel(\Yii::$app->user->identity->id);
             $model->is_publish = 0;
-            if ($model->save()) {
+            if ($model->save(false)) {
                 Yii::$app->user->logout();
-                Yii::$app->session->setFlash('success', 'Account inactive');
+                Yii::$app->session->setFlash('success', 'Akun dinonaktifkan.');
                 return $this->goHome();
             }
         }
@@ -319,7 +312,7 @@ class VerifikasiController extends Controller
     {
         $model = $this->findModel($id);
         $model->is_publish = 1;
-        $model->save();
+        $model->save(false);
 
         switch ($model->tipe_dokumen) {
             case (string)DokumenJdih::TYPE_PERATURAN:
@@ -382,7 +375,7 @@ class VerifikasiController extends Controller
         if (($model = DokumenJdih::findOne($id)) !== null) {
             return $model;
         } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
+            throw new NotFoundHttpException('Halaman yang dicari tidak ada.');
         }
     }
 }

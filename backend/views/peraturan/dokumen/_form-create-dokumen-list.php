@@ -51,7 +51,7 @@ use yii\helpers\Url;
                 'allowClear' => false,
                 'minimumInputLength' => 2,
                 'language' => [
-                    'errorLoading' => new JsExpression("function () { return 'Waiting for results...'; }"),
+                    'errorLoading' => new JsExpression("function () { return 'Gagal memuat, coba lagi...'; }"),
                 ],
                 'ajax' => [
                     'url' => Url::to(['loaddokumen']),

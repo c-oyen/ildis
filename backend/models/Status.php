@@ -45,8 +45,8 @@ class Status extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'status' => 'Status',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
         ];
     }
 

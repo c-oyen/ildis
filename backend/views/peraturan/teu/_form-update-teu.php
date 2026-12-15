@@ -46,15 +46,15 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'tipe_pengarang')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\TipePengarang::find()->asArray()->all(), 'id', 'name'),
             [
-                'prompt' => '-- Silahkan Pilih --',
+                'prompt' => '-- Silakan Pilih --',
             ]
-        )->label('Type Pengarang');
+        )->label('Tipe pengarang');
         ?>
 
         <?= $form->field($model, 'jenis_pengarang')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\JenisPengarang::find()->asArray()->all(), 'id', 'name'),
             [
-                'prompt' => '-- Silahkan Pilih --',
+                'prompt' => '-- Silakan Pilih --',
             ]
         )->label('Jenis Pengarang');
         ?>

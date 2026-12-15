@@ -10,17 +10,19 @@ $this->params['breadcrumbs'][] = ['label' => 'Artikel', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
+<?= $this->render('/document/_head', ['model' => $model, 'verify' => true]) ?>
+
 <div class="nav-tabs-custom">
     <ul class="nav nav-tabs dashboard_tabs_cl">
         <li class="active"><a href="#tab_1" data-toggle="tab">Data Utama</a></li>
-        <li><a href="#tab_2" data-toggle="tab">T.E.U</a></li>
+        <li><a href="#tab_2" data-toggle="tab">Pengarang (T.E.U.)</a></li>
         <li><a href="#tab_3" data-toggle="tab">Subjek</a></li>
 
         <!-- <li><a href="#tab_5" data-toggle="tab">Peraturan Terkait</a></li>
         <li><a href="#tab_6" data-toggle="tab">Dokumen Terkait</a></li>
         <li><a href="#tab_7" data-toggle="tab">Hasil Uji Materi</a></li>
         <li><a href="#tab_8" data-toggle="tab">Status</a></li> -->
-        <li><a href="#tab_9" data-toggle="tab">Log User</a></li>
+        <li><a href="#tab_9" data-toggle="tab">Riwayat</a></li>
     </ul>
 
     <div class="tab-content">
@@ -51,3 +53,4 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= $this->render('log/_log', ['log' => $log]) ?>
         </div>
     </div>
+</div>

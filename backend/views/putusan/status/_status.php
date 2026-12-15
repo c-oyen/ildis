@@ -27,12 +27,12 @@ use kartik\grid\GridView;
                 'label' =>'Peraturan',
                 'format' =>'html',
                 'value' => function($data){
-                    if (empty($data->peraturan->judul)){
+                    if (empty($data->peraturan?->judul)){
                         return '-';
                     }else{
 
 
-                return Html::a($data->peraturan->judul, ['view','id'=>$data->id_dokumen_target], ['target'=>'_blank']);
+                return Html::a($data->peraturan?->judul, ['view','id'=>$data->id_dokumen_target], ['target'=>'_blank']);
                 }}
             ],              
             [

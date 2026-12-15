@@ -7,15 +7,13 @@ use yii\grid\GridView;
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = 'Catatan Verifikasis';
+$this->title = 'Catatan Verifikasi';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="catatan-verifikasi-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Create Catatan Verifikasi', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Tambah catatan', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
 

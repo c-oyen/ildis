@@ -57,7 +57,7 @@ class Abstrak extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'id_dokumen' => 'Id Dokumen',
+            'id_dokumen' => 'Dokumen',
             'subjek' => 'Subjek',
             'tahun' => 'Tahun',
             'singkatan' => 'Singkatan',
@@ -66,10 +66,10 @@ class Abstrak extends \yii\db\ActiveRecord
             'isi_abstrak_2' => 'Isi Abstrak 2',
             'isi_abstrak_3' => 'Isi Abstrak 3',
             'catatan_1' => 'Catatan 1',
-            'created_at' => 'Created At',
-            'created_by' => 'Created By',
-            'updated_at' => 'Updated At',
-            'updated_by' => 'Updated By',
+            'created_at' => 'Dibuat pada',
+            'created_by' => 'Dibuat oleh',
+            'updated_at' => 'Diubah pada',
+            'updated_by' => 'Diubah oleh',
             'catatan_2' => 'Catatan 2',
             'catatan_3' => 'Catatan 3',
             'catatan_4' => 'Catatan 4',

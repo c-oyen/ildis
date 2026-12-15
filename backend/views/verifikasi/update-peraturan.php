@@ -45,7 +45,7 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
                 <?= $form->field($model, 'jenis_peraturan')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\JenisPeraturan::find()->where(['parent_id' => 1])->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => 'Pilih Type Pengelolaan',
+                        'prompt' => 'Pilih jenis peraturan',
                         'onchange' => '
                                         $.get( "' . Url::toRoute('/peraturan/jenis2') . '", { id: $(this).val() } )
                                             .done(function( data ) {
@@ -129,7 +129,7 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
                 <?= $form->field($model, 'bahasa')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => '--Silahkan Pilih--',
+                        'prompt' => 'Pilih...',
                     ]
                 )->label('Bahasa');
                 ?>
@@ -137,14 +137,14 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
                 <?= $form->field($model, 'urusan_pemerintahan')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\UrusanPemerintahan::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => '---Silahkan Pilih--',
+                        'prompt' => '-Pilih...',
                     ]
                 )->label('Urusan Pemerintahan');
                 ?>
                 <?= $form->field($model, 'bidang_hukum')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => '--Silahkan Pilih--',
+                        'prompt' => 'Pilih...',
                     ]
                 )->label('Bidang Hukum');
                 ?>
@@ -156,7 +156,7 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
                 <?= $form->field($model, 'status')->dropDownList(
                     ['Berlaku' => 'Berlaku', 'Tidak Berlaku' => 'Tidak Berlaku'],
                     [
-                        'prompt' => '--Silahkan Pilih--',
+                        'prompt' => 'Pilih...',
                     ]
                 )->label('Status Peraturan');
                 ?>

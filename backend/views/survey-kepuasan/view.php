@@ -6,7 +6,7 @@ use yii\widgets\DetailView;
 /* @var $model common\models\SurveyKepuasan */
 
 $this->title = 'Survey #' . $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Survey Kepuasan Masyarakat', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Survei Kepuasan Masyarakat', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 

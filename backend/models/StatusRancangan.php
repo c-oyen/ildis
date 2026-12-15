@@ -53,12 +53,12 @@ class StatusRancangan extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'nama_status' => 'Nama Status',
-            'is_publish' => 'Is Publish',
+            'is_publish' => 'Terbit',
             'urutan' => 'Urutan',
-            'created_at' => 'Created At',
-            'created_by' => 'Created By',
-            'updated_at' => 'Updated At',
-            'updated_by' => 'Updated By',
+            'created_at' => 'Dibuat pada',
+            'created_by' => 'Dibuat oleh',
+            'updated_at' => 'Diubah pada',
+            'updated_by' => 'Diubah oleh',
         ];
     }
 

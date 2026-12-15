@@ -8,7 +8,7 @@ use yii\helpers\Html;
 $this->title = 'Ubah Data Monografi: ' . $model->jenis_peraturan;
 $this->params['breadcrumbs'][] = ['label' => 'Monografi', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->jenis_peraturan, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Ubah';
 ?>
 <div class="box-body no-padding">
 

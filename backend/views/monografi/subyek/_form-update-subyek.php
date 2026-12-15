@@ -28,7 +28,7 @@ use kartik\datecontrol\DateControl;
 
 <div class="box box-primary box-solid">
     <div class="box-header with-border">
-        <b>Form Ubah Data Subyek</b>
+        <b>Form Ubah Data Subjek</b>
     </div>
 
     <div class="box-body">
@@ -39,7 +39,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'tipe_subyek')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\TipeKataKunci::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => '-- Silahkan Pilih --',
+                'prompt' => '-- Silakan Pilih --',
             ]
         )->label('Tipe Subyek');
         ?>
@@ -52,7 +52,7 @@ use kartik\datecontrol\DateControl;
                 'Additional' => 'Additional',
 
             ],
-            ['prompt' => '--Silahkan Pilih--'])
+            ['prompt' => 'Pilih...'])
         ->label('Jenis Subyek');
         ?>
 

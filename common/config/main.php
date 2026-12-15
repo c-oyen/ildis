@@ -3,14 +3,24 @@
 use kartik\datecontrol\Module;
 
 return [
+    // Framework and widget texts (validation, grids, dates) follow this
+    'language' => 'id',
+    'timeZone' => 'Asia/Jakarta',
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
     ],
     'vendorPath' => dirname(dirname(__DIR__)) . '/vendor',
     'components' => [
-        'cache' => [
-            'class' => 'yii\caching\FileCache',
+        // Memory cache when the server has APCu, else files. Reloading PHP-FPM empties it (sync_ildis_vm.sh does).
+        'cache' => function_exists('apcu_enabled') && apcu_enabled()
+            ? ['class' => 'yii\caching\ApcCache', 'useApcu' => true, 'keyPrefix' => substr(md5(__DIR__), 0, 8)]
+            : ['class' => 'yii\caching\FileCache'],
+
+        // Merged with the connection in main-local.php. Table structure only changes with a migration.
+        'db' => [
+            'enableSchemaCache' => PHP_SAPI !== 'cli',
+            'schemaCacheDuration' => 86400,
         ],
 
         'authManager' => [

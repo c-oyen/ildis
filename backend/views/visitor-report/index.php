@@ -4,6 +4,11 @@ use yii\helpers\Html;
 $this->title = 'Statistik Pengunjung';
 $this->params['breadcrumbs'][] = $this->title;
 
+$periodLabels = [
+    'today_vs_yesterday' => 'Hari ini dibanding kemarin',
+    'this_week_vs_last_week' => 'Minggu ini dibanding minggu lalu',
+    'this_month_vs_last_month' => 'Bulan ini dibanding bulan lalu',
+];
 $cardLabels = [
     'daily' => 'Hari Ini',
     'weekly' => 'Minggu Ini',
@@ -14,8 +19,6 @@ $cardLabels = [
 ?>
 
 <div class='visitor-report-index'>
-    <h1>Statistik Pengunjung</h1>
-
     <div class='row'>
         <?php foreach ($cardLabels as $key => $label): ?>
         <div class='col-md-4'>
@@ -25,9 +28,9 @@ $cardLabels = [
                 </div>
                 <div class='card-body'>
                     <dl class='row'>
-                        <dt class='col-sm-6'>Unique Visits</dt>
+                        <dt class='col-sm-6'>Pengunjung unik</dt>
                         <dd class='col-sm-6'><?= isset($cards[$key]['unique_visits']) ? Html::encode($cards[$key]['unique_visits']) : Html::encode($cards[$key]->unique_visits) ?></dd>
-                        <dt class='col-sm-6'>Total Visits</dt>
+                        <dt class='col-sm-6'>Total kunjungan</dt>
                         <dd class='col-sm-6'><?= isset($cards[$key]['total_visits']) ? Html::encode($cards[$key]['total_visits']) : Html::encode($cards[$key]->total_visits) ?></dd>
                     </dl>
                 </div>
@@ -56,7 +59,7 @@ $cardLabels = [
                         <tbody>
                             <?php foreach ($comparisons as $key => $item): ?>
                             <tr>
-                                <td><?= Html::encode(str_replace('_', ' ', $key)) ?></td>
+                                <td><?= Html::encode($periodLabels[$key] ?? str_replace('_', ' ', $key)) ?></td>
                                 <td><?= Html::encode(isset($item['current']['unique_visits']) ? $item['current']['unique_visits'] : $item['current']->unique_visits) ?></td>
                                 <td><?= Html::encode(isset($item['previous']['unique_visits']) ? $item['previous']['unique_visits'] : $item['previous']->unique_visits) ?></td>
                                 <td><?= Html::encode(isset($item['current']['total_visits']) ? $item['current']['total_visits'] : $item['current']->total_visits) ?></td>

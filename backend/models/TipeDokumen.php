@@ -60,17 +60,17 @@ class TipeDokumen extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'second_id' => 'Second ID',
-            'parent_id' => 'Parent ID',
-            'name' => 'Name',
+            'parent_id' => 'Induk',
+            'name' => 'Nama',
             'singkatan' => 'Singkatan',
             'document_group_label' => 'Document Group',
             'slug' => 'Slug',
             'status' => 'Status',
             'integrasi' => 'Integrasi',
-            'created_by' => 'Created By',
-            'updated_by' => 'Updated By',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'created_by' => 'Dibuat oleh',
+            'updated_by' => 'Diubah oleh',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
         ];
     }
 

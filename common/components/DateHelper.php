@@ -12,7 +12,7 @@ class DateHelper
     public static function formatIndonesian($tanggal)
     {
         if (empty($tanggal)) {
-            return '';
+            return '-';
         }
 
         $separator = '-';

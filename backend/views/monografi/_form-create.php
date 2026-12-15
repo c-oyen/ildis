@@ -47,7 +47,7 @@ use kartik\datecontrol\DateControl;
 
         <?= $form->field($model, 'tahun_terbit')->dropDownList(\backend\models\Peraturan::tahunList(), ['prompt' => 'Pilih Tahun'])->label('Tahun Terbit') ?>
 
-        <?= $form->field($model, 'penerbit')->textInput(['placeholder' => 'tulis penerbit', 'maxlength' => true])->label('penerbit') ?>
+        <?= $form->field($model, 'penerbit')->textInput(['placeholder' => 'tulis penerbit', 'maxlength' => true])->label('Penerbit') ?>
 
         <?= $form->field($model, 'tempat_terbit')->widget(\kartik\widgets\Select2::classname(), [
             'data' => \yii\helpers\ArrayHelper::map(\backend\models\Daerah::find()->asArray()->all(), 'nama', 'nama'),
@@ -58,11 +58,10 @@ use kartik\datecontrol\DateControl;
         ]);
         ?>
 
-        <?= $form->field($model, 'nomor_panggil')->textInput(['placeholder' => 'tulis nomor panggil', 'maxlength' => true])->label('Nomor Panggil') ?>
+        <?= $form->field($model, 'nomor_panggil')->textInput(['placeholder' => 'tulis nomor panggil', 'maxlength' => true])->label('Nomor Panggil')->hint('Opsional. Dikirim ke JDIHN sebagai noPanggil.') ?>
 
         <?= $form->field($model, 'deskripsi_fisik')->textInput(['placeholder' => 'tulis deskripsi Fisik', 'maxlength' => true])->label('Deskripsi Fisik') ?>
 
-        <?= $form->field($model, 'klasifikasi')->textInput(['placeholder' => 'tulis klasifikasi', 'maxlength' => true])->label('Klasifikasi') ?>
         <?= $form->field($model, 'isbn')->textInput(['placeholder' => 'tulis isbn', 'maxlength' => true])->label('ISBN') ?>
 
         <?= $form->field($model, 'sumber')->textarea(['placeholder' => 'tulis anotasi', 'rows' => 6])->label('Anotasi') ?>
@@ -70,7 +69,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'bahasa')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => '--Silahkan Pilih--',
+                'prompt' => 'Pilih...',
             ]
         )->label('Bahasa');
         ?>
@@ -80,13 +79,13 @@ use kartik\datecontrol\DateControl;
                 'Beli' => 'Beli',
                 'Hibah' => 'Hibah',
             ],
-            ['prompt' => '--Silahkan Pilih--',]
+            ['prompt' => 'Pilih...',]
         );
         ?>
         <?= $form->field($model, 'bidang_hukum')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => '--Silahkan Pilih--',
+                'prompt' => 'Pilih...',
             ]
         )->label('Bidang Hukum');
         ?>
@@ -113,58 +112,6 @@ use kartik\datecontrol\DateControl;
 <!-- /.tab-pane -->
 
 <!-- /.tab-pane -->
-
-
-
-
-
-
-
-
-<!-- 
-    $form->field($model, 'direktorat_id')->dropDownList(
-        \yii\helpers\ArrayHelper::map(\backend\models\Unit::find()->where(['parent_id'=>NULL])->asArray()->all(), 'id', 'nama_unit'),
-        ['prompt'=>'-- Pilih Direktorat --',
-                'onchange'=>'
-                        $.get( "'.Url::toRoute('/peminjaman/subdit').'", { id: $(this).val() } )
-                            .done(function( data ) {
-                                $( "#'.Html::getInputId($model, 'subdit_id').'" ).html( data );
-                            }
-                        );
-                    '  
-    ])->label('Dari');
-    
-
- 
-    $form->field($model, 'penanggungjawab')->widget(\kartik\widgets\Select2::classname(), [
-    'data' => \yii\helpers\ArrayHelper::map(\backend\models\Penangggungjawab::find()->asArray()->all(), 'nama', 'nama'),
-    'options' => ['placeholder' => 'Pilih Pejabat Penanggung Jawab'],
-    'pluginOptions' => [
-        'allowClear' => true
-    ]]);*
-
-
-    $form->field($model, 'file')->widget(FileInput::classname(), [
-       'pluginOptions'=>['allowedFileExtensions'=>['pdf'],'showUpload' => false,],
-    ]); 
-
-    $form->field($model, 'tanggal_nodin')->widget(DateControl::classname(), [
-    'type' => 'date',
-    'ajaxConversion' => true,
-    'autoWidget' => true,
-    'widgetClass' => '',
-    'displayFormat' => 'php:d-F-Y',
-    'saveFormat' => 'php:Y-m-d',
-    // 'saveTimezone' => 'Asia/Bangkok',
-    // 'displayTimezone' => 'Asia/Bangkok',
-
-    'widgetOptions' => [
-        'pluginOptions' => [
-            'autoclose' => true,
-            'format' => 'php:d-F-Y'
-        ]
-    ]])->label('Tanggal Nota Dinas');*/
--->
 
 <div class="box-footer">
     <?= Html::submitButton('Simpan', ['class' => 'btn btn-success btn-flat']) ?>

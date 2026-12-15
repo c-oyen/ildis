@@ -95,7 +95,9 @@ class Peraturan extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['jenis_peraturan', 'bentuk_peraturan', 'nomor_peraturan', 'tahun_terbit', 'tanggal_penetapan', 'judul'], 'required'],
+            [['jenis_peraturan', 'bentuk_peraturan', 'tahun_terbit', 'judul'], 'required'],
+            // Migrated regulations can lack a number or date; correcting them must not force staff to make one up
+            [['nomor_peraturan', 'tanggal_penetapan'], 'required', 'when' => static fn ($model) => $model->isNewRecord, 'enableClientValidation' => false],
             [['tipe_dokumen', 'daerah', 'hit_see', 'hit_download', 'integrasi'], 'integer'],
             [['tahun_terbit'], 'match', 'pattern' => '/^\d{4}$/', 'message' => 'Tahun harus berupa 4 digit angka'],
             [['judul', 'teu', 'bentuk_peraturan', 'singkatan_jenis', 'tempat_terbit', 'penerbit', 'sumber', 'bahasa', 'bidang_hukum', 'pernyataan_tanggung_jawab'], 'string'],
@@ -114,7 +116,7 @@ class Peraturan extends \yii\db\ActiveRecord
             'id' => 'ID',
             'tipe_dokumen' => 'Tipe Dokumen',
             'judul' => 'Judul',
-            'teu' => 'Teu',
+            'teu' => 'T.E.U.',
             'nomor_peraturan' => 'Nomor Peraturan',
             'nomor_panggil' => 'Nomor Panggil',
             'bentuk_peraturan' => 'Bentuk Peraturan',
@@ -125,7 +127,7 @@ class Peraturan extends \yii\db\ActiveRecord
             'tanggal_penetapan' => 'Tanggal Penetapan',
             'deskripsi_fisik' => 'Deskripsi Fisik',
             'sumber' => 'Sumber',
-            'isbn' => 'Isbn',
+            'isbn' => 'ISBN',
             'bahasa' => 'Bahasa',
             'bidang_hukum' => 'Bidang Hukum',
             'nomor_induk_buku' => 'Nomor Induk Buku',
@@ -139,7 +141,7 @@ class Peraturan extends \yii\db\ActiveRecord
             'tanggal_dibacakan' => 'Tanggal Dibacakan',
             'pernyataan_tanggung_jawab' => 'Pernyataan Tanggung Jawab',
             'edisi' => 'Edisi',
-            'gmd' => 'Gmd',
+            'gmd' => 'GMD',
             'judul_seri' => 'Judul Seri',
             'klasifikasi' => 'Klasifikasi',
             'info_detil_spesifik' => 'Info Detil Spesifik',
@@ -151,10 +153,10 @@ class Peraturan extends \yii\db\ActiveRecord
             'status_terakhir' => 'Status Terakhir',
             'status' => 'Status',
             'integrasi' => 'Integrasi',
-            '_created_by' => 'Created By',
-            '_updated_by' => 'Updated By',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            '_created_by' => 'Dibuat oleh',
+            '_updated_by' => 'Diubah oleh',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
             'inisiatif' => 'Inisiatif',
             'pemrakarsa' => 'Pemrakarsa',
             'tanggal_pengundangan' => 'Tanggal Pengundangan',
@@ -169,8 +171,8 @@ class Peraturan extends \yii\db\ActiveRecord
             'berkekuatan_hukum_tetap' => 'Berkekuatan Hukum Tetap',
             'urusan_pemerintahan' => 'Urusan Pemerintahan',
             'catatan_status_peraturan' => 'Catatan Status Peraturan',
-            'hit_see' => 'Hit See',
-            'hit_download' => 'Hit Download',
+            'hit_see' => 'Dilihat',
+            'hit_download' => 'Diunduh',
         ];
     }
 
@@ -263,9 +265,9 @@ class Peraturan extends \yii\db\ActiveRecord
         }
         if ($dokumen->is_publish == 0) {
 
-            return Html::a(strtoupper($dokumen->judul), ['view', 'id' => $dokumen->id]);
+            return Html::a(\yii\helpers\Html::encode($dokumen->judul, false), ['view', 'id' => $dokumen->id]);
         } else {
-            return Html::a(strtoupper($dokumen->judul), ['view', 'id' => $dokumen->id]);
+            return Html::a(\yii\helpers\Html::encode($dokumen->judul, false), ['view', 'id' => $dokumen->id]);
         }
         //return $jenis->name;
     }
@@ -286,7 +288,7 @@ class Peraturan extends \yii\db\ActiveRecord
     {
         if (!empty($id)) {
             //return 'ada';
-            return Html::a($id, ['../common/dokumen/' . $id], ['target' => '_blank', 'data-pjax' => 0, 'title' => 'lihat file']);
+            return Html::a($id, ['../common/dokumen/' . $id], ['target' => '_blank', 'data-pjax' => 0, 'title' => 'Lihat berkas']);
         }
     }
 }

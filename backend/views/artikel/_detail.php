@@ -4,12 +4,7 @@ use yii\helpers\Html;
 use yii\widgets\DetailView;
 ?>
 
-<div class="box-header">
-    <?= Html::a('<i class="fa fa-mail-reply"></i> Kembali', ['index'], ['class' => 'btn btn-success btn-flat']) ?>
-    <?= Html::a('<i class="fa fa-pencil"></i> Ubah Data Utama', ['update', 'id' => $model->id], ['class' => 'btn btn-primary btn-flat']) ?>
-
-    <?= Html::a('<i class="fa fa-pencil"></i> Ubah Dokumen', ['ubah-lampiran', 'id' => $model->id], ['class' => 'btn btn-danger btn-flat']) ?>
-    <p></p>
+<div>
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
@@ -38,11 +33,11 @@ use yii\widgets\DetailView;
                 'label' => 'Dokumen Lampiran',
                 'format' => 'html',
                 'value' => function ($data) {
-                    if (empty($data->dokumen->dokumen_lampiran)) {
+                    if (empty($data->dokumen?->dokumen_lampiran)) {
                         return '-';
                     } else {
-                        //return Html::a($data->dokumen->dokumen_lampiran, ['download-peraturan', 'id' => $data->id], ['target' => '_blank']);
-                        return Html::a($data->dokumen->dokumen_lampiran, ['../common/dokumen/' . $data->dokumen->dokumen_lampiran], ['target' => '_blank', 'title' => 'lihat file']);
+                        //return Html::a($data->dokumen?->dokumen_lampiran, ['download-peraturan', 'id' => $data->id], ['target' => '_blank']);
+                        return Html::a($data->dokumen?->dokumen_lampiran, ['../common/dokumen/' . $data->dokumen?->dokumen_lampiran], ['target' => '_blank', 'title' => 'Lihat berkas']);
                     }
                 }
             ],
@@ -56,7 +51,7 @@ use yii\widgets\DetailView;
             ],
 
             [
-                'attribute' => 'created_by',
+                'attribute' => 'created_by', 'label' => 'Dibuat oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_created_by);
                 },
@@ -68,7 +63,7 @@ use yii\widgets\DetailView;
                 },
             ],
             [
-                'attribute' => 'updated_by',
+                'attribute' => 'updated_by', 'label' => 'Diubah oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_updated_by);
                 },

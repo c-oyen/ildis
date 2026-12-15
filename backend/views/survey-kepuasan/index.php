@@ -8,7 +8,7 @@ use yii\widgets\Pjax;
 /* @var $dataProvider yii\data\ActiveDataProvider */
 /* @var $aggregate array */
 
-$this->title = 'Survey Kepuasan Masyarakat';
+$this->title = 'Survei Kepuasan Masyarakat';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -22,7 +22,7 @@ $this->params['breadcrumbs'][] = $this->title;
 <?= GridView::widget([
     'panel' => [
         'type' => GridView::TYPE_PRIMARY,
-        'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-list-alt"></i> Data Survey IKM</h3>',
+        'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-list-alt"></i> Data Survei IKM</h3>',
     ],
     'dataProvider' => $dataProvider,
     'filterModel' => $searchModel,

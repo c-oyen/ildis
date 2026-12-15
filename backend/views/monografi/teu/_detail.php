@@ -63,7 +63,7 @@ use yii\widgets\DetailView;
             // [
             //     'label' => 'Judul Lampiran',
             //     'value'=>function($data){
-            //         return $data->dokumen->judul_lampiran;}
+            //         return $data->dokumen?->judul_lampiran;}
             // ], 
 
 
@@ -71,7 +71,7 @@ use yii\widgets\DetailView;
                 'label' => 'Cover',
                 'format' => 'raw',
                 'value' => function ($data) {
-                    return Html::img(\Yii::getAlias('@imageurl') . '/common/dokumen/' . $data->gambar_sampul, ['alt' => 'myImage', 'width' => '300', 'height' => 'auto']);
+                    return empty($data->gambar_sampul) ? '-' : Html::img(\Yii::getAlias('@imageurl') . '/common/dokumen/' . rawurlencode($data->gambar_sampul), ['alt' => 'Sampul', 'width' => '300', 'height' => 'auto']);
                 },
             ],
 
@@ -83,7 +83,7 @@ use yii\widgets\DetailView;
             ],
 
             [
-                'attribute' => 'created_by',
+                'attribute' => 'created_by', 'label' => 'Dibuat oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_created_by);
                 },
@@ -95,7 +95,7 @@ use yii\widgets\DetailView;
                 },
             ],
             [
-                'attribute' => 'updated_by',
+                'attribute' => 'updated_by', 'label' => 'Diubah oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_updated_by);
                 },

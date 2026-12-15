@@ -35,13 +35,13 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'peraturan_terkait')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\Peraturan::find()->where(['tipe_dokumen'=>1])->asArray()->all(), 'id', 'judul'),
                 [
-                    'prompt'=>'-- Silahkan Pilih --', 
+                    'prompt'=>'-- Silakan Pilih --', 
                 ])->label('Peraturan'); 
         ?>  
 
         <?= $form->field($model, 'status_perter')->dropDownList(
             ['Melaksanakan' => 'Melaksanakan', 'Dilaksanakan' => 'Dilaksanakan'],[
-                    'prompt'=>'-- Silahkan Pilih --', ],
+                    'prompt'=>'-- Silakan Pilih --', ],
             ); ?>
                
         <?= $form->field($model, 'catatan_perter')->textInput(['maxlength' => true]) ?>        

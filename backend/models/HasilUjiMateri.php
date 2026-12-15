@@ -53,16 +53,16 @@ class HasilUjiMateri extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'id_dokumen' => 'Id Dokumen',
+            'id_dokumen' => 'Dokumen',
             'hasil_uji_materi' => 'Hasil Uji Materi',
             'status_hasum' => 'Status Hasil Uji Materi',
             'catatan_hasum' => 'Catatan Hasil Uji Materi',
             'integrasi' => 'Integrasi',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
             'urutan' => 'Urutan',
-            '_updated_by' => 'Updated By',
-            '_created_by' => 'Created By',
+            '_updated_by' => 'Diubah oleh',
+            '_created_by' => 'Dibuat oleh',
         ];
     }
 

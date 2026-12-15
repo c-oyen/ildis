@@ -87,25 +87,25 @@ use kartik\datecontrol\DateControl;
             ?>
             <?= $form->field($model, 'penandatanganan')->textInput(['placeholder' => 'tulis penandatangan peraturan', 'maxlength' => true]) ?>
 
-            <?= $form->field($model, 'klasifikasi')->textarea(['placeholder' => 'contoh LN Nomor 21 Tahun 2017 ', 'rows' => 6]) ?>
+            <?= $form->field($model, 'klasifikasi')->textarea(['placeholder' => 'contoh: Pidana Khusus, Tata Usaha Negara', 'rows' => 2])->label('Klasifikasi Perkara') ?>
 
             <?= $form->field($model, 'bahasa')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
                 [
-                    'prompt' => '--Silahkan Pilih--',
+                    'prompt' => 'Pilih...',
                 ]
             )->label('Bahasa');
             ?>
 
 <?php
 echo $form->field($model, 'sub_klasifikasi')->dropDownList(
-            ['Perama' => 'Pertama', 'Banding' => 'Banding', 'Kasasi' => 'Kasasi','Peninjauan Kembali'=>'Peninjauan Kembali'],['prompt'=>'--Silahkan Pilih--']
-    )->label('Tingkat Kasasi'); ?>
+            ['Pertama' => 'Pertama', 'Banding' => 'Banding', 'Kasasi' => 'Kasasi','Peninjauan Kembali'=>'Peninjauan Kembali'],['prompt'=>'Pilih...']
+    )->label('Tingkat Peradilan'); ?>
 
             <?= $form->field($model, 'bidang_hukum')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
                 [
-                    'prompt' => '--Silahkan Pilih--',
+                    'prompt' => 'Pilih...',
                 ]
             )->label('Bidang Hukum');
             ?>
@@ -144,53 +144,6 @@ echo $form->field($model, 'sub_klasifikasi')->dropDownList(
 <!-- nav-tabs-custom -->
 
 <div class="section">
-
-
-
-    <!-- 
-    $form->field($model, 'direktorat_id')->dropDownList(
-        \yii\helpers\ArrayHelper::map(\backend\models\Unit::find()->where(['parent_id'=>NULL])->asArray()->all(), 'id', 'nama_unit'),
-        ['prompt'=>'-- Pilih Direktorat --',
-                'onchange'=>'
-                        $.get( "'.Url::toRoute('/peminjaman/subdit').'", { id: $(this).val() } )
-                            .done(function( data ) {
-                                $( "#'.Html::getInputId($model, 'subdit_id').'" ).html( data );
-                            }
-                        );
-                    '  
-    ])->label('Dari');
-    
-
- 
-    $form->field($model, 'penanggungjawab')->widget(\kartik\widgets\Select2::classname(), [
-    'data' => \yii\helpers\ArrayHelper::map(\backend\models\Penangggungjawab::find()->asArray()->all(), 'nama', 'nama'),
-    'options' => ['placeholder' => 'Pilih Pejabat Penanggung Jawab'],
-    'pluginOptions' => [
-        'allowClear' => true
-    ]]);*
-
-
-    $form->field($model, 'file')->widget(FileInput::classname(), [
-       'pluginOptions'=>['allowedFileExtensions'=>['pdf'],'showUpload' => false,],
-    ]); 
-
-    $form->field($model, 'tanggal_nodin')->widget(DateControl::classname(), [
-    'type' => 'date',
-    'ajaxConversion' => true,
-    'autoWidget' => true,
-    'widgetClass' => '',
-    'displayFormat' => 'php:d-F-Y',
-    'saveFormat' => 'php:Y-m-d',
-    // 'saveTimezone' => 'Asia/Bangkok',
-    // 'displayTimezone' => 'Asia/Bangkok',
-
-    'widgetOptions' => [
-        'pluginOptions' => [
-            'autoclose' => true,
-            'format' => 'php:d-F-Y'
-        ]
-    ]])->label('Tanggal Nota Dinas');*/
--->
 
 
     <?= Html::submitButton('Simpan', ['class' => 'btn btn-success btn-flat']) ?>

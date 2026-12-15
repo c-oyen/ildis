@@ -35,7 +35,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'status_perter')->dropDownList(
             ['Melaksanakan' => 'Melaksanakan', 'Dilaksanakan' => 'Dilaksanakan'],
             [
-                'prompt' => '-- Silahkan Pilih --',
+                'prompt' => '-- Silakan Pilih --',
             ],
         )->label('Status'); ?>
         <?=

@@ -5,31 +5,7 @@ use yii\widgets\DetailView;
 use mdm\admin\components\Helper;
 ?>
 
-<div class="box-header">
-    <?= Html::a('<i class="fa fa-mail-reply"></i> Kembali', ['index'], ['class' => 'btn btn-success btn-flat']) ?>
-    <?= Html::a('<i class="fa fa-edit"></i> Buat Catatan', ['catatan-verifikasi/create', 'id' => $model->id], ['class' => 'btn btn-danger btn-flat']) ?>
-    <?php
-    if ($model->is_publish == 1) {
-        if (Helper::checkRoute('unpublish-view')) {
-            echo Html::a('<b class="fa fa-download"></b> Unpublish', ['unpublish-view', 'id' => $model->id], [
-                'class' => 'btn btn-warning',
-                'data-confirm' => 'Yakin unpublish peraturan ini?',
-                'data-method' => 'post',
-            ]);
-        }
-        //echo Html::a('<b class="fa fa-angle-double-left"></b> Unpublish Peraturan', ['unpublish-peraturan','id'=>$model->id], ['class' => 'btn btn-warning mb-3']);
-    } else {
-        if (Helper::checkRoute('publish-view')) {
-            echo Html::a('<b class="fa fa-upload"></b> Publish', ['publish-view', 'id' => $model->id], [
-                'class' => 'btn btn-success',
-                'data-confirm' => 'Yakin mempublikasi peraturan ini?',
-                'data-method' => 'post',
-            ]);
-        }
-        //echo Html::a('<b class="fa fa-angle-double-right"></b> Publish Peraturan', ['publish-peraturan','id'=>$model->id], ['class' => 'btn btn-success mb-3']);
-    }
-    ?>
-    <p></p>
+<div>
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
@@ -75,7 +51,7 @@ use mdm\admin\components\Helper;
             //     'label' => 'Dokumen Lampiran',
             //     'format' => 'html',
             //     'value' => function ($data) {
-            //         return Html::a($data->dokumen->dokumen_lampiran, ['download-peraturan', 'id' => $data->id], ['target' => '_blank']);
+            //         return Html::a($data->dokumen?->dokumen_lampiran, ['download-peraturan', 'id' => $data->id], ['target' => '_blank']);
             //     }
             // ],
 
@@ -84,10 +60,10 @@ use mdm\admin\components\Helper;
                 'label' => 'Dokumen Lampiran',
                 'format' => 'raw',
                 'value' => function ($data) {
-                    return $data->getLampiran($data->dokumen->dokumen_lampiran);
-                    //return Html::a($data->dokumen->dokumen_lampiran, ['download-peraturan', 'id' => $data->id], ['target' => '_blank']);
-                    //return Html::a(Yii::$app->baseUrl.'../common/dokumen/'.$data->dokumen->dokumen_lampiran, ['class'=>'','target' => '_blank']);
-                    // return Html::a($data->dokumen->dokumen_lampiran, ['../common/dokumen/' . $data->dokumen->dokumen_lampiran], ['class'=>'', 'target' => '_blank', 'title' => 'lihat file']);
+                    return $data->getLampiran($data->dokumen?->dokumen_lampiran);
+                    //return Html::a($data->dokumen?->dokumen_lampiran, ['download-peraturan', 'id' => $data->id], ['target' => '_blank']);
+                    //return Html::a(Yii::$app->baseUrl.'../common/dokumen/'.$data->dokumen?->dokumen_lampiran, ['class'=>'','target' => '_blank']);
+                    // return Html::a($data->dokumen?->dokumen_lampiran, ['../common/dokumen/' . $data->dokumen?->dokumen_lampiran], ['class'=>'', 'target' => '_blank', 'title' => 'Lihat berkas']);
                 }
             ],
             [
@@ -95,13 +71,13 @@ use mdm\admin\components\Helper;
                 'format' => 'raw',
                 'value' => function ($data) {
                     //return Html::a($data->abstrak, ['download-abstrak', 'id' => $data->abstrak], ['target' => '_blank']);
-                    return Html::a($data->abstrak, ['../common/dokumen/' . $data->abstrak], ['target' => '_blank', 'title' => 'lihat file']);
+                    return Html::a($data->abstrak, ['../common/dokumen/' . $data->abstrak], ['target' => '_blank', 'title' => 'Lihat berkas']);
                 }
             ],
             // [
             //     'label' => 'Judul Lampiran',
             //     'value'=>function($data){
-            //         return $data->dokumen->judul_lampiran;}
+            //         return $data->dokumen?->judul_lampiran;}
             // ], 
 
             [
@@ -122,7 +98,7 @@ use mdm\admin\components\Helper;
             ],
 
             [
-                'attribute' => 'created_by',
+                'attribute' => 'created_by', 'label' => 'Dibuat oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_created_by);
                 },
@@ -134,7 +110,7 @@ use mdm\admin\components\Helper;
                 },
             ],
             [
-                'attribute' => 'updated_by',
+                'attribute' => 'updated_by', 'label' => 'Diubah oleh',
                 'value' => function ($data) {
                     return $data->getUserInput($data->_updated_by);
                 },

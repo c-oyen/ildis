@@ -5,10 +5,10 @@ use yii\helpers\Html;
 /* @var $this yii\web\View */
 /* @var $model backend\models\DataSubyek */
 
-$this->title = 'Ubah Data Data Subyek: ' . $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Data Subyek', 'url' => ['index']];
+$this->title = 'Ubah Data Data Subjek: ' . $model->id;
+$this->params['breadcrumbs'][] = ['label' => 'Data Subjek', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Ubah';
 ?>
 <div class="box-body no-padding">
 

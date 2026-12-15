@@ -57,12 +57,12 @@ class Kecamatan extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'regency_id' => 'Regency ID',
-            'name' => 'Name',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'name' => 'Nama',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
             'id_kec' => 'Id Kec',
-            'created_by' => 'Created By',
-            'updated_by' => 'Updated By',
+            'created_by' => 'Dibuat oleh',
+            'updated_by' => 'Diubah oleh',
         ];
     }
 

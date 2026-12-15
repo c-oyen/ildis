@@ -62,7 +62,7 @@ use yii\helpers\Url;
                 'allowClear' => false,
                 'minimumInputLength' => 2,
                 'language' => [
-                    'errorLoading' => new JsExpression("function () { return 'Waiting for results...'; }"),
+                    'errorLoading' => new JsExpression("function () { return 'Gagal memuat, coba lagi...'; }"),
                 ],
                 'ajax' => [
                     'url' => Url::to(['loadteu']),
@@ -78,15 +78,15 @@ use yii\helpers\Url;
         <?= $form->field($model, 'tipe_pengarang')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\TipePengarang::find()->asArray()->all(), 'id', 'name'),
             [
-                'prompt' => '-- Silahkan Pilih --',
+                'prompt' => '-- Silakan Pilih --',
             ]
-        )->label('Type Pengarang');
+        )->label('Tipe pengarang');
         ?>
 
         <?= $form->field($model, 'jenis_pengarang')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\JenisPengarang::find()->asArray()->all(), 'id', 'name'),
             [
-                'prompt' => '-- Silahkan Pilih --',
+                'prompt' => '-- Silakan Pilih --',
             ]
         )->label('Jenis Pengarang');
         ?>

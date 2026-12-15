@@ -58,9 +58,9 @@ class DataLampiran extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'id_dokumen' => 'Id Dokumen',
+            'id_dokumen' => 'Dokumen',
             'judul_lampiran' => 'Judul Lampiran',
-            'url_lampiran' => 'Url Lampiran',
+            'url_lampiran' => 'URL lampiran',
             'deskripsi_lampiran' => 'Deskripsi Lampiran',
             'fulltext' => 'Fulltext',
             'akses_lampiran' => 'Akses Lampiran',
@@ -68,10 +68,10 @@ class DataLampiran extends \yii\db\ActiveRecord
             'pembatasan_lampiran' => 'Pembatasan Lampiran',
             'status' => 'Status',
             'integrasi' => 'Integrasi',
-            '_created_by' => 'Created By',
-            '_updated_by' => 'Updated By',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            '_created_by' => 'Dibuat oleh',
+            '_updated_by' => 'Diubah oleh',
+            'created_at' => 'Dibuat pada',
+            'updated_at' => 'Diubah pada',
             'urutan' => 'Urutan',
         ];
     }
