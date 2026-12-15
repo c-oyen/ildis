@@ -1,3 +1,19 @@
+## [4.19.0](https://github.com/c-oyen/ildis/compare/v4.18.5...v4.19.0) (2026-12-15)
+
+### Features
+
+* **backend:** tata ulang alur admin JDIH, cek feed JDIHN, laporan kelengkapan, dan profil instansi ([648a373](https://github.com/c-oyen/ildis/commit/648a373314fa8ffd15a3b71ff990bfadb96f6986))
+* **frontend:** bangun ulang antarmuka portal dengan CSS/JS murni, multi-bahasa, izin privasi, dan SEO ([4385f54](https://github.com/c-oyen/ildis/commit/4385f5461432da918b328a7de144c258a17b1d3f))
+* **keamanan:** perkuat akses admin, header CSP, unggahan, kata sandi, dan tautan masuk email ([95f2343](https://github.com/c-oyen/ildis/commit/95f23430eeb81f6f9d3fb159b20f133b02642236))
+
+### Refactoring
+
+* **pembersihan:** hapus modul perpustakaan lama dan perkakas usang ([982625d](https://github.com/c-oyen/ildis/commit/982625dbf37a1807e3d4c4419acbe9bbc838a217))
+
+### Documentation
+
+* perbarui panduan repositori dan ADR untuk fork JDIH ([d811556](https://github.com/c-oyen/ildis/commit/d811556b4d443c9105adc1399a14a05a5a700137))
+
 ## [4.18.5](https://github.com/bphndigitalservice/ildis/compare/v4.18.4...v4.18.5) (2026-11-08)
 
 ## [4.18.4](https://github.com/bphndigitalservice/ildis/compare/v4.18.3...v4.18.4) (2026-10-22)
