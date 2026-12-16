@@ -1,3 +1,9 @@
+## [4.20.0](https://github.com/c-oyen/ildis/compare/v4.19.3...v4.20.0) (2026-12-16)
+
+### Features
+
+* **backend:** dukung unggahan WebP/GIF, ekstrak gambar editor, dan perbaiki formulir berita ([62cd853](https://github.com/c-oyen/ildis/commit/62cd8530de0a39bb832b009aed8e3651b07ae74c))
+
 ## [4.19.3](https://github.com/c-oyen/ildis/compare/v4.19.2...v4.19.3) (2026-12-16)
 
 ### Bug Fixes
