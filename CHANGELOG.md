@@ -1,3 +1,9 @@
+## [4.21.1](https://github.com/c-oyen/ildis/compare/v4.21.0...v4.21.1) (2026-12-16)
+
+### Documentation
+
+* lengkapi README dengan pratinjau visual, diagram alur, dan panduan pemasangan ([2a97e97](https://github.com/c-oyen/ildis/commit/2a97e97e23d4040b7b02775567f4d8aef710283c))
+
 ## [4.21.0](https://github.com/c-oyen/ildis/compare/v4.20.0...v4.21.0) (2026-12-16)
 
 ### Features
