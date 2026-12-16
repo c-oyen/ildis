@@ -1,3 +1,9 @@
+## [4.19.2](https://github.com/c-oyen/ildis/compare/v4.19.1...v4.19.2) (2026-12-16)
+
+### Bug Fixes
+
+* **frontend:** perbaiki pratinjau PDF pada peramban seluler ([55c3e13](https://github.com/c-oyen/ildis/commit/55c3e13b66725d4ccf037d5e953d447e1dfd5a1c))
+
 ## [4.19.1](https://github.com/c-oyen/ildis/compare/v4.19.0...v4.19.1) (2026-12-15)
 
 ### Bug Fixes
