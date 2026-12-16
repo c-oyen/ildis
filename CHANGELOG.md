@@ -1,3 +1,10 @@
+## [4.21.2](https://github.com/c-oyen/ildis/compare/v4.21.1...v4.21.2) (2026-12-16)
+
+### Bug Fixes
+
+* **deps:** perbarui setasign/fpdi ke 2.6.11 untuk mengatasi celah keamanan ([0ce5abd](https://github.com/c-oyen/ildis/commit/0ce5abd4d480286882967e871581df12aefc6fe3))
+* **profil:** pulihkan berkas logo atau gambar profil yang hilang ([5f73c92](https://github.com/c-oyen/ildis/commit/5f73c920a043ec60910a0915da257c73e1b97190))
+
 ## [4.21.1](https://github.com/c-oyen/ildis/compare/v4.21.0...v4.21.1) (2026-12-16)
 
 ### Documentation
