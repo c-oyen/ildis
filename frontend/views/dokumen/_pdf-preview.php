@@ -15,9 +15,12 @@ $previews = array_filter([
 ]);
 ?>
 <?php foreach ($previews as $label => $file): ?>
+    <?php $url = Url::to('@web/common/dokumen/') . rawurlencode($file) ?>
     <?php // A closed <details> does not load the lazy iframe, so the PDF costs nothing until it is opened ?>
     <details class="card preview">
         <summary><i class="bi bi-eye" aria-hidden="true"></i> <?= $label ?> <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-        <iframe src="<?= Html::encode(Url::to('@web/common/dokumen/') . rawurlencode($file)) ?>" title="<?= $label ?>: <?= Html::encode($title) ?>" loading="lazy"></iframe>
+        <?php // Phones: Android shows no PDF inside a page (site.js removes the iframe there), iOS only the first page ?>
+        <p class="preview__open"><?= Html::a('<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> ' . Yii::t('app', 'Buka PDF'), $url, ['class' => 'btn', 'target' => '_blank', 'rel' => 'noopener']) ?></p>
+        <iframe src="<?= Html::encode($url) ?>" title="<?= $label ?>: <?= Html::encode($title) ?>" loading="lazy"></iframe>
     </details>
 <?php endforeach; ?>

@@ -427,6 +427,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .preview summary { align-items: center; color: var(--navy); cursor: pointer; display: flex; font-weight: 600; gap: 10px; list-style: none; min-height: 60px; padding: 0 24px; }
 .preview summary::-webkit-details-marker { display: none; }
 .preview summary .bi-chevron-down { margin-left: auto; }
+.preview__open { padding: 0 24px 16px; }
 .preview iframe { background: var(--white); border: 0; border-top: 1px solid var(--line); display: block; height: min(80vh, 820px); width: 100%; }
 
 /* Text written by staff in the admin */

@@ -90,6 +90,11 @@
         });
     }
 
+    // ---- PDF preview: without a built-in viewer (Android) the browser puts an error box in the iframe
+    if (navigator.pdfViewerEnabled === false) {
+        document.querySelectorAll('.preview iframe').forEach(function (frame) { frame.remove(); });
+    }
+
     // ---- Cookie consent: statistics are off until the visitor allows them
     var banner = document.getElementById('consent-banner');
     var dialog = document.getElementById('consent-dialog');

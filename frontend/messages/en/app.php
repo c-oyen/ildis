@@ -36,6 +36,7 @@ return [
     'Berlaku' => 'In force',
     'Bidang hukum' => 'Area of law',
     'Buka di Google Maps' => 'Open in Google Maps',
+    'Buka PDF' => 'Open PDF',
     'bulan ini' => 'this month',
     'Bulan ini' => 'This month',
     'Cari' => 'Search',

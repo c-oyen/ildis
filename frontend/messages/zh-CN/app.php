@@ -36,6 +36,7 @@ return [
     'Berlaku' => '现行有效',
     'Bidang hukum' => '法律领域',
     'Buka di Google Maps' => '在 Google 地图中打开',
+    'Buka PDF' => '打开 PDF',
     'bulan ini' => '本月',
     'Bulan ini' => '本月',
     'Cari' => '搜索',
