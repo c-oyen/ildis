@@ -1,3 +1,9 @@
+## [4.21.0](https://github.com/c-oyen/ildis/compare/v4.20.0...v4.21.0) (2026-12-16)
+
+### Features
+
+* **akses:** sederhanakan RBAC ke peran dan izin serta ganti modul admin ([ab7fa14](https://github.com/c-oyen/ildis/commit/ab7fa14c08a2cc89b84c73e8434ad826700e839d))
+
 ## [4.20.0](https://github.com/c-oyen/ildis/compare/v4.19.3...v4.20.0) (2026-12-16)
 
 ### Features
