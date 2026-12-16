@@ -29,6 +29,9 @@ class HardeningTest extends Unit
         file_put_contents($file, "\xEF\xBB\xBF%PDF-1.4\n");
         $this->assertTrue(UploadGuard::matches($file, 'Salinan.PDF'));
         $this->assertFalse(UploadGuard::matches($file, 'foto.png'));
+        file_put_contents($file, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+        $this->assertTrue(UploadGuard::matches($file, 'png-bernama.jpg'));
+        $this->assertFalse(UploadGuard::matches($file, 'foto.php'));
         unlink($file);
     }
 

@@ -19,6 +19,19 @@ class UploadNameTest extends Unit
         }
     }
 
+    public function testPictureInTextBecomesAFile()
+    {
+        $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        $html = FileHelper::storeInlineImages('<p>a<img src="data:image/jpeg;base64,' . $png . '">b</p>');
+        $this->assertSame(1, preg_match('~^<p>a<img src="/common/dokumen/(foto-isi-[\d-]+\.png)">b</p>$~', $html, $match));
+        $file = Yii::getAlias('@common/dokumen/') . $match[1];
+        $this->assertSame(base64_decode($png), file_get_contents($file));
+        unlink($file);
+
+        $php = 'data:image/png;base64,' . base64_encode('<?php system("id");');
+        $this->assertSame('<img src="">', FileHelper::storeInlineImages('<img src="' . $php . '">'));
+    }
+
     public function testUnsafeNames()
     {
         $this->assertSame('shell.txt', FileHelper::sanitizeFilename('shell.php'));
