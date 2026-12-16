@@ -45,6 +45,31 @@ class SiteProfileTest extends Unit
         $this->assertSame([], SiteProfile::fill($folder), 'a second run has nothing to do');
     }
 
+    public function testLostPictureIsRestoredButNotTheOneStaffChose()
+    {
+        $folder = sys_get_temp_dir() . '/profil-' . uniqid();
+        $name = 'uji-lambang-' . uniqid() . '.png';
+        $target = Yii::getAlias('@common/dokumen/') . $name;
+        mkdir($folder);
+        file_put_contents("$folder/$name", 'gambar');
+        file_put_contents("$folder/data.php", '<?php return ["image" => [' . FrontendConfig::LOGO . ' => "' . $name . '"]];');
+        try {
+            FrontendConfig::updateAll(['isi_konfig' => $name], ['id' => FrontendConfig::LOGO]);
+            $this->assertStringContainsString('berkas dipulihkan', implode(', ', SiteProfile::fill($folder)));
+            $this->assertFileExists($target);
+
+            unlink($target);
+            FrontendConfig::updateAll(['isi_konfig' => 'pilihan-petugas.png'], ['id' => FrontendConfig::LOGO]);
+            SiteProfile::fill($folder);
+            $this->assertFileDoesNotExist($target);
+        } finally {
+            @unlink($target);
+            unlink("$folder/$name");
+            unlink("$folder/data.php");
+            rmdir($folder);
+        }
+    }
+
     public function testFolderWithoutDataIsRefused()
     {
         $this->expectException(\InvalidArgumentException::class);
