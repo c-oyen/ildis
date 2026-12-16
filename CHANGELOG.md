@@ -1,3 +1,17 @@
+## [4.22.0](https://github.com/c-oyen/ildis/compare/v4.21.2...v4.22.0) (2026-12-16)
+
+### Features
+
+* **backend:** satukan tampilan master dan daftar serta perbarui tema admin ([42bc9d9](https://github.com/c-oyen/ildis/commit/42bc9d9713aeb7288e2ff00f918325f93c253196))
+
+### Bug Fixes
+
+* **survei:** perbaiki rumus indeks IKM menjadi skala 100 dari 5 pilihan ([fb3e870](https://github.com/c-oyen/ildis/commit/fb3e8701285572616143a8b459a43c625dea1021))
+
+### Documentation
+
+* perbarui gambar pratinjau admin pada docs/media ([0c0a53c](https://github.com/c-oyen/ildis/commit/0c0a53c1dc596f509ffce8057201057a7ffa3bf2))
+
 ## [4.21.2](https://github.com/c-oyen/ildis/compare/v4.21.1...v4.21.2) (2026-12-16)
 
 ### Bug Fixes
