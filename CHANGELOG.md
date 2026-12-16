@@ -1,3 +1,9 @@
+## [4.19.3](https://github.com/c-oyen/ildis/compare/v4.19.2...v4.19.3) (2026-12-16)
+
+### Bug Fixes
+
+* **frontend:** urutkan daftar berita berdasarkan tanggal terbaru ([6521b51](https://github.com/c-oyen/ildis/commit/6521b5199b8d20405d2ef686ad99f7126d61a4a8))
+
 ## [4.19.2](https://github.com/c-oyen/ildis/compare/v4.19.1...v4.19.2) (2026-12-16)
 
 ### Bug Fixes
