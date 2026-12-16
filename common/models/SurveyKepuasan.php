@@ -61,7 +61,7 @@ class SurveyKepuasan extends ActiveRecord
         return [
             'total' => $total,
             'average' => round($average, 2),
-            'ikmIndex' => round($average * 25, 2),
+            'ikmIndex' => round($average * 20, 2), // five answers, so 5 is 100
             'distribution' => $distribution,
         ];
     }
