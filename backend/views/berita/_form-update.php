@@ -84,8 +84,8 @@ $this->registerJs($js);
 
         <?=
             $form->field($model, 'image')->widget(FileInput::classname(), [
-                'pluginOptions' => ['allowedFileExtensions' => ['jpg', 'jpeg', 'png', 'bmp'], 'showUpload' => false,],
-            ])
+                'pluginOptions' => ['allowedFileExtensions' => ['jpg', 'jpeg', 'png', 'webp', 'gif'], 'maxFileSize' => 10240, 'showUpload' => false],
+            ])->hint('JPG, PNG, WebP, atau GIF, paling besar 10 MB.')
         ?>
 
 
@@ -110,7 +110,7 @@ $this->registerJs($js);
                 ],
             ]
         ) ?>
-        <?= \yii\helpers\Html::a('<i class="fa fa-remove"></i> Batal', Yii::$app->request->referrer, ['class' => 'btn btn-danger btn-flat']) ?>
+        <?= \yii\helpers\Html::a('<i class="fa fa-remove"></i> Batal', ['index'], ['class' => 'btn btn-danger btn-flat']) ?>
     </div>
 </div>
 

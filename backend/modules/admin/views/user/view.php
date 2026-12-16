@@ -123,7 +123,7 @@ $count = LogPustakawan::find()->where(['created_by' => \Yii::$app->user->identit
                             <?php $form = ActiveForm::begin(['id' => 'form-change-picture']); ?>
                             <?=
                             $form->field($model, 'picture')->widget(FileInput::classname(), [
-                                'pluginOptions' => ['allowedFileExtensions' => ['jpg', 'jpeg', 'png', 'bmp'], 'showUpload' => false,],
+                                'pluginOptions' => ['allowedFileExtensions' => ['jpg', 'jpeg', 'png', 'webp'], 'showUpload' => false,],
                             ])->label('Foto')
                             ?>
 

@@ -12,7 +12,7 @@ use yii\web\BadRequestHttpException;
  */
 class UploadGuard extends ActionFilter
 {
-    private const IMAGES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif'];
+    private const IMAGES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
 
     public function beforeAction($action)
     {
@@ -44,6 +44,7 @@ class UploadGuard extends ActionFilter
             return str_contains((string) file_get_contents($file, false, null, 0, 1024), '%PDF-');
         }
 
-        return isset(self::IMAGES[$extension]) && mime_content_type($file) === self::IMAGES[$extension];
+        // Phones and browsers save PNG or WebP pictures as .jpg; browsers show them anyway
+        return isset(self::IMAGES[$extension]) && in_array(mime_content_type($file), self::IMAGES, true);
     }
 }

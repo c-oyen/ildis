@@ -7,6 +7,7 @@ use yii\db\ActiveRecord;
 use yii\db\Expression;
 use yii\behaviors\SluggableBehavior;
 use yii\behaviors\BlameableBehavior;
+use backend\web\components\FileHelper;
 use common\components\HtmlSanitizer;
 
 /**
@@ -40,7 +41,8 @@ class Berita extends \yii\db\ActiveRecord
     {
         return [
             [['tanggal', 'judul', 'isi'], 'required'],
-            [['tanggal', 'created_at', 'updated_at'], 'safe'],
+            ['tanggal', 'date', 'format' => 'php:Y-m-d'],
+            [['created_at', 'updated_at'], 'safe'],
             [['isi', 'image'], 'string'],
             [['status', 'created_by', 'updated_by'], 'integer'],
             [['judul'], 'string', 'max' => 255],
@@ -98,7 +100,7 @@ class Berita extends \yii\db\ActiveRecord
         }
 
         if ($this->isi !== null) {
-            $this->isi = HtmlSanitizer::purify($this->isi);
+            $this->isi = HtmlSanitizer::purify(FileHelper::storeInlineImages($this->isi));
         }
 
         return true;

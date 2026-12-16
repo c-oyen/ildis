@@ -97,7 +97,7 @@ use kartik\datecontrol\DateControl;
         ?>
 
         <?= $form->field($model, 'gambar_sampul')->widget(FileInput::classname(), [
-            'pluginOptions' => ['allowedFileExtensions' => ['png', 'jpg', 'jpeg', 'bmp'], 'showUpload' => false, 'showPreview' => false,],
+            'pluginOptions' => ['allowedFileExtensions' => ['png', 'jpg', 'jpeg', 'webp'], 'showUpload' => false, 'showPreview' => false,],
         ]);
         ?>
 

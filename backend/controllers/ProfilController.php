@@ -66,6 +66,8 @@ class ProfilController extends Controller
                         $model->addError('isi_konfig', 'Gambar gagal disimpan. Coba lagi.');
                     }
                 }
+            } else {
+                $model->isi_konfig = FileHelper::storeInlineImages((string) $model->isi_konfig);
             }
             if (!$model->hasErrors() && $model->save()) {
                 $this->log($page[0]);

@@ -65,15 +65,7 @@ class BeritaController extends Controller
         $model = new Berita();
 
         if ($model->load(Yii::$app->request->post())) {
-            $image = UploadedFile::getInstance($model, 'image');
-            if (!empty($image)) {
-                $model->image = FileHelper::sanitizeFilename($image->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $model->image;
-                $image->saveAs($path);
-            }
-
-
-            if ($model->save()) {
+            if ($this->saveWithPhoto($model, null)) {
                 Yii::$app->session->setFlash('success', 'Data Berita berhasil ditambahkan');
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
@@ -91,19 +83,10 @@ class BeritaController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
-	$old_image = $model->image;
+        $old_image = $model->image;
 
         if ($model->load(Yii::$app->request->post())) {
-            $image = UploadedFile::getInstance($model, 'image');
-            if (!empty($image)) {
-                $model->image = FileHelper::sanitizeFilename($image->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $model->image;
-                $image->saveAs($path);
-            }else{
-            $model->image = $old_image;
-            }
-
-            if ($model->save()) {
+            if ($this->saveWithPhoto($model, $old_image)) {
                 Yii::$app->session->setFlash('success', 'Data Berita berhasil diubah');
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
@@ -116,6 +99,28 @@ class BeritaController extends Controller
             ]);
         }
     }
+
+    /** The photo is stored only when the rest of the form is valid. Without a new photo the old one stays. */
+    private function saveWithPhoto(Berita $model, ?string $oldImage): bool
+    {
+        $model->image = $oldImage;
+        if (!$model->validate()) {
+            return false;
+        }
+        $photo = UploadedFile::getInstance($model, 'image');
+        if ($photo !== null) {
+            $name = FileHelper::sanitizeFilename($photo->name);
+            if (!$photo->saveAs(Yii::getAlias('@common/dokumen/') . $name)) {
+                $model->addError('image', 'Foto gagal diunggah. Pakai JPG atau PNG, paling besar 10 MB.');
+
+                return false;
+            }
+            $model->image = $name;
+        }
+
+        return $model->save(false);
+    }
+
     /**
      * Deletes an existing Berita model.
      * If deletion is successful, the browser will be redirected to the 'index' page.
