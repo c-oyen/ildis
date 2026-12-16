@@ -27,21 +27,18 @@ use kartik\datecontrol\DateControl;
 ?>
     
 <div class="box box-primary box-solid">
-    <div class="box-header with-border">
-        <b>Form Tambah Peraturan Terkait</b>
-    </div>
 
     <div class="box-body">
         <?= $form->field($model, 'peraturan_terkait')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\Peraturan::find()->where(['tipe_dokumen'=>1])->asArray()->all(), 'id', 'judul'),
                 [
-                    'prompt'=>'-- Silakan Pilih --', 
+                    'prompt'=>'Pilih', 
                 ])->label('Peraturan'); 
         ?>  
 
         <?= $form->field($model, 'status_perter')->dropDownList(
             ['Melaksanakan' => 'Melaksanakan', 'Dilaksanakan' => 'Dilaksanakan'],[
-                    'prompt'=>'-- Silakan Pilih --', ],
+                    'prompt'=>'Pilih', ],
             ); ?>
                
         <?= $form->field($model, 'catatan_perter')->textInput(['maxlength' => true]) ?>        
@@ -52,16 +49,12 @@ use kartik\datecontrol\DateControl;
     </div>
     
     <div class="box-footer">
-        <?= Html::submitButton('<i class="fa fa-save"></i> Simpan', 
+        <?= Html::submitButton('Simpan', 
             [
                 'class' => 'btn btn-success btn-flat',
-                'data' => [
-                    'confirm' => 'Yakin data sudah benar.', 
-                    'method' => 'post', 
-                    'data-pjax' => false],
                 ]) 
         ?>
-        <?= \yii\helpers\Html::a('<i class="fa fa-remove"></i> Batal', Yii::$app->request->referrer,['class' => 'btn btn-danger btn-flat'])?>                
+        <?= \yii\helpers\Html::a('Batal', Yii::$app->request->referrer,['class' => 'btn btn-danger btn-flat'])?>                
     </div>
 </div>
     

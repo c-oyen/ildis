@@ -40,7 +40,8 @@ class TipePengarang extends \yii\db\ActiveRecord
         return [
             [['name', 'status'], 'required'],
             [['created_at', 'updated_at'], 'safe'],
-            [['name', 'status', 'created_by', 'updated_by'], 'string', 'max' => 255],
+            [['name', 'status'], 'string', 'max' => 255],
+            [['created_by', 'updated_by'], 'integer'],
             [['orders'], 'string', 'max' => 11],
         ];
     }

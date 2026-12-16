@@ -49,7 +49,7 @@ use kartik\datecontrol\DateControl;
                 ],
             ]
         ) ?>
-        <?= \yii\helpers\Html::a('<i class="fa fa-remove"></i> Batal', Yii::$app->request->referrer, ['class' => 'btn btn-danger btn-flat']) ?>
+        <?= \yii\helpers\Html::a('Batal', Yii::$app->request->referrer, ['class' => 'btn btn-danger btn-flat']) ?>
     </div>
 </div>
 

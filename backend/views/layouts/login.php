@@ -27,6 +27,14 @@ AppAsset::register($this);
 
 <?php $this->beginBody() ?>
 
+    <aside class="login-brand">
+        <img src="<?= Html::encode(Agency::logo()) ?>" alt="">
+        <div>
+            <h2><?= Html::encode(Agency::portalName()) ?></h2>
+            <p>Tempat mengelola peraturan, putusan, dan dokumen hukum sebelum tampil di portal publik.</p>
+        </div>
+        <a href="/"><i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke portal</a>
+    </aside>
     <?= $content ?>
 
 <?php $this->endBody() ?>

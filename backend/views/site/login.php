@@ -4,15 +4,12 @@
 /* @var $form yii\bootstrap\ActiveForm */
 /* @var $model \common\models\LoginForm */
 
-use common\components\Agency;
 use yii\bootstrap\ActiveForm;
 use yii\helpers\Html;
 
 $this->title = 'Masuk';
 ?>
 <main class="login-box">
-    <img class="login-logo" src="<?= Html::encode(Agency::logo()) ?>" alt="<?= Html::encode(Agency::portalName()) ?>">
-
     <div class="login-card">
         <h1>Administrasi JDIH</h1>
         <p>Masuk dengan akun pengelola Anda.</p>

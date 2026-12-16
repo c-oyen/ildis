@@ -5,7 +5,7 @@ use kartik\grid\GridView;
 ?>
 
 <div class="box-header">
-    <?php // Html::a('<i class="fa fa-plus-circle"></i> Tambah Dokumen Upload', ['tambah-dokumen-terkait','id'=>$id], ['class' => 'btn btn-success btn-flat']) 
+    <?php // Html::a('<i class="fa fa-plus"></i> Tambah Dokumen Upload', ['tambah-dokumen-terkait','id'=>$id], ['class' => 'btn btn-success btn-flat']) 
     ?>
 
 

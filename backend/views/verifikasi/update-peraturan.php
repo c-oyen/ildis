@@ -38,9 +38,6 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
 <div class="tab-content">
     <div class="tab-pane active" id="tab_1">
         <div class="box box-primary box-solid">
-            <div class="box-header with-border">
-                <b>Form Data Utama Peraturan</b>
-            </div>
             <div class="box-body">
                 <?= $form->field($model, 'jenis_peraturan')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\JenisPeraturan::find()->where(['parent_id' => 1])->asArray()->all(), 'name', 'name'),
@@ -129,7 +126,7 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
                 <?= $form->field($model, 'bahasa')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => 'Pilih...',
+                        'prompt' => 'Pilih',
                     ]
                 )->label('Bahasa');
                 ?>
@@ -144,7 +141,7 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
                 <?= $form->field($model, 'bidang_hukum')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => 'Pilih...',
+                        'prompt' => 'Pilih',
                     ]
                 )->label('Bidang Hukum');
                 ?>
@@ -156,7 +153,7 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
                 <?= $form->field($model, 'status')->dropDownList(
                     ['Berlaku' => 'Berlaku', 'Tidak Berlaku' => 'Tidak Berlaku'],
                     [
-                        'prompt' => 'Pilih...',
+                        'prompt' => 'Pilih',
                     ]
                 )->label('Status Peraturan');
                 ?>

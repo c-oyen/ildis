@@ -26,16 +26,13 @@ use kartik\datecontrol\DateControl;
 ]); ?>
 <div class="section">
     <div class="box box-primary box-solid">
-        <div class="box-header with-border">
-            <b>Detail Form Artikel</b>
-        </div>
 
         <div class="box-body">
 
 
             <?= $form->field($model, 'jenis_peraturan')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\JenisPeraturan::find()->where(['parent_id' => 1])->asArray()->all(), 'name', 'name'),
-                ['prompt' => '-- Pilih Jenis Peraturan --']
+                ['prompt' => 'Pilih jenis peraturan']
             )->label('Jenis Peraturan');
             ?>
             <?= $form->field($model, 'singkatan_jenis')->textInput(['maxlength' => true]) ?>
@@ -45,7 +42,7 @@ use kartik\datecontrol\DateControl;
 
             <?= $form->field($model, 'bidang_hukum')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
-                ['prompt' => '-- Pilih Bidang Hukum --']
+                ['prompt' => 'Pilih bidang hukum']
             )->label('Bidang Hukum');
             ?>
             <?= $form->field($model, 'teu')->textInput(['maxlength' => true])->label('T.E.U. Badan/Pengarang') ?>
@@ -99,7 +96,7 @@ use kartik\datecontrol\DateControl;
                 \yii\helpers\ArrayHelper::map(\backend\models\Status::find()->asArray()->all(), 'status', 'status'),
                 [
 
-                    'prompt' => '-- Pilih Status Peraturan --',
+                    'prompt' => 'Pilih status peraturan',
 
                 ]
             )->label('Status Peraturan');
@@ -109,7 +106,7 @@ use kartik\datecontrol\DateControl;
             <?= $form->field($model, 'bahasa')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
                 [
-                    'prompt' => '-- Pilih Bahasa --',
+                    'prompt' => 'Pilih bahasa',
                 ]
             )->label('Bahasa');
             ?>
@@ -118,7 +115,7 @@ use kartik\datecontrol\DateControl;
             <?= $form->field($model, 'urusan_pemerintahan')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\UrusanPemerintahan::find()->asArray()->all(), 'name', 'name'),
                 [
-                    'prompt' => '-- Pilih Urusan Pemerintahan --',
+                    'prompt' => 'Pilih urusan pemerintahan',
                 ]
             )->label('Urusan Pemerintahan');
             ?>

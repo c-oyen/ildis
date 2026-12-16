@@ -16,6 +16,8 @@ use backend\models\DokumenJdih;
  */
 class PenerbitController extends Controller
 {
+    use \backend\components\MasterData;
+
     /**
      * @inheritdoc
      */
@@ -98,11 +100,11 @@ class PenerbitController extends Controller
 
             if ($model->save()) 
             {
-                Yii::$app->session->setFlash('success', 'Data Penerbit berhasil ditambahkan');
+                Yii::$app->session->setFlash('success', 'Data berhasil ditambahkan.');
                 return $this->redirect(['view', 'id' => $model->id]);
             } else 
             {
-                Yii::$app->session->setFlash('error', 'Data Penerbit Gagal ditambahkan, periksa kembali ');
+                Yii::$app->session->setFlash('error', 'Data belum tersimpan. Periksa isian yang ditandai merah.');
                 return $this->render('create', ['model' => $model]);
             }
 
@@ -125,7 +127,7 @@ class PenerbitController extends Controller
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', 'Data Penerbit berhasil diubah');
+            Yii::$app->session->setFlash('success', 'Data berhasil diubah.');
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
             return $this->render('update', [
@@ -145,12 +147,12 @@ class PenerbitController extends Controller
         try
         {
             $this->findModel($id)->delete();
-            Yii::$app->session->setFlash('danger', 'Data Penerbit berhasil dihapus');
+            Yii::$app->session->setFlash('success', 'Data berhasil dihapus.');
             return $this->redirect(['index']);
         }
         catch(\yii\db\IntegrityException  $e)
         {
-            Yii::$app->session->setFlash('error', "Data Penerbit Tidak Dapat Dihapus Karena Dipakai Modul Lain");
+            Yii::$app->session->setFlash('error', "Data ini masih dipakai, jadi tidak dapat dihapus.");
             return $this->redirect(['index']);
         } 
         

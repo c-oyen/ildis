@@ -16,6 +16,8 @@ use backend\models\DokumenJdih;
  */
 class BidangHukumController extends Controller
 {
+    use \backend\components\MasterData;
+
     /**
      * @inheritdoc
      */
@@ -66,11 +68,11 @@ class BidangHukumController extends Controller
         {
             if ($model->save()) 
             {
-                Yii::$app->session->setFlash('success', 'Data BidangHukum berhasil ditambahkan');
+                Yii::$app->session->setFlash('success', 'Data berhasil ditambahkan.');
                 return $this->redirect(['view', 'id' => $model->id]);
             } else 
             {
-                Yii::$app->session->setFlash('error', 'Data BidangHukum Gagal ditambahkan, periksa kembali ');
+                Yii::$app->session->setFlash('error', 'Data belum tersimpan. Periksa isian yang ditandai merah.');
                 return $this->render('create', ['model' => $model]);
             }
 
@@ -93,7 +95,7 @@ class BidangHukumController extends Controller
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', 'Data BidangHukum berhasil diubah');
+            Yii::$app->session->setFlash('success', 'Data berhasil diubah.');
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
             return $this->render('update', [
@@ -113,12 +115,12 @@ class BidangHukumController extends Controller
         try
         {
             $this->findModel($id)->delete();
-            Yii::$app->session->setFlash('danger', 'Data BidangHukum berhasil dihapus');
+            Yii::$app->session->setFlash('success', 'Data berhasil dihapus.');
             return $this->redirect(['index']);
         }
         catch(\yii\db\IntegrityException  $e)
         {
-            Yii::$app->session->setFlash('error', "Data BidangHukum Tidak Dapat Dihapus Karena Dipakai Modul Lain");
+            Yii::$app->session->setFlash('error', "Data ini masih dipakai, jadi tidak dapat dihapus.");
             return $this->redirect(['index']);
         } 
         

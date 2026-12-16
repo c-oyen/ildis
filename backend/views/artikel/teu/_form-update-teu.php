@@ -27,9 +27,6 @@ use kartik\datecontrol\DateControl;
 ?>
     
 <div class="box box-primary box-solid">
-    <div class="box-header with-border">
-        <b>Form Ubah Data Tajuk Entri Utama</b>
-    </div>
 
     <div class="box-body">
 
@@ -37,36 +34,32 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'nama_pengarang')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\Pengarang::find()->asArray()->all(), 'id', 'name'),
                 [
-                    'prompt'=>'-- Silakan Pilih --', 
+                    'prompt'=>'Pilih', 
                 ])->label('Nama Pengarang'); 
         ?>  
         <?= $form->field($model, 'tipe_pengarang')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\TipePengarang::find()->asArray()->all(), 'id', 'name'),
                 [
-                    'prompt'=>'-- Silakan Pilih --', 
+                    'prompt'=>'Pilih', 
                 ])->label('Tipe pengarang'); 
         ?>      
 
      <?= $form->field($model, 'jenis_pengarang')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\JenisPengarang::find()->asArray()->all(), 'id', 'name'),
                 [
-                    'prompt'=>'-- Silakan Pilih --', 
+                    'prompt'=>'Pilih', 
                 ])->label('Jenis Pengarang'); 
         ?>           
         
     </div>
     
     <div class="box-footer">
-        <?= Html::submitButton('<i class="fa fa-save"></i> Simpan', 
+        <?= Html::submitButton('Simpan', 
             [
                 'class' => 'btn btn-success btn-flat',
-                'data' => [
-                    'confirm' => 'Yakin data sudah benar.', 
-                    'method' => 'post', 
-                    'data-pjax' => false],
                 ]) 
         ?>
-        <?= \yii\helpers\Html::a('<i class="fa fa-remove"></i> Batal', Yii::$app->request->referrer,['class' => 'btn btn-danger btn-flat'])?>                
+        <?= \yii\helpers\Html::a('Batal', Yii::$app->request->referrer,['class' => 'btn btn-danger btn-flat'])?>                
     </div>
 </div>
     

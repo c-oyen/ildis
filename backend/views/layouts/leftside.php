@@ -34,7 +34,7 @@ $puuTypes = DocumentType::findByGroup(DocumentGroup::LEGISLATION_FORMATION);
 if ($puuTypes && Yii::$app->user->can('dokumen.kelola')) {
     $puuChildren = array_map(static function (DocumentType $t) {
         return [
-            'label' => $t->name,
+            'label' => preg_replace_callback('/\b(puu|kemenkum)\b/', static fn ($m) => strtoupper($m[1]), ucfirst(mb_strtolower($t->name))),
             'url' => [
                 '/dokumen-pembentukan-puu/index',
                 'DokumenPembentukanPuuSearch[documentTypeId]' => $t->id,

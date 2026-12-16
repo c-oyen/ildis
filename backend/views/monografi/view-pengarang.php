@@ -9,7 +9,7 @@ use yii\widgets\Pjax;
 /* @var $searchModel backend\models\PeraturanSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = 'Data Pengarang : ' . $nama;
+$this->title = $nama;
 $this->params['breadcrumbs'][] = ['label' => 'Monografi', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $nama;
 

@@ -38,7 +38,7 @@ use kartik\datecontrol\DateControl;
             \yii\helpers\ArrayHelper::map(\backend\models\JenisPeraturan::find()->where(['parent_id' => 2])->asArray()->all(), 'name', 'name'),
             [
                 // 'id' => 'zipCode',
-                'prompt' => '-- Pilih Jenis Monografi --',
+                'prompt' => 'Pilih jenis monografi',
             ]
         )->label('Jenis Monografi');
         ?>
@@ -71,7 +71,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'bahasa')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => 'Pilih...',
+                'prompt' => 'Pilih',
             ]
         )->label('Bahasa');
         ?>
@@ -81,13 +81,13 @@ use kartik\datecontrol\DateControl;
                 'Beli' => 'Beli',
                 'Hibah' => 'Hibah',
             ],
-            ['prompt' => 'Pilih...',]
+            ['prompt' => 'Pilih',]
         );
         ?>
         <?= $form->field($model, 'bidang_hukum')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => 'Pilih...',
+                'prompt' => 'Pilih',
             ]
         )->label('Bidang Hukum');
         ?>

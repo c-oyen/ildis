@@ -1,5 +1,6 @@
 <?php
 
+use backend\components\Ui;
 use backend\models\CatatanVerifikasi;
 use backend\models\DataLampiran;
 use backend\models\DokumenJdih;
@@ -58,11 +59,7 @@ $can = array_filter(array_combine(
     $routes = ['update', 'delete', 'inactive', 'active', 'update-peraturan'],
     array_map([Helper::class, 'checkRoute'], $routes)
 ));
-$action = static fn (string $icon, string $label, array|string $url, array $options = []) => Html::a(
-    '<i class="fa ' . $icon . '" aria-hidden="true"></i>',
-    $url,
-    $options + ['class' => 'row-action', 'title' => $label, 'aria-label' => $label]
-);
+$action = [Ui::class, 'action'];
 $post = static fn (string $question) => ['data-method' => 'post', 'data-confirm' => $question];
 ?>
 <div class="box doc-list">

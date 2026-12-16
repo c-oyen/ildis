@@ -128,3 +128,34 @@ if (window.jQuery && jQuery.summernote && jQuery.summernote.lang['id-ID']) {
         }
     });
 })();
+
+// Every question ("data-confirm") in one dialog, instead of the browser's own window
+(function () {
+    'use strict';
+
+    if (!window.yii || !window.HTMLDialogElement) {
+        return;
+    }
+    var dialog = document.createElement('dialog');
+    dialog.className = 'ask';
+    dialog.setAttribute('aria-labelledby', 'ask-text');
+    dialog.innerHTML = '<form method="dialog"><p id="ask-text"></p><div class="ask-actions">'
+        + '<button class="btn btn-default" value="no">Batal</button><button class="btn" value="yes">Ya, lanjutkan</button></div></form>';
+    document.body.appendChild(dialog);
+    var text = dialog.querySelector('p');
+    var yes = dialog.querySelector('[value=yes]');
+
+    yii.confirm = function (message, ok, cancel) {
+        text.textContent = message;
+        yes.className = 'btn ' + (/hapus|hilang|nonaktif|tidak berlaku|tidak dapat|matikan|tanpa|hanya dengan/i.test(message) ? 'btn-destructive' : 'btn-primary');
+        dialog.returnValue = '';
+        dialog.onclose = function () {
+            var action = dialog.returnValue === 'yes' ? ok : cancel;
+            if (action) {
+                action();
+            }
+        };
+        dialog.showModal();
+        dialog.querySelector('[value=no]').focus();
+    };
+})();

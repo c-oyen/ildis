@@ -28,10 +28,6 @@ use kartik\editors\Codemirror;
 ]); ?>
 
 <div class="box box-primary box-solid">
-    <div class="box-header with-border">
-        <b>Form Tambah Data Berita</b>
-
-    </div>
 
     <div class="box-body">
 
@@ -90,17 +86,12 @@ use kartik\editors\Codemirror;
     </div>
     <div class="box-footer">
         <?= Html::submitButton(
-            '<i class="fa fa-save"></i> Simpan',
+            'Simpan',
             [
                 'class' => 'btn btn-success btn-flat',
-                'data' => [
-                    'confirm' => 'Yakin data sudah benar.',
-                    'method' => 'post',
-                    'data-pjax' => false
-                ],
             ]
         ) ?>
-        <?= \yii\helpers\Html::a('<i class="fa fa-remove"></i> Batal', ['index'], ['class' => 'btn btn-danger btn-flat']) ?>
+        <?= \yii\helpers\Html::a('Batal', ['index'], ['class' => 'btn btn-danger btn-flat']) ?>
     </div>
 </div>
 

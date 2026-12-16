@@ -1,83 +1,31 @@
 <?php
 
-use mdm\admin\components\Helper;
-use yii\helpers\ArrayHelper;
+use common\models\User;
 use yii\helpers\Html;
-use kartik\grid\GridView;
 
 /* @var $this yii\web\View */
 /* @var $searchModel backend\models\LogPustakawanSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = 'Audit Aktivitas';
-$this->params['breadcrumbs'][] = $this->title;
-?>
+$users = User::find()->select(['username', 'id'])->orderBy('username')->indexBy('id')->column();
 
-
-
-<div class="box-body table-responsive no-padding">
-    <?php // echo $this->render('_search', ['model' => $searchModel]); 
-    ?>
-    <?= GridView::widget([
-
-        'panel' => [
-            'type' => GridView::TYPE_PRIMARY,
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-book"></i> Data ' . 'Audit Aktivitas' . '</h3>',
+echo $this->render('/master/_list', [
+    'title' => 'Audit Aktivitas',
+    'searchModel' => $searchModel,
+    'dataProvider' => $dataProvider,
+    'search' => 'keterangan',
+    'placeholder' => 'Cari aktivitas',
+    'filters' => ['created_by' => ['Semua pengguna', $users]],
+    'empty' => 'Belum ada aktivitas.',
+    'columns' => [
+        [
+            'attribute' => 'aksi',
+            'label' => 'Aktivitas',
+            'format' => 'raw',
+            'contentOptions' => ['class' => 'doc-cell'],
+            'value' => static fn ($row) => Html::tag('strong', Html::encode($row->aksi ?: $row->controller)) . Html::tag('span', Html::encode(strip_tags((string) $row->keterangan)), ['class' => 'doc-meta']),
         ],
-        'toolbar' =>  [
-
-            '{export}',
-            '{toggleData}'
-        ],
-        'dataProvider' => $dataProvider,
-        'summary' => 'Ditampilkan {begin} - {end} dari {totalCount} Data',
-        'filterModel' => $searchModel,
-        'layout' => "{items}\n{summary}\n{pager}",
-        'columns' => [
-
-            [
-                'class' => 'yii\grid\SerialColumn',
-                'contentOptions' => ['style' => 'width: 50px;', 'class' => 'text-center'],
-                'header' => 'No',
-                'headerOptions' => ['class' => 'text-center'],
-            ],
-
-
-            [
-                'attribute' => 'created_by',
-                'label' => 'Operator',
-                'headerOptions' => ['style' => 'width:200px'],
-                'contentOptions' => ['style' => 'width:200; white-space: normal;'],
-                'filterType' => GridView::FILTER_SELECT2,
-                'filterWidgetOptions' => [
-                    'options' => ['prompt' => 'Pilih Operator'],
-                    'pluginOptions' => [
-                        'allowClear' => true,
-                        //  'width'=>'resolve',
-                    ],
-                ],
-                'filter' => ArrayHelper::map(\backend\models\User::find()->all(), 'id', 'username'),
-                'value' => function ($data) {
-                    return $data->getUser($data->created_by);
-                }, //'tipe_dokumen',
-            ],
-
-
-            // 'keterangan:ntext',
-            [
-                'label' => 'Aktivitas yang lakukan',
-                'attribute' => 'keterangan',
-                'format' => 'raw',
-            ]
-
-            // 'created_at',
-            // 'updated_at',
-            // 'created_by',
-            // 'updated_by',
-
-
-
-        ],
-    ]); ?>
-
-</div>
+        ['attribute' => 'created_by', 'label' => 'Pengguna', 'value' => static fn ($row) => $users[$row->created_by] ?? '-'],
+        ['attribute' => 'created_at', 'label' => 'Waktu', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn ($row) => $row->created_at ? Yii::$app->formatter->asDatetime($row->created_at . ' Asia/Jakarta', 'd MMM y, HH.mm') : '-'],
+    ],
+]);

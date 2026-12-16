@@ -33,15 +33,12 @@ use kartik\datecontrol\DateControl;
 <div class="tab-content">
     <div class="tab-pane active" id="tab_1">
         <div class="box box-primary box-solid">
-            <div class="box-header with-border">
-                <b>Form Ubah Data Utama Artikel</b>
-            </div>
             <div class="box-body">
                 <?= $form->field($model, 'jenis_peraturan')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\JenisPeraturan::find()->where(['parent_id' => 3])->asArray()->all(), 'name', 'name'),
                     [
                         'id' => 'zipCode',
-                        'prompt' => '-- Pilih Jenis Artikel --',
+                        'prompt' => 'Pilih jenis artikel',
                     ]
                 )->label('Jenis Artikel');
                 ?>
@@ -77,7 +74,7 @@ use kartik\datecontrol\DateControl;
                 <?= $form->field($model, 'bahasa')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => 'Pilih...',
+                        'prompt' => 'Pilih',
                     ]
                 )->label('Bahasa');
                 ?>
@@ -86,7 +83,7 @@ use kartik\datecontrol\DateControl;
                 <?= $form->field($model, 'bidang_hukum')->dropDownList(
                     \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
                     [
-                        'prompt' => 'Pilih...',
+                        'prompt' => 'Pilih',
                     ]
                 )->label('Bidang Hukum');
                 ?>

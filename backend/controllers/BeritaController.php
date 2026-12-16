@@ -66,10 +66,10 @@ class BeritaController extends Controller
 
         if ($model->load(Yii::$app->request->post())) {
             if ($this->saveWithPhoto($model, null)) {
-                Yii::$app->session->setFlash('success', 'Data Berita berhasil ditambahkan');
+                Yii::$app->session->setFlash('success', 'Data berhasil ditambahkan.');
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
-                Yii::$app->session->setFlash('error', 'Data Berita Gagal ditambahkan, periksa kembali ');
+                Yii::$app->session->setFlash('error', 'Data belum tersimpan. Periksa isian yang ditandai merah.');
                 return $this->render('create', ['model' => $model]);
             }
         } else {
@@ -87,10 +87,10 @@ class BeritaController extends Controller
 
         if ($model->load(Yii::$app->request->post())) {
             if ($this->saveWithPhoto($model, $old_image)) {
-                Yii::$app->session->setFlash('success', 'Data Berita berhasil diubah');
+                Yii::$app->session->setFlash('success', 'Data berhasil diubah.');
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
-                Yii::$app->session->setFlash('error', 'Data Berita Gagal diubah, periksa kembali ');
+                Yii::$app->session->setFlash('error', 'Data belum tersimpan. Periksa isian yang ditandai merah.');
                 return $this->render('update', ['model' => $model]);
             }
         } else {
@@ -131,10 +131,10 @@ class BeritaController extends Controller
     {
         try {
             $this->findModel($id)->delete();
-            Yii::$app->session->setFlash('danger', 'Data Berita berhasil dihapus');
+            Yii::$app->session->setFlash('success', 'Data berhasil dihapus.');
             return $this->redirect(['index']);
         } catch (\yii\db\IntegrityException  $e) {
-            Yii::$app->session->setFlash('error', "Data Berita Tidak Dapat Dihapus Karena Dipakai Modul Lain");
+            Yii::$app->session->setFlash('error', "Data ini masih dipakai, jadi tidak dapat dihapus.");
             return $this->redirect(['index']);
         }
     }

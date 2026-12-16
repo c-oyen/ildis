@@ -1,64 +1,30 @@
 <?php
 
-use yii\helpers\Html;
-use yii\widgets\DetailView;
+use backend\components\Ui;
 use common\components\HtmlSanitizer;
+use mdm\admin\components\Helper;
+use yii\helpers\Html;
 
 /* @var $this yii\web\View */
 /* @var $model backend\models\Berita */
 
-$this->title = $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Beritas', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+$this->title = $model->judul;
+$this->params['breadcrumbs'][] = ['label' => 'Berita', 'url' => ['index']];
+$this->params['breadcrumbs'][] = 'Rincian';
+$public = (string) $model->status !== '0';
 ?>
-
-
-<div class="box-body table-responsive no-padding">
-    <div class="box box-primary box-solid">
-        <div class="box-header with-border">
-
-            <b>Detail Data Berita</b>
-        </div>
-
-        <div class="box-body">
-
-            <div class="box-header">
-                <?= Html::a('<i class="fa fa-mail-reply"></i> Kembali', ['index'], ['class' => 'btn btn-success btn-flat']) ?>
-                <?= Html::a('<i class="fa fa-pencil"></i> Ubah', ['update', 'id' => $model->id], ['class' => 'btn btn-primary btn-flat']) ?>
-                <?= Html::a('<i class="fa fa-trash"></i> Hapus', ['delete', 'id' => $model->id], [
-                    'class' => 'btn btn-danger btn-flat',
-                    'data' => [
-                        'confirm' => 'Yakin menghapus data ini?',
-                        'method' => 'post',
-                    ],
-                ]) ?>
-                <p></p>
-            </div>
-            <?= DetailView::widget([
-                'model' => $model,
-                'attributes' => [
-                   // 'id',
-                    'tanggal',
-                    'judul',
-
-                    [
-                        'attribute' => 'isi',
-                        'format' => 'raw',
-                        'value' => function ($model) {
-                            return HtmlSanitizer::purify($model->isi);
-                        },
-                    ],
-                    [
-                        'label' => 'Foto berita',
-                        'format' => 'raw',
-                        'value' => function ($data) {
-                            return $data->image ? Html::img('/common/dokumen/' . rawurlencode($data->image), ['alt' => 'Foto berita', 'width' => '300']) : '-';
-                        },
-                    ],
-
-                    'status',
-                                   ],
-            ]) ?>
-        </div>
+<section class="box">
+    <div class="box-header with-border head-actions">
+        <span><?= Ui::state($public, 'Terbit', 'Tidak terbit') ?> <span class="text-muted"><?= Yii::$app->formatter->asDate($model->tanggal, 'd MMMM y') ?></span></span>
+        <?= Html::a('<i class="fa fa-mail-reply" aria-hidden="true"></i> Kembali', ['index'], ['class' => 'btn btn-default']) ?>
+        <?php if ($public): ?><?= Html::a('Lihat di portal', '/berita/view?id=' . $model->id, ['class' => 'btn btn-default', 'target' => '_blank']) ?><?php endif; ?>
+        <?php if (Helper::checkRoute('update')): ?><?= Html::a('Ubah', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?><?php endif; ?>
+        <?php if (Helper::checkRoute('delete')): ?>
+            <?= Html::a('Hapus', ['delete', 'id' => $model->id], ['class' => 'btn btn-danger', 'data-method' => 'post', 'data-confirm' => 'Hapus berita ini? Tindakan ini tidak dapat dibatalkan.']) ?>
+        <?php endif; ?>
     </div>
-</div>
+    <div class="box-body article">
+        <?php if ($model->image): ?><?= Html::img('/common/dokumen/' . rawurlencode($model->image), ['alt' => 'Foto berita', 'class' => 'article-cover']) ?><?php endif; ?>
+        <?= HtmlSanitizer::purify($model->isi) ?>
+    </div>
+</section>

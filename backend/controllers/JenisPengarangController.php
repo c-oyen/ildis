@@ -16,6 +16,8 @@ use backend\models\DokumenJdih;
  */
 class JenisPengarangController extends Controller
 {
+    use \backend\components\MasterData;
+
     /**
      * @inheritdoc
      */
@@ -98,11 +100,11 @@ class JenisPengarangController extends Controller
 
             if ($model->save()) 
             {
-                Yii::$app->session->setFlash('success', 'Data JenisPengarang berhasil ditambahkan');
+                Yii::$app->session->setFlash('success', 'Data berhasil ditambahkan.');
                 return $this->redirect(['view', 'id' => $model->id]);
             } else 
             {
-                Yii::$app->session->setFlash('error', 'Data JenisPengarang Gagal ditambahkan, periksa kembali ');
+                Yii::$app->session->setFlash('error', 'Data belum tersimpan. Periksa isian yang ditandai merah.');
                 return $this->render('create', ['model' => $model]);
             }
 
@@ -125,7 +127,7 @@ class JenisPengarangController extends Controller
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', 'Data JenisPengarang berhasil diubah');
+            Yii::$app->session->setFlash('success', 'Data berhasil diubah.');
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
             return $this->render('update', [
@@ -145,12 +147,12 @@ class JenisPengarangController extends Controller
         try
         {
             $this->findModel($id)->delete();
-            Yii::$app->session->setFlash('danger', 'Data JenisPengarang berhasil dihapus');
+            Yii::$app->session->setFlash('success', 'Data berhasil dihapus.');
             return $this->redirect(['index']);
         }
         catch(\yii\db\IntegrityException  $e)
         {
-            Yii::$app->session->setFlash('error', "Data JenisPengarang Tidak Dapat Dihapus Karena Dipakai Modul Lain");
+            Yii::$app->session->setFlash('error', "Data ini masih dipakai, jadi tidak dapat dihapus.");
             return $this->redirect(['index']);
         } 
         

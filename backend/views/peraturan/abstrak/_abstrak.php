@@ -6,9 +6,9 @@ use yii\helpers\Html;
 
 <?php
 if (empty($abstrak)) {
-    echo Html::a('<i class="fa fa-plus-circle"></i> Tambah Abstrak', ['tambah-abstrak', 'id' => $id], ['class' => 'btn btn-success btn-flat']);
+    echo Html::a('<i class="fa fa-plus"></i> Tambah Abstrak', ['tambah-abstrak', 'id' => $id], ['class' => 'btn btn-success btn-flat']);
 } else {
-    echo Html::a('<i class="fa fa-plus-circle"></i> Edit Abstrak ', ['edit-abstrak', 'id' => $abstrak->id], ['class' => 'btn btn-warning btn-flat']) . '&nbsp;' . Html::a('<i class="fa fa-plus-circle"></i> Hapus Abstrak ', ['hapus-abstrak', 'id' => $abstrak->id], ['class' => 'btn btn-danger btn-flat', 'data' => ['confirm' => 'Yakin akan menghapus abstrak ini?', 'method' => 'post']]) . '&nbsp;' .
+    echo Html::a('<i class="fa fa-plus"></i> Edit Abstrak ', ['edit-abstrak', 'id' => $abstrak->id], ['class' => 'btn btn-warning btn-flat']) . '&nbsp;' . Html::a('<i class="fa fa-plus"></i> Hapus Abstrak ', ['hapus-abstrak', 'id' => $abstrak->id], ['class' => 'btn btn-danger btn-flat', 'data' => ['confirm' => 'Yakin akan menghapus abstrak ini?', 'method' => 'post']]) . '&nbsp;' .
         Html::a('<i class="fa fa-print"></i> Cetak ', ['cetak-abstrak', 'id' => $abstrak->id], ['class' => 'btn btn-primary btn-flat']);
 
     echo '<br><br>';

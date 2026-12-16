@@ -40,7 +40,7 @@ use common\models\DocumentType;
             \yii\helpers\ArrayHelper::map(DocumentType::findByGroup(DocumentGroup::LEGISLATION_FORMATION), 'name', 'name'),
             [
                 'id' => 'zipCode',
-                'prompt' => '-- Pilih Jenis Dokumen --',
+                'prompt' => 'Pilih jenis dokumen',
             ]
         )->label('Jenis Dokumen');
         ?>
@@ -71,7 +71,7 @@ use common\models\DocumentType;
         <?= $form->field($model, 'bahasa')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => 'Pilih...',
+                'prompt' => 'Pilih',
             ]
         )->label('Bahasa');
         ?>
@@ -81,13 +81,13 @@ use common\models\DocumentType;
                 'Beli' => 'Beli',
                 'Hibah' => 'Hibah',
             ],
-            ['prompt' => 'Pilih...',]
+            ['prompt' => 'Pilih',]
         );
         ?>
         <?= $form->field($model, 'bidang_hukum')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
             [
-                'prompt' => 'Pilih...',
+                'prompt' => 'Pilih',
             ]
         )->label('Bidang Hukum');
         ?>

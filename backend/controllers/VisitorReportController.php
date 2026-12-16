@@ -86,10 +86,12 @@ class VisitorReportController extends Controller
             'labels' => $labels,
             'datasets' => [
                 [
-                    'label' => 'Kunjungan Unik',
+                    'label' => 'Pengunjung',
                     'data' => $data,
-                    'borderColor' => '#18181b',
-                    'fill' => false,
+                    'borderColor' => '#1d4ed8',
+                    'backgroundColor' => 'rgba(29,78,216,.1)',
+                    'borderWidth' => 2,
+                    'pointRadius' => 2,
                 ],
             ],
         ];

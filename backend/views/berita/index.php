@@ -1,103 +1,52 @@
-
 <?php
 
+use backend\components\Ui;
 use mdm\admin\components\Helper;
-use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
-use kartik\grid\GridView;
-use yii\widgets\Pjax;
-use common\components\HtmlSanitizer;
+use yii\helpers\StringHelper;
+
 /* @var $this yii\web\View */
-/* @var $searchModel backend\models\search\BeritaSearch */
+/* @var $searchModel backend\models\BeritaSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = 'Berita';
-$this->params['breadcrumbs'][] = $this->title;
-?>
+[$canEdit, $canDelete] = array_map([Helper::class, 'checkRoute'], ['update', 'delete']);
 
-
-<?php Pjax::begin(['enablePushState' => false]); ?>
-
-<div class="box-body table-responsive no-padding">
-    <?php // echo $this->render('_search', ['model' => $searchModel]); 
-    ?>
-    <?= GridView::widget([
-
-        'panel' => [
-            'type' => GridView::TYPE_PRIMARY,
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-book"></i> Data ' . 'Berita' . '</h3>',
+echo $this->render('/master/_list', [
+    'title' => 'Berita',
+    'searchModel' => $searchModel,
+    'dataProvider' => $dataProvider,
+    'search' => 'judul',
+    'placeholder' => 'Cari judul berita',
+    'filters' => ['status' => ['Semua status', [1 => 'Terbit', 0 => 'Tidak terbit']]],
+    'add' => 'Tambah berita',
+    'empty' => 'Belum ada berita.',
+    'columns' => [
+        [
+            'attribute' => 'judul',
+            'label' => 'Berita',
+            'format' => 'raw',
+            'contentOptions' => ['class' => 'doc-cell'],
+            'value' => static fn ($row) => '<div class="news-cell">'
+                . ($row->image ? Html::img('/common/dokumen/' . rawurlencode($row->image), ['alt' => '', 'loading' => 'lazy']) : '<span class="news-blank"><i class="fa fa-image" aria-hidden="true"></i></span>')
+                . '<div>' . Html::a(Html::encode($row->judul), ['view', 'id' => $row->id])
+                . Html::tag('span', Html::encode(StringHelper::truncateWords(html_entity_decode(strip_tags((string) $row->isi), ENT_QUOTES | ENT_HTML5), 16)), ['class' => 'doc-meta'])
+                . '</div></div>',
         ],
-        'toolbar' =>  [
-            ['content' => Html::a('<i class="fa fa-plus-circle"></i> Tambah Data', ['create'], ['class' => 'btn btn-success'])],
-            '{export}',
-            '{toggleData}'
+        [
+            'attribute' => 'status',
+            'format' => 'raw',
+            // NULL is old news from before this column existed; the portal shows it
+            'value' => static fn ($row) => Ui::state((string) $row->status !== '0', 'Terbit', 'Tidak terbit'),
         ],
-        'dataProvider' => $dataProvider,
-        'summary' => 'Ditampilkan {begin} - {end} dari {totalCount} Data',
-        'filterModel' => $searchModel,
-        'layout' => "{items}\n{summary}\n{pager}",
-        'columns' => [
-
-            [
-                'class' => 'yii\grid\SerialColumn',
-                'contentOptions' => ['style' => 'width: 50px;', 'class' => 'text-center'],
-                'header' => 'No',
-                'headerOptions' => ['class' => 'text-center'],
-            ],
-
-
-            //'tanggal',
-            [
-                'attribute' => 'tanggal',
-                'contentOptions' => ['style' => 'width: 150px;', 'class' => 'text-left'],
-                'value' => function ($data) {
-                    return \common\components\DateHelper::formatIndonesian($data->tanggal);
-                }
-            ],
-
-            //'judul',
-            [
-                'attribute' => 'judul',
-                'contentOptions' => ['style' => 'width: 300px;', 'class' => 'text-left'],
-            ],
-            [
-                'label' => 'Isi Berita',
-                'format' => 'raw',
-                'attribute' => 'isi',
-                'value' => function ($model) {
-                    return HtmlSanitizer::purify($model->isi);
-                },
-            ],
-            //'image:ntext',
-            // 'status',
-            // 'created_at',
-            // 'created_by',
-            // 'update_at',
-            // 'updated_by',
-
-
-            [
-                'class' => 'yii\grid\ActionColumn',
-                'headerOptions' => ['style' => 'width: 150px;', 'class' => 'text-center'],
-                'contentOptions' => ['style' => 'width: 150px;', 'class' => 'text-center'],
-                'header' => 'Aksi',
-                'template' => Helper::filterActionColumn('{view}&nbsp;&nbsp;{update}&nbsp;&nbsp;{delete}'),
-
-                'buttons' => [
-                    'view' => function ($url, $model) {
-                        return
-                            Html::a('<span class="btn btn-sm btn-success"><b class="fa fa-search-plus"></b></span>', ['view', 'id' => $model->id], ['title' => 'Lihat']);
-                    },
-                    'update' => function ($id, $model) {
-                        return Html::a('<span class="btn btn-sm btn-warning"><b class="fa fa-pencil"></b></span>', ['update', 'id' => $model->id], ['title' => 'Ubah']);
-                    },
-                    'delete' => function ($url, $model) {
-                        return Html::a('<span class="btn btn-sm btn-danger"><b class="fa fa-trash"></b></span>', ['delete', 'id' => $model->id], ['title' => 'Hapus', 'class' => '', 'data' => ['confirm' => 'Yakin akan menghapus data ini.', 'method' => 'post', 'data-pjax' => false],]);
-                    },
-                ],
-            ],
+        ['attribute' => 'tanggal', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn ($row) => $row->tanggal ? Yii::$app->formatter->asDate($row->tanggal, 'd MMM y') : '-'],
+        [
+            'label' => 'Aksi',
+            'format' => 'raw',
+            'hiddenFromExport' => true,
+            'contentOptions' => ['class' => 'row-actions'],
+            'value' => static fn ($row) => ($canEdit ? Ui::action('fa-pencil', 'Ubah', ['update', 'id' => $row->id]) : '')
+                . ((string) $row->status !== '0' ? Ui::action('fa-external-link', 'Lihat di portal publik', '/berita/view?id=' . $row->id, ['target' => '_blank']) : '')
+                . ($canDelete ? Ui::delete(['delete', 'id' => $row->id], 'Hapus berita ini? Tindakan ini tidak dapat dibatalkan.') : ''),
         ],
-    ]); ?>
-
-    <?php Pjax::end(); ?>
-</div>
+    ],
+]);

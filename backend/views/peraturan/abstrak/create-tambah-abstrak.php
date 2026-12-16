@@ -6,7 +6,7 @@ use yii\bootstrap\ActiveForm;
 /** @var yii\web\View $this */
 /** @var backend\models\Abstrak $model */
 /** @var yii\widgets\ActiveForm $form */
-$this->title = 'Tambah Data Abstrak';
+$this->title = 'Tambah abstrak';
 $this->params['breadcrumbs'][] = ['label' => 'Peraturan', 'url' => ['view', 'id' => $id]];
 $this->params['breadcrumbs'][] = $this->title;
 
@@ -31,10 +31,6 @@ $this->params['breadcrumbs'][] = $this->title;
     ?>
 
     <div class="box box-primary box-solid">
-        <div class="box-header with-border">
-            <b>Form Tambah Abstrak</b>
-
-        </div>
 
         <div class="box-body">
             <?= $form->field($model, 'subjek')->textInput(['maxlength' => true, 'value' => substr($simpan, 0, -1), 'disabled' => true]) ?>

@@ -1,42 +1,56 @@
 <?php
 
-use kartik\grid\GridView;
+use backend\components\Ui;
+use common\models\MasterKepuasan;
+use mdm\admin\components\Helper;
 use yii\helpers\Html;
-use yii\widgets\Pjax;
 
+/* @var $this yii\web\View */
 /* @var $searchModel backend\models\SurveyKepuasanSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 /* @var $aggregate array */
 
-$this->title = 'Survei Kepuasan Masyarakat';
-$this->params['breadcrumbs'][] = $this->title;
+$answers = MasterKepuasan::optionList();
+$canDelete = Helper::checkRoute('delete');
+$stats = [
+    'Responden' => [Yii::$app->formatter->asInteger($aggregate['total'] ?? 0), 'jawaban masuk'],
+    'Nilai rata-rata' => [$aggregate['average'] ?? 0, 'dari 5'],
+    'Indeks kepuasan (IKM)' => [$aggregate['ikmIndex'] ?? 0, 'dari 100'],
+];
 ?>
-
-<div class="alert alert-info">
-    Total responden: <strong><?= number_format($aggregate['total'] ?? 0) ?></strong> |
-    Rata-rata: <strong><?= Html::encode((string) ($aggregate['average'] ?? 0)) ?>/5</strong> |
-    Indeks IKM: <strong><?= Html::encode((string) ($aggregate['ikmIndex'] ?? 0)) ?></strong>
+<div class="stat-grid">
+    <?php foreach ($stats as $label => [$value, $note]): ?>
+        <div class="stat-card">
+            <span class="stat-label"><?= $label ?></span>
+            <span class="stat-value"><?= Html::encode((string) $value) ?></span>
+            <span class="stat-note"><?= $note ?></span>
+        </div>
+    <?php endforeach; ?>
 </div>
-
-<?php Pjax::begin(); ?>
-<?= GridView::widget([
-    'panel' => [
-        'type' => GridView::TYPE_PRIMARY,
-        'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-list-alt"></i> Data Survei IKM</h3>',
-    ],
+<?= $this->render('/master/_list', [
+    'title' => 'Survei Kepuasan',
+    'searchModel' => $searchModel,
     'dataProvider' => $dataProvider,
-    'filterModel' => $searchModel,
+    'filters' => ['tingkat_kepuasan' => ['Semua jawaban', $answers]],
+    'empty' => 'Belum ada jawaban survei.',
     'columns' => [
-        ['class' => 'yii\grid\SerialColumn'],
-        'id',
-        'tingkat_kepuasan',
-        'isi:ntext',
-        'ip_address',
-        'created_at',
         [
-            'class' => 'yii\grid\ActionColumn',
-            'template' => '{view} {delete}',
+            'attribute' => 'tingkat_kepuasan',
+            'label' => 'Jawaban',
+            'format' => 'raw',
+            'contentOptions' => ['class' => 'doc-cell'],
+            'value' => static fn ($row) => Html::a(Html::encode($answers[$row->tingkat_kepuasan] ?? $row->tingkat_kepuasan), ['view', 'id' => $row->id])
+                . ((string) $row->isi !== '' ? Html::tag('span', Html::encode($row->isi), ['class' => 'doc-meta']) : ''),
+        ],
+        ['attribute' => 'ip_address', 'label' => 'Alamat IP'],
+        ['attribute' => 'created_at', 'label' => 'Waktu', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn ($row) => $row->created_at ? Yii::$app->formatter->asDatetime($row->created_at, 'd MMM y, HH.mm') : '-'],
+        [
+            'label' => 'Aksi',
+            'format' => 'raw',
+            'hiddenFromExport' => true,
+            'visible' => $canDelete,
+            'contentOptions' => ['class' => 'row-actions'],
+            'value' => static fn ($row) => Ui::delete(['delete', 'id' => $row->id], 'Hapus jawaban ini? Nilai rata-rata ikut berubah.'),
         ],
     ],
-]); ?>
-<?php Pjax::end(); ?>
+]) ?>

@@ -5,7 +5,7 @@ use kartik\grid\GridView;
 ?>
 
 <div class="box-header">
-    <?= Html::a('<i class="fa fa-plus-circle"></i> Tambah Lampiran', ['tambah-lampiran', 'id' => $id], ['class' => 'btn btn-success btn-flat']) ?>
+    <?= Html::a('<i class="fa fa-plus"></i> Tambah Lampiran', ['tambah-lampiran', 'id' => $id], ['class' => 'btn btn-success btn-flat']) ?>
     <p></p>
     <?= GridView::widget([
         'dataProvider' => $lampiran,
@@ -67,7 +67,7 @@ use kartik\grid\GridView;
                         return Html::a('<span class="btn btn-sm btn-warning"><b class="fa fa-pencil"></b></span>', ['ubah-lampiran', 'id' => $model->id], ['title' => 'Ubah']);
                     },
                     'delete' => function ($url, $model) {
-                        return Html::a('<span class="btn btn-sm btn-danger"><b class="fa fa-trash"></b></span>', ['hapus-lampiran', 'id' => $model->id], ['title' => 'Hapus', 'class' => '', 'data' => ['confirm' => 'Yakin akan menghapus data ini.', 'method' => 'post', 'data-pjax' => false],]);
+                        return Html::a('<span class="btn btn-sm btn-danger"><b class="fa fa-trash"></b></span>', ['hapus-lampiran', 'id' => $model->id], ['title' => 'Hapus', 'class' => '', 'data' => ['confirm' => 'Hapus data ini? Tindakan ini tidak dapat dibatalkan.', 'method' => 'post', 'data-pjax' => false],]);
                     },
                 ],
             ],

@@ -5,7 +5,7 @@ use yii\helpers\Html;
 /* @var $this yii\web\View */
 /* @var $model backend\models\Peraturan */
 
-$this->title = 'Ubah Dokumen Abstrak';
+$this->title = 'Ubah dokumen abstrak';
 $this->params['breadcrumbs'][] = ['label' => 'Peraturan', 'url' => ['index']];
 //$this->params['breadcrumbs'][] = ['label' => $model->bentuk_peraturan, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = 'Update Dokumen';

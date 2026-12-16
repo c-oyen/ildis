@@ -32,10 +32,6 @@ use yii\jui\DatePicker;
     <?= $form->errorSummary([$model]) ?>
 
     <div class="box box-success box-solid">
-        <div class="box-header with-border">
-            <b>Form Dokumen Abstrak</b>
-
-        </div>
 
         <div class="box-body">
 

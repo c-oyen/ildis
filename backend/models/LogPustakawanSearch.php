@@ -69,7 +69,7 @@ class LogPustakawanSearch extends LogPustakawan
         $query->andFilterWhere(['like', 'controller', $this->controller])
             ->andFilterWhere(['like', 'keterangan', $this->keterangan])
             ->andFilterWhere(['like', 'aksi', $this->aksi])
-            ->andFilterWhere(['like', 'created_by', $this->created_by])
+            ->andFilterWhere(['created_by' => $this->created_by])
             ->andFilterWhere(['like', 'updated_by', $this->updated_by]);
 
         return $dataProvider;

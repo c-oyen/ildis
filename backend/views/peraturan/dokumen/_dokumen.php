@@ -6,10 +6,10 @@ use kartik\grid\GridView;
 ?>
 
 <div class="box-header">
-    <?php // Html::a('<i class="fa fa-plus-circle"></i> Tambah Dokumen Upload', ['tambah-dokumen-terkait','id'=>$id], ['class' => 'btn btn-success btn-flat']) 
+    <?php // Html::a('<i class="fa fa-plus"></i> Tambah Dokumen Upload', ['tambah-dokumen-terkait','id'=>$id], ['class' => 'btn btn-success btn-flat']) 
     ?>
 
-    <?= Html::a('<i class="fa fa-plus-circle"></i> Tambah Dokumen Terkait', ['tambah-dokumen-terkait-list', 'id' => $id], ['class' => 'btn btn-warning btn-flat']) ?>
+    <?= Html::a('<i class="fa fa-plus"></i> Tambah Dokumen Terkait', ['tambah-dokumen-terkait-list', 'id' => $id], ['class' => 'btn btn-warning btn-flat']) ?>
     <p></p>
     <?= GridView::widget([
         'dataProvider' => $dokumen,
@@ -95,7 +95,7 @@ use kartik\grid\GridView;
                     // },
 
                     'delete' => function ($url, $model) {
-                        return Html::a('<span class="btn btn-sm btn-danger"><b class="fa fa-trash"></b></span>', ['hapus-dokumen-terkait', 'id' => $model->id], ['title' => 'Hapus', 'class' => '', 'data' => ['confirm' => 'Yakin akan menghapus data ini.', 'method' => 'post', 'data-pjax' => false],]);
+                        return Html::a('<span class="btn btn-sm btn-danger"><b class="fa fa-trash"></b></span>', ['hapus-dokumen-terkait', 'id' => $model->id], ['title' => 'Hapus', 'class' => '', 'data' => ['confirm' => 'Hapus data ini? Tindakan ini tidak dapat dibatalkan.', 'method' => 'post', 'data-pjax' => false],]);
                     },
                 ],
             ],

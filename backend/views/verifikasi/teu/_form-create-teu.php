@@ -30,9 +30,6 @@ use yii\helpers\Url;
 ?>
 <?= $form->errorSummary($model); ?>
 <div class="box box-primary box-solid">
-    <div class="box-header with-border">
-        <b>Form Tambah Data Tajuk Entri Utama</b>
-    </div>
 
     <div class="box-body">
         <?php
@@ -78,7 +75,7 @@ use yii\helpers\Url;
         <?= $form->field($model, 'tipe_pengarang')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\TipePengarang::find()->asArray()->all(), 'id', 'name'),
             [
-                'prompt' => '-- Silakan Pilih --',
+                'prompt' => 'Pilih',
             ]
         )->label('Tipe pengarang');
         ?>
@@ -86,7 +83,7 @@ use yii\helpers\Url;
         <?= $form->field($model, 'jenis_pengarang')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\JenisPengarang::find()->asArray()->all(), 'id', 'name'),
             [
-                'prompt' => '-- Silakan Pilih --',
+                'prompt' => 'Pilih',
             ]
         )->label('Jenis Pengarang');
         ?>
@@ -95,19 +92,14 @@ use yii\helpers\Url;
 
     <div class="box-footer">
         <?= Html::submitButton(
-            '<i class="fa fa-save"></i> Simpan',
+            'Simpan',
             [
                 'class' => 'btn btn-success btn-flat',
-                'data' => [
-                    'confirm' => 'Yakin data sudah benar.',
-                    'method' => 'post',
-                    'data-pjax' => false
-                ],
             ]
         )
         ?>
-        <?= \yii\helpers\Html::a('<i class="fa fa-remove"></i> Batal', Yii::$app->request->referrer, ['class' => 'btn btn-danger btn-flat']) ?>
-        <?= Html::a(Yii::t('app', '<i class="fa fa-plus-circle"></i>  Tambah TEU Baru'), ['tambah-pengarang2', 'id' => $id], ['class' => 'btn btn-primary btn-flat']) ?>
+        <?= \yii\helpers\Html::a('Batal', Yii::$app->request->referrer, ['class' => 'btn btn-danger btn-flat']) ?>
+        <?= Html::a(Yii::t('app', '<i class="fa fa-plus"></i>  Tambah TEU Baru'), ['tambah-pengarang2', 'id' => $id], ['class' => 'btn btn-primary btn-flat']) ?>
     </div>
 </div>
 

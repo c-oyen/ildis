@@ -16,6 +16,8 @@ use backend\models\DokumenJdih;
  */
 class TipeDokumenController extends Controller
 {
+    use \backend\components\MasterData;
+
     /**
      * @inheritdoc
      */
@@ -97,11 +99,11 @@ class TipeDokumenController extends Controller
             
             if ($model->save()) 
             {
-                Yii::$app->session->setFlash('success', 'Data TipeDokumen berhasil ditambahkan');
+                Yii::$app->session->setFlash('success', 'Data berhasil ditambahkan.');
                 return $this->redirect(['view', 'id' => $model->id]);
             } else 
             {
-                Yii::$app->session->setFlash('error', 'Data TipeDokumen Gagal ditambahkan, periksa kembali ');
+                Yii::$app->session->setFlash('error', 'Data belum tersimpan. Periksa isian yang ditandai merah.');
                 return $this->render('create', ['model' => $model]);
             }
 
@@ -128,12 +130,12 @@ class TipeDokumenController extends Controller
 
             if($model->save())
             {
-                Yii::$app->session->setFlash('success', 'Data TipeDokumen berhasil diubah');
+                Yii::$app->session->setFlash('success', 'Data berhasil diubah.');
                 return $this->redirect(['view', 'id' => $model->id]);
             }
             else 
             {
-                Yii::$app->session->setFlash('error', 'Data TipeDokumen Gagal ditambahkan, periksa kembali ');
+                Yii::$app->session->setFlash('error', 'Data belum tersimpan. Periksa isian yang ditandai merah.');
                 return $this->render('create', ['model' => $model]);
             }
         } else {
@@ -154,12 +156,12 @@ class TipeDokumenController extends Controller
         try
         {
             $this->findModel($id)->delete();
-            Yii::$app->session->setFlash('danger', 'Data TipeDokumen berhasil dihapus');
+            Yii::$app->session->setFlash('success', 'Data berhasil dihapus.');
             return $this->redirect(['index']);
         }
         catch(\yii\db\IntegrityException  $e)
         {
-            Yii::$app->session->setFlash('error', "Data TipeDokumen Tidak Dapat Dihapus Karena Dipakai Modul Lain");
+            Yii::$app->session->setFlash('error', "Data ini masih dipakai, jadi tidak dapat dihapus.");
             return $this->redirect(['index']);
         } 
         

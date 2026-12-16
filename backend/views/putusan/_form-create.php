@@ -30,16 +30,13 @@ use kartik\datecontrol\DateControl;
 
     <!-- Custom Tabs -->
     <div class="box box-primary box-solid">
-        <div class="box-header with-border">
-            <b>Form Data Utama</b>
-        </div>
 
         <div class="box-body">
             <?= $form->field($model, 'jenis_peraturan')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\JenisPeraturan::find()->where(['parent_id' => 4])->asArray()->all(), 'name', 'name'),
                 [
                     'id' => 'zipCode',
-                    'prompt' => '-- Pilih Jenis Putusan --',
+                    'prompt' => 'Pilih jenis putusan',
                 ]
             )->label('Jenis Putusan');
             ?>
@@ -92,20 +89,20 @@ use kartik\datecontrol\DateControl;
             <?= $form->field($model, 'bahasa')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\Bahasa::find()->asArray()->all(), 'name', 'name'),
                 [
-                    'prompt' => 'Pilih...',
+                    'prompt' => 'Pilih',
                 ]
             )->label('Bahasa');
             ?>
 
 <?php
 echo $form->field($model, 'sub_klasifikasi')->dropDownList(
-            ['Pertama' => 'Pertama', 'Banding' => 'Banding', 'Kasasi' => 'Kasasi','Peninjauan Kembali'=>'Peninjauan Kembali'],['prompt'=>'Pilih...']
+            ['Pertama' => 'Pertama', 'Banding' => 'Banding', 'Kasasi' => 'Kasasi','Peninjauan Kembali'=>'Peninjauan Kembali'],['prompt'=>'Pilih']
     )->label('Tingkat Peradilan'); ?>
 
             <?= $form->field($model, 'bidang_hukum')->dropDownList(
                 \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
                 [
-                    'prompt' => 'Pilih...',
+                    'prompt' => 'Pilih',
                 ]
             )->label('Bidang Hukum');
             ?>
@@ -121,9 +118,6 @@ echo $form->field($model, 'sub_klasifikasi')->dropDownList(
     </div>
 
     <div class="box box-danger box-solid">
-        <div class="box-header with-border">
-            <b>Form Data Dokumen</b>
-        </div>
 
         <div class="box-body">
 

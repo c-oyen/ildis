@@ -5,15 +5,16 @@ use yii\widgets\DetailView;
 
 /* @var $model common\models\SurveyKepuasan */
 
-$this->title = 'Survey #' . $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Survei Kepuasan Masyarakat', 'url' => ['index']];
+$this->title = 'Jawaban survei';
+$this->params['breadcrumbs'][] = ['label' => 'Survei Kepuasan', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
+<section class="box">
+<div class="box-header with-border head-actions"><?= Html::a('<i class="fa fa-mail-reply" aria-hidden="true"></i> Kembali', ['index'], ['class' => 'btn btn-default']) ?></div>
 <?= DetailView::widget([
     'model' => $model,
     'attributes' => [
-        'id',
         'tingkat_kepuasan',
         'isi:ntext',
         'ip_address',
@@ -21,7 +22,4 @@ $this->params['breadcrumbs'][] = $this->title;
         'updated_at',
     ],
 ]) ?>
-
-<p>
-    <?= Html::a('Kembali', ['index'], ['class' => 'btn btn-default']) ?>
-</p>
+</section>

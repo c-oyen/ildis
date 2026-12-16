@@ -49,7 +49,7 @@ use kartik\grid\GridView;
                         return Html::a('<span class="btn btn-sm btn-warning"><b class="fa fa-pencil"></b></span>', ['ubah-peraturan-terkait', 'id' => $model->id], ['title' => 'Ubah']);
                     },
                     'delete' => function ($url, $model) {
-                        return Html::a('<span class="btn btn-sm btn-danger"><b class="fa fa-trash"></b></span>', ['hapus-peraturan-terkait', 'id' => $model->id], ['title' => 'Hapus', 'class' => '', 'data' => ['confirm' => 'Yakin akan menghapus data ini.', 'method' => 'post', 'data-pjax' => false],]);
+                        return Html::a('<span class="btn btn-sm btn-danger"><b class="fa fa-trash"></b></span>', ['hapus-peraturan-terkait', 'id' => $model->id], ['title' => 'Hapus', 'class' => '', 'data' => ['confirm' => 'Hapus data ini? Tindakan ini tidak dapat dibatalkan.', 'method' => 'post', 'data-pjax' => false],]);
                     },
                 ],
             ],

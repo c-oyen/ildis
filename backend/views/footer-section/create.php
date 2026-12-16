@@ -2,7 +2,7 @@
 
 use yii\helpers\Html;
 
-$this->title = 'Tambah Bagian Footer';
+$this->title = 'Tambah bagian footer';
 $this->params['breadcrumbs'][] = ['label' => 'Bagian Footer', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>

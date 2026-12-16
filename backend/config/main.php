@@ -29,6 +29,7 @@ return [
             'kartik\editors\Summernote' => ['enableHintEmojis' => false, 'autoFormatCode' => false, 'language' => 'id-ID'],
             // The package ships an empty Indonesian translation
             'kartik\dialog\Dialog' => [
+                'overrideYiiConfirm' => false, // site.js asks every question in one style
                 'dialogDefaults' => [
                     'confirm' => ['title' => 'Konfirmasi', 'btnOKLabel' => 'Ya, lanjutkan', 'btnCancelLabel' => 'Batal'],
                     'alert' => ['title' => 'Informasi', 'buttonLabel' => 'Tutup'],
