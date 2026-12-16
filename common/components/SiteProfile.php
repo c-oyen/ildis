@@ -32,6 +32,11 @@ class SiteProfile
             $config = FrontendConfig::findOne($id);
             $replaceable = $config !== null && ($config->isEmptyOrSample() || ($id === FrontendConfig::LOGO && $config->isi_konfig === FrontendConfig::DEFAULT_LOGO));
             if (!$replaceable) {
+                // The portal still names our picture, but the file is gone
+                $target = Yii::getAlias('@common/dokumen/') . $value;
+                if (isset($data['image'][$id]) && $config !== null && $config->isi_konfig === $value && !is_file($target) && copy("$folder/$value", $target)) {
+                    $done[] = "$config->nama_konfig (berkas dipulihkan)";
+                }
                 continue;
             }
             if (isset($data['image'][$id])) {
