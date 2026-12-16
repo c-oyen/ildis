@@ -48,7 +48,7 @@ class BeritaSearch extends Berita
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
-            'sort' => ['defaultOrder' => ['id' => SORT_DESC]]
+            'sort' => ['defaultOrder' => ['tanggal' => SORT_DESC, 'id' => SORT_DESC]]
         ]);
 
         $this->load($params);
