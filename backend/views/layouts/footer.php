@@ -9,7 +9,7 @@ $roles = Yii::$app->user->isGuest ? [] : Yii::$app->authManager->getAssignments(
 <footer class="app-footer">
     <span>
         <?php foreach ($roles as $role): ?>
-            <span class="label label-default"><?= Html::encode($role->roleName) ?></span>
+            <span class="label label-default"><?= Html::encode(ucfirst($role->roleName)) ?></span>
         <?php endforeach; ?>
     </span>
     <span>ILDIS <?= Html::encode($appVersion) ?></span>

@@ -7,24 +7,31 @@ use adminlte\widgets\Menu;
 use backend\models\DokumenJdih;
 use common\components\DocumentGroup;
 use common\models\DocumentType;
-use mdm\admin\components\MenuHelper;
+use yii\db\Query;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
-$callback = function ($menu) {
-    $data = $menu['data'];
-    return [
-        'label' => $menu['name'],
-        'url' => [$menu['route']],
-        'option' => $data,
-        'icon' => $menu['data'],
-        'items' => $menu['children'],
-    ];
+// Only the pages this user may open; a group without pages disappears
+$rows = (new Query())->from('{{%menu}}')->orderBy(['order' => SORT_ASC, 'id' => SORT_ASC])->all();
+$branch = static function (?int $parent) use (&$branch, $rows): array {
+    $items = [];
+    foreach ($rows as $row) {
+        if (($row['parent'] === null ? null : (int) $row['parent']) !== $parent) {
+            continue;
+        }
+        $children = $branch((int) $row['id']);
+        $allowed = $row['route'] !== null && Yii::$app->user->can($row['route']);
+        if ($allowed || $children) {
+            $items[] = ['label' => $row['name'], 'url' => [$allowed ? $row['route'] : '#'], 'icon' => $row['data'], 'items' => $children];
+        }
+    }
+
+    return $items;
 };
-$items2 = MenuHelper::getAssignedMenu(Yii::$app->user->id, null, $callback, true);
+$items2 = $branch(null);
 
 $puuTypes = DocumentType::findByGroup(DocumentGroup::LEGISLATION_FORMATION);
-if ($puuTypes && Yii::$app->user->can('/document-group/legislation-formation')) {
+if ($puuTypes && Yii::$app->user->can('dokumen.kelola')) {
     $puuChildren = array_map(static function (DocumentType $t) {
         return [
             'label' => $t->name,

@@ -14,10 +14,6 @@ return [
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
     'modules' => [
-        'admin' => [
-            'class' => 'backend\modules\admin\Module',
-            'viewPath' => '@backend/modules/admin/views',
-        ],
         'gridview' =>  [
             'class' => '\kartik\grid\Module',
         ],
@@ -82,21 +78,21 @@ return [
 
         ],
         
-        'authManager' => [
-            'class' => 'yii\rbac\DbManager', // or use 'yii\rbac\DbManager'
-            'cache' => 'cache',
-        ],
         'response' => ['on beforeSend' => ['common\components\SecurityHeaders', 'send']],
         'request' => [
             'csrfParam' => '_csrf-backend',
             'csrfCookie' => ['httpOnly' => true, 'secure' => getenv('YII_ENV') !== 'dev', 'sameSite' => 'Strict'],
         ],
         'user' => [
+            'class' => 'backend\components\User',
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => false,
             'authTimeout' => 1800, // idle time; long forms were lost after the former 5 minutes
             'absoluteAuthTimeout' => 43200, // at most a working day, also when never idle
-            'on afterLogin' => static fn () => \common\components\AuthLogger::log('login'),
+            'on afterLogin' => static function ($event) {
+                \common\components\AuthLogger::log('login');
+                \common\models\User::updateAll(['last_login_at' => date('Y-m-d H:i:s')], ['id' => $event->identity->getId()]);
+            },
             'identityCookie' => ['name' => '_identity-backend', 'httpOnly' => true, 'secure' => getenv('YII_ENV') !== 'dev', 'sameSite' => 'Strict'],
         ],
         'session' => [
@@ -151,6 +147,7 @@ return [
             'site/cek-email', 'site/tautan-masuk', // sign-in steps of a guest
         ],
     ],
+    'as temporaryPassword' => ['class' => 'backend\components\TemporaryPassword'],
     'as postOnly' => ['class' => 'backend\components\PostOnly'],
     'as uploadGuard' => ['class' => 'backend\components\UploadGuard'],
     'params' => $params,

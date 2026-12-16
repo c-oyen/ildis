@@ -30,11 +30,7 @@ $user = Yii::$app->user->identity;
         <?= Html::endForm() ?>
         <div class="dropdown user-menu">
             <button type="button" class="user-menu-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <?php if (!empty($user->picture) && is_file(Yii::getAlias('@common/dokumen/') . $user->picture)): ?>
-                    <?= Html::img(Yii::getAlias('@imageurl') . '/common/dokumen/' . $user->picture, ['class' => 'avatar', 'alt' => '']) ?>
-                <?php else: ?>
-                    <span class="avatar" aria-hidden="true"><?= Html::encode(mb_strtoupper(mb_substr($user->username, 0, 2))) ?></span>
-                <?php endif; ?>
+                <?= $this->render('/pengguna/_avatar', ['user' => $user]) ?>
                 <span class="hidden-xs"><?= Html::encode($user->username) ?></span>
                 <i class="fa fa-angle-down" aria-hidden="true"></i>
             </button>
@@ -44,7 +40,7 @@ $user = Yii::$app->user->identity;
                     <span title="<?= Html::encode($user->email) ?>"><?= Html::encode(StringHelper::truncate((string) $user->email, 40)) ?></span>
                 </li>
                 <li class="divider"></li>
-                <li><?= Html::a('<i class="fa fa-user-o" aria-hidden="true"></i> Profil', ['/admin/user/profile', 'id' => $user->id]) ?></li>
+                <li><?= Html::a('<i class="fa fa-user-o" aria-hidden="true"></i> Akun Saya', ['/akun/index']) ?></li>
                 <li><?= Html::a('<i class="fa fa-sign-out" aria-hidden="true"></i> Keluar', ['/site/logout'], ['data-method' => 'post']) ?></li>
             </ul>
         </div>

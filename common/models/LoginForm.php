@@ -77,6 +77,9 @@ class LoginForm extends Model
                         'failed_attempts' => $failedLogins,
                     ]);
                 }
+            } elseif (isset($user->temp_password_until) && strtotime($user->temp_password_until) < $now) {
+                $this->addError($attribute, 'Kata sandi sementara sudah tidak berlaku. Minta yang baru kepada superadmin.');
+                $this->noteAuthFailure('temporary_password_expired');
             } else {
                 LoginThrottleService::clearFailedAttempts($this->username);
             }
