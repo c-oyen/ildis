@@ -19,14 +19,7 @@ $fmt = Yii::$app->formatter;
 $yes = '<i class="fa fa-check text-success" aria-hidden="true"></i><span class="sr-only">Ada</span>';
 $no = '<i class="fa fa-remove text-danger" aria-hidden="true"></i><span class="sr-only">Belum</span>';
 
-// Where each PDF goes in e-Report
-$uses = [
-    'puu' => 'Variabel 1, Id 1: PUU yang ditetapkan pada tahun pelaporan.',
-    'lain' => 'Variabel 1, Id 1: dokumen hukum lain.',
-    'metadata' => 'Variabel 1, Id 2: metadata dan abstrak PUU.',
-    'diseminasi' => 'Variabel 1, Id 2: diseminasi produk hukum.',
-    'tautan' => 'Variabel 2-4: buka tiap tautan, ambil tangkapan layar, lalu gabungkan dalam satu PDF.',
-];
+$uses = \backend\controllers\LaporanController::USES;
 ?>
 <div class="kinerja">
     <form class="kinerja-year" method="get" action="<?= Html::encode(Url::to(['kinerja'])) ?>">
@@ -133,6 +126,7 @@ $uses = [
     <section class="box">
         <div class="box-header with-border"><h2 class="box-title">Data dukung (PDF)</h2></div>
         <div class="box-body">
+            <p><?= Html::a('<i class="fa fa-download" aria-hidden="true"></i> Unduh semua data dukung (ZIP)', ['kinerja-zip', 'tahun' => $tahun], ['class' => 'btn btn-primary']) ?></p>
             <p class="help-block">Berkas memakai kop dari Profil Instansi. Isi tempat, tanggal, nama, dan NIP penanda tangan di bagian bawah, lalu tanda tangani sebelum diunggah.</p>
             <ul class="kinerja-pdfs">
                 <?php foreach ($pdfs as $key => $title): ?>

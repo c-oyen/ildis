@@ -56,6 +56,15 @@ class LaporanController extends Controller
         return $this->redirect(['koleksi']);
     }
 
+    /** Where each PDF goes in e-Report */
+    public const USES = [
+        'puu' => 'Variabel 1, Id 1: PUU yang ditetapkan pada tahun pelaporan.',
+        'lain' => 'Variabel 1, Id 1: dokumen hukum lain.',
+        'metadata' => 'Variabel 1, Id 2: metadata dan abstrak PUU.',
+        'diseminasi' => 'Variabel 1, Id 2: diseminasi produk hukum.',
+        'tautan' => 'Variabel 2-4: buka tiap tautan, ambil tangkapan layar, lalu gabungkan dalam satu PDF.',
+    ];
+
     /** The PDFs staff upload to e-Report: key => title */
     private const PDF = [
         'puu' => 'Daftar Inventarisasi Peraturan Perundang-undangan',
@@ -105,16 +114,54 @@ class LaporanController extends Controller
         }
         $tahun = $this->year($tahun);
         $report = new KinerjaReport($tahun, LaporanKinerja::values($tahun));
-        $title = self::PDF[$jenis] . ' Tahun ' . $tahun;
-        $content = $this->renderPartial('kinerja-pdf', ['report' => $report, 'jenis' => $jenis, 'title' => self::PDF[$jenis], 'kop' => KinerjaReport::kop()]);
 
+        return Yii::$app->response->sendContentAsFile($this->pdf($report, $jenis), $this->pdfName($jenis, $tahun), ['mimeType' => 'application/pdf']);
+    }
+
+    /** Every evidence PDF of the year and a guide to where each goes in e-Report, in one ZIP */
+    public function actionKinerjaZip($tahun)
+    {
+        $tahun = $this->year($tahun);
+        $report = new KinerjaReport($tahun, LaporanKinerja::values($tahun));
+        $path = tempnam(Yii::getAlias('@runtime'), 'datadukung');
+        $zip = new \ZipArchive();
+        if ($zip->open($path, \ZipArchive::OVERWRITE) !== true) {
+            throw new \RuntimeException('ZIP data dukung tidak dapat dibuat.');
+        }
+        try {
+            $guide = ["Data dukung Laporan Kinerja JDIHN tahun $tahun", 'Dibuat ' . date('d-m-Y H:i') . ' dari ' . Yii::$app->request->hostInfo . '/administrasi/laporan/kinerja', ''];
+            foreach (self::PDF as $jenis => $title) {
+                $name = $this->pdfName($jenis, $tahun);
+                $zip->addFromString($name, $this->pdf($report, $jenis));
+                $guide[] = "$name\n    " . self::USES[$jenis];
+            }
+            $guide[] = '';
+            $guide[] = 'Isi tempat, tanggal, nama, dan NIP penanda tangan pada tiap PDF, tanda tangani, lalu unggah di e-report.jdihn.go.id.';
+            $guide[] = 'Variabel 2-4: buka tiap tautan pada daftar tautan, ambil tangkapan layar, dan gabungkan dalam satu PDF beserta narasi singkat.';
+            $zip->addFromString('PETUNJUK.txt', implode("\r\n", $guide) . "\r\n");
+            $zip->close();
+            LogService::log(null, 'Laporan', "Unduh Data Dukung Kinerja $tahun");
+
+            return Yii::$app->response->sendContentAsFile((string) file_get_contents($path), "Data-Dukung-Kinerja-JDIHN-$tahun.zip", ['mimeType' => 'application/zip']);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    private function pdfName(string $jenis, int $tahun): string
+    {
+        return preg_replace('/[^A-Za-z0-9]+/', '-', self::PDF[$jenis] . ' Tahun ' . $tahun) . '.pdf';
+    }
+
+    private function pdf(KinerjaReport $report, string $jenis): string
+    {
+        $title = self::PDF[$jenis] . ' Tahun ' . $report->tahun;
         $pdf = new Pdf([
             'mode' => Pdf::MODE_UTF8,
             'format' => Pdf::FORMAT_A4,
             'orientation' => $jenis === 'puu' ? Pdf::ORIENT_LANDSCAPE : Pdf::ORIENT_PORTRAIT,
-            'destination' => Pdf::DEST_DOWNLOAD,
-            'filename' => preg_replace('/[^A-Za-z0-9]+/', '-', $title) . '.pdf',
-            'content' => $content,
+            'destination' => Pdf::DEST_STRING,
+            'content' => $this->renderPartial('kinerja-pdf', ['report' => $report, 'jenis' => $jenis, 'title' => self::PDF[$jenis], 'kop' => KinerjaReport::kop()]),
             'cssInline' => file_get_contents(Yii::getAlias('@backend/views/laporan/kinerja-pdf.css')),
             'marginTop' => 12,
             'marginBottom' => 14,

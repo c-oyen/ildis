@@ -60,7 +60,7 @@ $link = static fn (?string $url) => $links($url ? [$url] : []);
     </table>
 <?php elseif ($jenis === 'lain'): ?>
     <table class="data">
-        <thead><tr><th class="no">Nomor</th><th>Jenis Dokumen</th><th>Judul</th><th>Tahun</th><th>Tautan Laman Detail</th><th>Peraturan Terkait</th></tr></thead>
+        <thead><tr><th class="no" style="width: 6%">Nomor</th><th style="width: 16%">Jenis Dokumen</th><th style="width: 30%">Judul</th><th style="width: 7%">Tahun</th><th style="width: 19%">Tautan Laman Detail</th><th style="width: 22%">Peraturan Terkait</th></tr></thead>
         <tbody>
         <?php foreach ($report->inventarisLain() as $i => $row): ?>
             <tr>
@@ -76,7 +76,7 @@ $link = static fn (?string $url) => $links($url ? [$url] : []);
     </table>
 <?php elseif ($jenis === 'metadata'): ?>
     <table class="data">
-        <thead><tr><th class="no">Nomor</th><th>Judul</th><th>Tautan Metadata</th><th>Tautan Abstrak</th><th>Keterangan</th></tr></thead>
+        <thead><tr><th class="no" style="width: 6%">Nomor</th><th style="width: 34%">Judul</th><th style="width: 20%">Tautan Metadata</th><th style="width: 22%">Tautan Abstrak</th><th style="width: 18%">Keterangan</th></tr></thead>
         <tbody>
         <?php foreach ($report->inventarisMetadata() as $i => $row): ?>
             <tr>
@@ -91,7 +91,7 @@ $link = static fn (?string $url) => $links($url ? [$url] : []);
     </table>
 <?php elseif ($jenis === 'diseminasi'): ?>
     <table class="data">
-        <thead><tr><th class="no">Nomor</th><th>Bentuk Diseminasi</th><th>Judul Konten</th><th>Tautan/URL Konten</th><th>Tanggal</th><th>Peraturan</th></tr></thead>
+        <thead><tr><th class="no" style="width: 6%">Nomor</th><th style="width: 12%">Bentuk Diseminasi</th><th style="width: 28%">Judul Konten</th><th style="width: 20%">Tautan/URL Konten</th><th style="width: 10%">Tanggal</th><th style="width: 24%">Peraturan</th></tr></thead>
         <tbody>
         <?php foreach ($report->inventarisDiseminasi() as $i => $row): ?>
             <tr>
@@ -109,7 +109,7 @@ $link = static fn (?string $url) => $links($url ? [$url] : []);
     <?php foreach ($report->tautan() as $group => $items): ?>
         <h2><?= Html::encode($group) ?></h2>
         <table class="data">
-            <thead><tr><th class="no">Nomor</th><th>Layanan</th><th>Tautan</th></tr></thead>
+            <thead><tr><th class="no" style="width: 8%">Nomor</th><th style="width: 42%">Layanan</th><th style="width: 50%">Tautan</th></tr></thead>
             <tbody>
             <?php $i = 0; foreach ($items as $label => $url): ?>
                 <tr><td class="no"><?= ++$i ?></td><td><?= Html::encode($label) ?></td><td><?= $link($url) ?></td></tr>
