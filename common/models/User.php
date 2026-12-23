@@ -18,7 +18,7 @@ use yii\web\IdentityInterface;
  * @property string $auth_key
  * @property integer $status
  * @property string|null $suspended_until
- * @property string|null $temp_password_until set while the password is one the superadmin handed out
+ * @property string|null $temp_password_until set while the password is one an admin handed out
  * @property string|null $last_login_at
  * @property integer $created_at
  * @property integer $updated_at

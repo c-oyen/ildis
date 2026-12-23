@@ -25,7 +25,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         <li class="has"><i class="fa fa-check" aria-hidden="true"></i> <?= $label ?></li>
                     <?php endforeach; ?>
                 </ul>
-                <p class="text-muted">Perlu izin lain? Hubungi superadmin.</p>
+                <p class="text-muted">Perlu izin lain? Hubungi admin.</p>
             </div>
         </section>
         <?= $this->render('/pengguna/_aktivitas', ['activity' => $activity]) ?>

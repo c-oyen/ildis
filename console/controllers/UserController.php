@@ -2,6 +2,7 @@
 
 namespace console\controllers;
 
+use common\components\Access;
 use common\components\PasswordPolicy;
 use common\models\User;
 use Yii;
@@ -36,7 +37,7 @@ class UserController extends Controller
         ]);
     }
 
-    /** Emergency exit when mail is down: passwords alone work again until a superadmin switches the step back on. */
+    /** Emergency exit when mail is down: passwords alone work again until an admin switches the step back on. */
     public function actionDisableLoginLink()
     {
         \common\components\LoginLink::setEnabled(false);
@@ -56,8 +57,8 @@ class UserController extends Controller
                 Console::error('--password is required in non-interactive mode.');
                 return ExitCode::UNSPECIFIED_ERROR;
             }
-            if (empty($this->role)) {
-                Console::error('--role is required in non-interactive mode.');
+            if (!isset(Access::roles()[$this->role])) {
+                Console::error('--role must be one of: ' . implode(', ', array_keys(Access::roles())) . '.');
                 return ExitCode::UNSPECIFIED_ERROR;
             }
             $problem = PasswordPolicy::problem($this->password, (string) $this->username);
@@ -94,7 +95,7 @@ class UserController extends Controller
                 },
             ]);
 
-            $availableRoles = ArrayHelper::map(Yii::$app->authManager->getRoles(), 'name', 'name');
+            $availableRoles = ArrayHelper::map(Access::roles(), 'name', 'description');
             $role = $this->select('Pilih role:', $availableRoles);
         }
 

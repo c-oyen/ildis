@@ -7,7 +7,7 @@ use Yii;
 use yii\base\ActionFilter;
 
 /**
- * A password handed out by the superadmin works for three days and only to choose a new one:
+ * A password handed out by an admin works for three days and only to choose a new one:
  * until then every page leads to "Ganti kata sandi". Attached to the whole application.
  */
 class TemporaryPassword extends ActionFilter

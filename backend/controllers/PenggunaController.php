@@ -17,7 +17,7 @@ use yii\web\NotFoundHttpException;
 
 /**
  * Accounts of the admin panel. They are switched off, never deleted, so the audit trail keeps its names.
- * Nobody can change the role or status of their own account. Only a superadmin gets here, so one always remains.
+ * Nobody can change the role or status of their own account. Only an admin gets here, so one always remains.
  */
 class PenggunaController extends Controller
 {

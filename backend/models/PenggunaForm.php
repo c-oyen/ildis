@@ -2,6 +2,7 @@
 
 namespace backend\models;
 
+use common\components\Access;
 use common\components\LoginLink;
 use common\models\User;
 use Yii;
@@ -48,7 +49,7 @@ class PenggunaForm extends Model
             }],
             ['email', 'unique', 'targetClass' => User::class, 'message' => 'Email ini sudah dipakai akun lain.',
                 'filter' => $this->user === null ? null : ['<>', 'id', $this->user->id]],
-            ['peran', 'in', 'range' => array_keys(Yii::$app->authManager->getRoles())],
+            ['peran', 'in', 'range' => array_keys(Access::roles())],
         ];
     }
 

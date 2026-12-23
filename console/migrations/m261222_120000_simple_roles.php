@@ -75,10 +75,11 @@ class m261222_120000_simple_roles extends Migration
         Access::sync();
         foreach ($granted as $role => $permissions) {
             $name = self::RENAMED[$role] ?? $role;
-            if ($name === Access::SUPERADMIN || \Yii::$app->authManager->getRole($name) === null) {
+            // The literal and [] keep this runnable after m261223_120000_admin_operator_roles, which redoes the roles
+            if ($name === 'superadmin' || \Yii::$app->authManager->getRole($name) === null) {
                 continue;
             }
-            Access::setPermissions($name, array_merge(Access::ROLES[$name][1] ?? [], $permissions));
+            Access::setPermissions($name, $permissions);
             echo "    > role $role -> $name: " . implode(', ', array_keys(\Yii::$app->authManager->getPermissionsByRole($name))) . "\n";
         }
 

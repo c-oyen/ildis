@@ -23,7 +23,7 @@
 *ILDIS is the legal documentation system for members of Indonesia's national law network: a public portal, an admin panel and a JSON feed.*
 
 > [!NOTE]
-> ILDIS dikembangkan oleh Pusdatin dan BPHN Kementerian Hukum RI. Repositori ini adalah fork dari [bphndigitalservice/ildis](https://github.com/bphndigitalservice/ildis) yang menghapus fitur perpustakaan (eksemplar, peminjaman, anggota), memperbarui tampilan, dan memperketat keamanannya.
+> ILDIS dikembangkan oleh Pusdatin dan BPHN Kementerian Hukum RI. Repositori ini berawal dari fork [bphndigitalservice/ildis](https://github.com/bphndigitalservice/ildis) dan sejak Desember 2026 dikembangkan sendiri untuk JDIH Kabupaten Bangka. Fitur perpustakaan (eksemplar, peminjaman, anggota) sudah dihapus, tampilannya diperbarui, dan keamanannya diperketat.
 
 ## Portal publik
 
@@ -35,10 +35,10 @@ Cari peraturan, baca isinya, lihat peraturan mana yang dicabut atau diubah, lalu
 
 ## Panel admin
 
-Verifikator memeriksa dokumen, menerbitkannya, lalu memperbarui feed JDIHN.
+Operator memeriksa dokumen, menerbitkannya, lalu memperbarui feed JDIHN.
 
 <p align="center">
-  <img src="docs/media/admin.webp" alt="Animasi: verifikator membuka dokumen yang menunggu, memeriksanya, menerbitkannya, lalu memperbarui feed JDIHN." width="100%">
+  <img src="docs/media/admin.webp" alt="Animasi: operator membuka dokumen yang menunggu, memeriksanya, menerbitkannya, lalu memperbarui feed JDIHN." width="100%">
 </p>
 
 ## Fitur
@@ -52,10 +52,8 @@ Verifikator memeriksa dokumen, menerbitkannya, lalu memperbarui feed JDIHN.
       <img src="docs/media/kelengkapan.webp" alt="Halaman Kelengkapan Dokumen JDIH dengan status feed JDIHN">
     </td>
     <td width="50%" valign="top">
-      <h3>Peran yang mudah dipahami</h3>
-      Operator memasukkan dokumen, verifikator menerbitkannya, superadmin mengatur akun. Peran baru dibuat dengan mencentang izin.
-      <br><br>
-      <img src="docs/media/peran.webp" alt="Halaman Peran dan Izin dengan peran operator, verifikator, dan superadmin">
+      <h3>Dua peran saja</h3>
+      Operator mengelola semua dokumen, berita, dan data portal. Admin juga mengatur akun dan keamanan login.
     </td>
   </tr>
 </table>
@@ -76,7 +74,7 @@ Verifikator memeriksa dokumen, menerbitkannya, lalu memperbarui feed JDIHN.
 
 ```mermaid
 flowchart LR
-    A([Operator<br>memasukkan dokumen]) --> B{Verifikator<br>memeriksa}
+    A([Operator<br>memasukkan dokumen]) --> B{Operator<br>memeriksa}
     B -- perlu diperbaiki --> A
     B -- terbitkan --> C[Portal publik]
     B -- terbitkan --> D[Feed JSON]
@@ -92,7 +90,7 @@ composer install
 php init --env=Production   # atau Development
 cp .env.example .env        # isi koneksi database, PUBLIC_DOMAIN, kunci cookie
 php yii migrate/up
-php yii user/create --nonInteractive=1 --username=<nama> --email=<email> --password=<min. 15 karakter> --role=superadmin
+php yii user/create --nonInteractive=1 --username=<nama> --email=<email> --password=<min. 15 karakter> --role=admin
 php yii feed/generate-document
 ```
 

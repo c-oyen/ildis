@@ -40,7 +40,7 @@ $button = static fn (string $label, string $action, string $class, string $confi
                 <?= $active->field($form, 'email')->input('email') ?>
                 <?php if (count($roles) > 1): ?><p class="doc-note">Akun ini memiliki beberapa peran (<?= Html::encode(implode(', ', $roles)) ?>). Setelah disimpan, hanya peran yang dipilih yang berlaku.</p><?php endif; ?>
                 <?= $this->render('_pilih-peran', ['form' => $form, 'disabled' => $me]) ?>
-                <?php if ($me): ?><p class="text-muted">Peran Anda sendiri hanya dapat diubah oleh superadmin lain.</p><?php endif; ?>
+                <?php if ($me): ?><p class="text-muted">Peran Anda sendiri hanya dapat diubah oleh admin lain.</p><?php endif; ?>
             </div>
             <div class="box-footer"><?= Html::submitButton('Simpan', ['class' => 'btn btn-primary']) ?></div>
         </section>

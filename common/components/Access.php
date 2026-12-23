@@ -11,9 +11,10 @@ use Yii;
  */
 class Access
 {
-    /** Accounts, roles and sign-in security. Only superadmin has it: who can hand out roles can do everything. */
+    /** Accounts and sign-in security. Only admin has it: who can hand out roles can do everything. */
     public const SYSTEM = 'sistem.kelola';
-    public const SUPERADMIN = 'superadmin';
+    public const ADMIN = 'admin';
+    public const OPERATOR = 'operator';
 
     /** name => [group, label, explanation] */
     public const PERMISSIONS = [
@@ -25,16 +26,13 @@ class Access
         'profil.kelola' => ['Data dan portal', 'Mengelola profil instansi', 'Nama, kontak, logo, halaman profil, dan footer portal.'],
         'laporan.lihat' => ['Laporan dan audit', 'Melihat statistik dan survei', 'Statistik pengunjung dan hasil survei kepuasan.'],
         'audit.lihat' => ['Laporan dan audit', 'Melihat audit aktivitas', 'Catatan siapa mengubah apa.'],
-        self::SYSTEM => ['Sistem', 'Mengelola pengguna, peran, dan keamanan login', 'Khusus superadmin.'],
+        self::SYSTEM => ['Sistem', 'Mengelola pengguna dan keamanan login', 'Khusus admin.'],
     ];
 
-    /** Roles every installation has: name => [explanation, permissions of a new installation] */
+    /** The only roles, in the order of growing rights: name => explanation. Operator has every permission but SYSTEM. */
     public const ROLES = [
-        'operator' => ['Memasukkan dan melengkapi dokumen serta berita. Tidak dapat menerbitkan dokumen.', ['dokumen.kelola', 'metadata.kelola', 'berita.kelola']],
-        'verifikator' => ['Memeriksa, menerbitkan, dan menghapus dokumen, selain semua pekerjaan operator.', [
-            'dokumen.kelola', 'dokumen.terbitkan', 'dokumen.hapus', 'metadata.kelola', 'berita.kelola', 'laporan.lihat', 'audit.lihat',
-        ]],
-        self::SUPERADMIN => ['Semua izin, termasuk mengelola pengguna dan keamanan.', []],
+        self::OPERATOR => 'Mengelola semua dokumen, berita, dan data portal. Tidak dapat mengelola pengguna.',
+        self::ADMIN => 'Semua pekerjaan, termasuk mengelola pengguna dan keamanan login.',
     ];
 
     /** Every account that is signed in */
@@ -57,6 +55,7 @@ class Access
         'verifikasi' => 'dokumen.terbitkan',
         'catatan-verifikasi' => 'dokumen.terbitkan',
         'laporan' => ['koleksi' => 'dokumen.kelola', 'generate-feed' => 'dokumen.terbitkan'],
+        'penyimpanan' => ['hapus' => 'dokumen.hapus', '*' => 'dokumen.kelola'],
 
         'bahasa' => self::METADATA,
         'bidang-hukum' => self::METADATA,
@@ -80,7 +79,6 @@ class Access
         'log-pustakawan' => 'audit.lihat',
 
         'pengguna' => self::SYSTEM,
-        'peran' => self::SYSTEM,
         'keamanan' => self::SYSTEM,
     ];
 
@@ -102,7 +100,7 @@ class Access
     }
 
     /**
-     * Brings the database in line with this file. Permissions that staff gave to a role stay as they are.
+     * Brings the database in line with this file: both roles get their text and permissions from here.
      */
     public static function sync(): void
     {
@@ -118,40 +116,39 @@ class Access
                 $auth->update($name, $permission);
             }
         }
-        foreach (self::ROLES as $name => [$description, $permissions]) {
-            if ($auth->getRole($name) === null) {
+        foreach (self::ROLES as $name => $description) {
+            $role = $auth->getRole($name);
+            if ($role === null) {
                 $role = $auth->createRole($name);
                 $role->description = $description;
                 $auth->add($role);
-                self::setPermissions($name, $permissions);
+            } elseif ($role->description !== $description) {
+                $role->description = $description;
+                $auth->update($name, $role);
             }
+            self::setPermissions($name, array_keys(self::PERMISSIONS));
         }
-        // This role cannot be edited, so its text comes from here too
-        $superadmin = $auth->getRole(self::SUPERADMIN);
-        $superadmin->description = self::ROLES[self::SUPERADMIN][0];
-        $auth->update(self::SUPERADMIN, $superadmin);
-        self::setPermissions(self::SUPERADMIN, array_keys(self::PERMISSIONS));
     }
 
-    /** @param string[] $permissions names; unknown ones are ignored, and SYSTEM for any role but superadmin */
+    /** @param string[] $permissions names; unknown ones are ignored, and SYSTEM for any role but admin */
     public static function setPermissions(string $roleName, array $permissions): void
     {
         $auth = Yii::$app->authManager;
         $role = $auth->getRole($roleName);
         $auth->removeChildren($role);
         foreach (array_keys(self::PERMISSIONS) as $name) {
-            if (in_array($name, $permissions, true) && ($name !== self::SYSTEM || $roleName === self::SUPERADMIN)) {
+            if (in_array($name, $permissions, true) && ($name !== self::SYSTEM || $roleName === self::ADMIN)) {
                 $auth->addChild($role, $auth->getPermission($name));
             }
         }
     }
 
-    /** @return array<string, \yii\rbac\Role> the fixed roles first, in the order of growing rights */
+    /** @return array<string, \yii\rbac\Role> the roles of ROLES that exist, in that order */
     public static function roles(): array
     {
         $roles = Yii::$app->authManager->getRoles();
 
-        return array_replace(array_intersect_key(self::ROLES, $roles), $roles);
+        return array_replace(array_intersect_key(self::ROLES, $roles), array_intersect_key($roles, self::ROLES));
     }
 
     /** Gives an account exactly one role. */

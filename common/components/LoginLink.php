@@ -10,7 +10,7 @@ use yii\web\Cookie;
 /**
  * Second step of an admin sign-in: after the password, a link and a 6-digit code go to the user's office
  * mailbox. Both work once, for ten minutes, and only in the browser where the password was typed.
- * A superadmin manages it at /administrasi/keamanan.
+ * An admin manages it at /administrasi/keamanan.
  */
 class LoginLink
 {
@@ -86,8 +86,8 @@ class LoginLink
         if ($problem !== null || $from === '') {
             AuthLogger::log('login_link_refused', ['username' => $user->username, 'reason' => $problem ?? 'MAILER_FROM is empty']);
             return $problem !== null
-                ? "Email akun ini ($user->email) tidak diizinkan. Hubungi superadmin."
-                : 'Pengiriman email belum diatur di server. Hubungi superadmin.';
+                ? "Email akun ini ($user->email) tidak diizinkan. Hubungi admin."
+                : 'Pengiriman email belum diatur di server. Hubungi admin.';
         }
 
         $counter = [self::class, 'sent', $user->id];
@@ -117,7 +117,7 @@ class LoginLink
             $ok = false;
         }
         if (!$ok) {
-            return 'Email tidak terkirim. Coba lagi, atau hubungi superadmin.';
+            return 'Email tidak terkirim. Coba lagi, atau hubungi admin.';
         }
 
         Yii::$app->session->set(self::SESSION, [

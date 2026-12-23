@@ -2,7 +2,6 @@
 
 namespace common\tests\unit\components;
 
-use backend\models\PeranForm;
 use backend\components\User;
 use Codeception\Test\Unit;
 use common\components\Access;
@@ -18,7 +17,13 @@ class AccessTest extends Unit
         $actions = 0;
         foreach (glob(Yii::getAlias('@backend/controllers/*Controller.php')) as $file) {
             $controller = Inflector::camel2id(basename($file, 'Controller.php'));
-            preg_match_all('/public function action([A-Z]\w*)\(/', file_get_contents($file), $found);
+            $code = file_get_contents($file);
+            // Actions shared through a trait, such as BerkasActions
+            preg_match_all('/^\s*use \\\\?backend\\\\components\\\\(\w+Actions);/m', $code, $traits);
+            foreach ($traits[1] as $trait) {
+                $code .= file_get_contents(Yii::getAlias("@backend/components/$trait.php"));
+            }
+            preg_match_all('/public function action([A-Z]\w*)\(/', $code, $found);
             foreach ($found[1] as $action) {
                 $route = "/$controller/" . Inflector::camel2id($action);
                 $permission = Access::permissionFor($route);
@@ -34,7 +39,7 @@ class AccessTest extends Unit
     }
 
     /** Asks the way the access filter of every page does. */
-    public function testOperatorCannotDeleteOrPublish()
+    public function testOperatorDoesAllButAccounts()
     {
         $auth = Yii::$app->authManager;
         $transaction = Yii::$app->db->beginTransaction();
@@ -44,9 +49,9 @@ class AccessTest extends Unit
             $user = new User(['identityClass' => \common\models\User::class, 'enableSession' => false]);
             $user->setIdentity(new \common\models\User(['id' => 987654]));
             foreach ([
-                'operator' => ['/peraturan/update' => true, '/peraturan/delete' => false, '/peraturan/inactive' => false, '/verifikasi/active' => false, '/pengguna/index' => false, '/akun/index' => true],
-                'verifikator' => ['/peraturan/delete' => true, '/verifikasi/active' => true, '/pengguna/index' => false, '/keamanan/index' => false, '/peran/ubah' => false],
-                'superadmin' => ['/peraturan/delete' => true, '/pengguna/index' => true, '/tidak-ada/index' => false],
+                'operator' => ['/peraturan/update' => true, '/peraturan/delete' => true, '/peraturan/inactive' => true, '/verifikasi/active' => true,
+                    '/profil/index' => true, '/log-pustakawan/index' => true, '/akun/index' => true, '/pengguna/index' => false, '/keamanan/index' => false, '/survey-kepuasan/delete' => false],
+                'admin' => ['/peraturan/delete' => true, '/pengguna/index' => true, '/keamanan/index' => true, '/peran/index' => false, '/tidak-ada/index' => false],
             ] as $role => $routes) {
                 Access::setRole(987654, $role);
                 foreach ($routes as $route => $allowed) {
@@ -61,7 +66,7 @@ class AccessTest extends Unit
 
     public function testSensitivePages()
     {
-        foreach (['/pengguna/index', '/pengguna/reset-sandi', '/peran/ubah', '/keamanan/matikan', '/survey-kepuasan/delete'] as $route) {
+        foreach (['/pengguna/index', '/pengguna/reset-sandi', '/keamanan/matikan', '/survey-kepuasan/delete'] as $route) {
             $this->assertSame(Access::SYSTEM, Access::permissionFor($route), $route);
         }
         foreach (['peraturan', 'monografi', 'artikel', 'putusan', 'dokumen-pembentukan-puu'] as $type) {
@@ -69,31 +74,26 @@ class AccessTest extends Unit
             $this->assertSame('dokumen.hapus', Access::permissionFor("/$type/delete"));
             $this->assertSame('dokumen.terbitkan', Access::permissionFor("/$type/inactive"));
         }
-        foreach (Access::ROLES as $role => [, $permissions]) {
-            $this->assertNotContains(Access::SYSTEM, $permissions, $role);
-        }
-        $this->assertNotContains('dokumen.terbitkan', Access::ROLES['operator'][1]);
+        $this->assertNull(Access::permissionFor('/peran/index'));
+        $this->assertSame([Access::OPERATOR, Access::ADMIN], array_keys(Access::ROLES));
     }
 
-    public function testOnlySuperadminGetsTheSystemPermission()
+    public function testOnlyAdminGetsTheSystemPermission()
     {
         $auth = Yii::$app->authManager;
         $transaction = Yii::$app->db->beginTransaction();
         try {
             Access::sync();
+            $this->assertCount(count(Access::PERMISSIONS), $auth->getPermissionsByRole(Access::ADMIN));
+            $operator = $auth->getPermissionsByRole(Access::OPERATOR);
+            $this->assertCount(count(Access::PERMISSIONS) - 1, $operator);
+            $this->assertArrayNotHasKey(Access::SYSTEM, $operator);
+
+            // A role left from an older installation gets no SYSTEM and is not offered
             $auth->add($auth->createRole('uji peran'));
             Access::setPermissions('uji peran', ['berita.kelola', Access::SYSTEM, 'tidak.ada']);
             $this->assertSame(['berita.kelola'], array_keys($auth->getPermissionsByRole('uji peran')));
-            // What staff chose stays
-            Access::sync();
-            $this->assertSame(['berita.kelola'], array_keys($auth->getPermissionsByRole('uji peran')));
-            $this->assertCount(count(Access::PERMISSIONS), $auth->getPermissionsByRole(Access::SUPERADMIN));
-
-            $form = new PeranForm($auth->getRole('uji peran'));
-            $form->izin = ['berita.kelola', Access::SYSTEM];
-            $this->assertFalse($form->validate());
-            $form->izin = ['berita.kelola'];
-            $this->assertTrue($form->validate());
+            $this->assertSame([Access::OPERATOR, Access::ADMIN], array_keys(Access::roles()));
         } finally {
             $transaction->rollBack();
         }
