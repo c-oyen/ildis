@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use backend\components\AsistenKinerja;
 use backend\components\KelengkapanReport;
 use backend\components\KinerjaReport;
 use backend\models\LaporanKinerja;
@@ -118,6 +119,41 @@ class LaporanController extends Controller
         return Yii::$app->response->sendContentAsFile($this->pdf($report, $jenis), $this->pdfName($jenis, $tahun), ['mimeType' => 'application/pdf']);
     }
 
+    /** Asisten Kelengkapan: bulk bidang hukum and formation links for the PUU of a year, with suggestions */
+    public function actionLengkapi($tahun = null)
+    {
+        $tahun = $this->year($tahun);
+
+        return $this->render('lengkapi', [
+            'tahun' => $tahun,
+            'bidang' => AsistenKinerja::tanpaBidang($tahun),
+            'pilihan' => AsistenKinerja::namaBidang(),
+            'tautan' => AsistenKinerja::saranTautan($tahun),
+        ]);
+    }
+
+    public function actionLengkapiBidang($tahun)
+    {
+        $tahun = $this->year($tahun);
+        $this->requirePost();
+        $saved = AsistenKinerja::simpanBidang((array) Yii::$app->request->post('bidang', []));
+        LogService::log(null, 'Laporan', "Lengkapi Bidang Hukum $tahun ($saved dokumen)");
+        Yii::$app->session->setFlash($saved ? 'success' : 'info', $saved ? "Bidang hukum $saved peraturan disimpan." : 'Tidak ada bidang hukum yang dipilih.');
+
+        return $this->redirect(['lengkapi', 'tahun' => $tahun, '#' => 'bidang']);
+    }
+
+    public function actionLengkapiTautan($tahun)
+    {
+        $tahun = $this->year($tahun);
+        $this->requirePost();
+        $made = AsistenKinerja::tautkan((array) Yii::$app->request->post('tautan', []));
+        LogService::log(null, 'Laporan', "Tautkan Dokumen Pembentukan $tahun ($made tautan)");
+        Yii::$app->session->setFlash($made ? 'success' : 'info', $made ? "$made dokumen pembentukan ditautkan." : 'Tidak ada tautan yang dipilih.');
+
+        return $this->redirect(['lengkapi', 'tahun' => $tahun, '#' => 'tautan']);
+    }
+
     /** Every evidence PDF of the year and a guide to where each goes in e-Report, in one ZIP */
     public function actionKinerjaZip($tahun)
     {
@@ -145,6 +181,14 @@ class LaporanController extends Controller
             return Yii::$app->response->sendContentAsFile((string) file_get_contents($path), "Data-Dukung-Kinerja-JDIHN-$tahun.zip", ['mimeType' => 'application/zip']);
         } finally {
             @unlink($path);
+        }
+    }
+
+    private function requirePost(): void
+    {
+        if (!Yii::$app->request->isPost) {
+            Yii::$app->response->headers->set('Allow', 'POST');
+            throw new \yii\web\MethodNotAllowedHttpException('Aksi ini hanya dapat dijalankan dari tombol di halaman admin.');
         }
     }
 

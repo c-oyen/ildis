@@ -453,6 +453,15 @@ a.stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .kinerja-pdfs > li { min-width: 0; } /* lets a wide preview table scroll inside its item */
 .kinerja-pdfs .btn { text-align: left; white-space: normal; }
 .kinerja-pdfs .help-block { display: block; margin: 4px 0 0; }
+.kinerja-table td.kinerja-aksi { text-align: right; white-space: nowrap; width: 1%; }
+.kinerja-cta { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; }
+.asisten-judul { display: block; font-weight: 500; margin: 0; }
+.asisten-pilih { min-width: 260px; }
+.asisten-pilih .doc-meta { display: block; margin-top: 4px; }
+.asisten-puu { border-bottom: 1px solid var(--border); margin: 0 0 12px; padding: 0 0 10px; }
+.asisten-puu legend { border: 0; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.asisten-puu .checkbox { margin: 4px 0; }
+.asisten-puu .checkbox .doc-meta { margin-left: 6px; }
 .berkas-list .label { display: inline-block; margin-left: 6px; white-space: nowrap; }
 .berkas-list .berkas-date { color: var(--muted-foreground); white-space: nowrap; }
 @media (max-width: 600px) {

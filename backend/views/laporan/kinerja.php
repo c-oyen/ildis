@@ -14,6 +14,19 @@ $this->params['breadcrumbs'][] = $this->title;
 $tahun = $report->tahun;
 $skor = $report->skor();
 $puuRows = $report->inventarisPuu();
+// Where each weak item is fixed
+$lain = array_column(KinerjaReport::LAIN, 0);
+$kerjakan = static function (string $item) use ($tahun, $lain) {
+    return match (true) {
+        str_starts_with($item, 'PUU/peraturan'), in_array($item, array_column(KinerjaReport::PENGEMBANGAN, 0), true) => ['kinerja', 'tahun' => $tahun, '#' => 'isian'],
+        in_array($item, [KinerjaReport::LAIN['rancangan'][0], KinerjaReport::LAIN['naskah'][0], KinerjaReport::LAIN['risalah'][0]], true) => ['lengkapi', 'tahun' => $tahun, '#' => 'tautan'],
+        in_array($item, $lain, true), str_starts_with($item, 'Menu publikasi') => ['/dokumen-pembentukan-puu/create'],
+        str_starts_with($item, 'Metadata') => ['lengkapi', 'tahun' => $tahun, '#' => 'bidang'],
+        str_starts_with($item, 'Diseminasi') => ['/infografis/index'],
+        str_starts_with($item, 'Integrasi') => ['koleksi'],
+        default => null,
+    };
+};
 $fmt = Yii::$app->formatter;
 [$predikat, $arti] = $skor['predikat'];
 $yes = '<i class="fa fa-check text-success" aria-hidden="true"></i><span class="sr-only">Ada</span>';
@@ -50,6 +63,11 @@ $uses = \backend\controllers\LaporanController::USES;
         </div>
     </section>
 
+    <div class="kinerja-cta">
+        <?= Html::a('<i class="fa fa-check-square-o" aria-hidden="true"></i> Buka Asisten Kelengkapan', ['lengkapi', 'tahun' => $tahun], ['class' => 'btn btn-primary']) ?>
+        <span class="doc-meta">Isi bidang hukum dan tautkan rancangan, naskah, dan risalah untuk semua peraturan tahun <?= $tahun ?> sekaligus.</span>
+    </div>
+
     <?php foreach ($skor['variabel'] as $kode => [$label, $max, $items]): ?>
         <?php $sum = array_sum(array_column($items, 2)); ?>
         <section class="box">
@@ -59,7 +77,7 @@ $uses = \backend\controllers\LaporanController::USES;
             </div>
             <div class="box-body table-responsive">
                 <table class="table kinerja-table">
-                    <thead><tr><th>Butir</th><th class="num">Bobot</th><th class="num">Perkiraan</th><th>Keterangan</th></tr></thead>
+                    <thead><tr><th>Butir</th><th class="num">Bobot</th><th class="num">Perkiraan</th><th>Keterangan</th><th><span class="sr-only">Tindakan</span></th></tr></thead>
                     <tbody>
                     <?php foreach ($items as [$item, $bobot, $nilai, $catatan, $sebagian]): ?>
                         <tr class="<?= $nilai === null ? 'warning' : ($nilai < $bobot ? 'kinerja-kurang' : '') ?>">
@@ -67,6 +85,12 @@ $uses = \backend\controllers\LaporanController::USES;
                             <td class="num"><?= $bobot ?></td>
                             <td class="num"><?= $nilai === null ? '?' : ($sebagian ? '≈ ' : '') . $fmt->asDecimal($nilai, 1) ?></td>
                             <td><?= Html::encode($catatan) ?></td>
+                            <td class="kinerja-aksi">
+                                <?php if ($nilai === null || $nilai < $bobot): ?>
+                                    <?php $aksi = $kerjakan($item); ?>
+                                    <?= $aksi ? Html::a('Kerjakan', $aksi, ['class' => 'btn btn-xs btn-default', 'aria-label' => 'Kerjakan: ' . $item]) : '' ?>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -75,7 +99,7 @@ $uses = \backend\controllers\LaporanController::USES;
         </section>
     <?php endforeach; ?>
 
-    <?= Html::beginForm(['kinerja', 'tahun' => $tahun], 'post', ['class' => 'box kinerja-form']) ?>
+    <?= Html::beginForm(['kinerja', 'tahun' => $tahun], 'post', ['class' => 'box kinerja-form', 'id' => 'isian']) ?>
         <div class="box-header with-border"><h2 class="box-title">Isian staf</h2></div>
         <div class="box-body">
             <fieldset>
