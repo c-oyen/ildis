@@ -65,7 +65,8 @@ Operator memeriksa dokumen, menerbitkannya, lalu memperbarui feed JDIHN.
 | | |
 |---|---|
 | **Untuk masyarakat** | Pencarian dengan filter, pratinjau PDF, hubungan antarperaturan, berita, statistik, survei kepuasan, tiga bahasa |
-| **Aksesibilitas** | Perbesar teks, kontras tinggi, mode abu-abu, sorot tautan, dan bacakan halaman |
+| **Aksesibilitas** | Target WCAG 2.2 AA; perbesar teks, kontras tinggi, mode abu-abu, sorot tautan, huruf mudah dibaca, sorot fokus, hentikan animasi, kursor besar, bacakan halaman, tombol "Dengarkan" pada setiap dokumen, dan halaman pernyataan `/aksesibilitas` |
+| **Aplikasi ponsel** | Tampilan responsif 320–1440 px dan Progressive Web App: dapat dipasang, dengan service worker `/sw.js` (hanya berkas tema dan halaman luring yang disimpan) |
 | **Keamanan** | Content-Security-Policy ketat, pemeriksaan isi berkas unggahan, kata sandi minimal 15 karakter, langkah masuk lewat email (opsional), catatan audit |
 | **Privasi** | Statistik pengunjung dan Google Analytics hanya berjalan setelah pengunjung setuju |
 | **Ringan** | CSS dan JavaScript biasa, tanpa proses build dan tanpa CDN |

@@ -84,6 +84,9 @@ return [
                     'kebijakan-privasi' => 'site/privasi',
                     'sitemap.xml' => 'sitemap/index',
                     'manifest.webmanifest' => 'site/manifest',
+                    'sw.js' => 'site/service-worker',
+                    'offline' => 'site/offline',
+                    'aksesibilitas' => 'site/aksesibilitas',
                     '/rancangan' => 'rancangan/index',
                 ]
             ),

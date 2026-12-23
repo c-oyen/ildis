@@ -129,7 +129,7 @@ $lists = array_filter([
                 <ol class="rows">
                     <?php foreach ($documents as $document): ?>
                         <li>
-                            <?= Html::a(Html::encode($document->judul), ['/dokumen/view', 'id' => $document->id, 'slug' => $document->slug ?: null]) ?>
+                            <?= Html::a(Html::encode($document->judul), ['/dokumen/view', 'id' => $document->id, 'slug' => $document->slug ?: null], ['lang' => 'id']) ?>
                             <p class="doc__meta">
                                 <span><?= Html::encode($document->jenis_peraturan) ?></span>
                                 <span><?= Html::encode($document->tahun_terbit) ?></span>

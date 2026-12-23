@@ -45,6 +45,7 @@ class SecurityHeaders
             "img-src 'self' data: https:",
             "font-src 'self'",
             "manifest-src 'self'",
+            "worker-src 'self'", // the service worker at /sw.js
             "connect-src 'self'" . ($analytics ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : ''),
             "frame-src 'self'", // PDF preview
             "base-uri 'none'",

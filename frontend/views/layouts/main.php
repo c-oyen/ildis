@@ -85,9 +85,10 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
     <link rel="icon" href="<?= Agency::icon('icon-192.png') ?>" sizes="192x192" type="image/png">
     <link rel="apple-touch-icon" href="<?= Agency::icon('apple-touch-icon.png') ?>">
     <link rel="manifest" href="<?= Url::to(['/site/manifest']) ?>">
+    <meta name="jdih-sw" content="<?= Url::to(['/site/service-worker']) ?>">
     <link rel="preload" href="<?= Url::to('@web/frontend/assets/fonts/inter-latin-wght-normal.woff2') ?>" as="font" type="font/woff2" crossorigin>
-    <?php // Display settings the visitor switched on, before the first paint ?>
-    <script nonce="<?= SecurityHeaders::nonce() ?>">try { document.documentElement.className = JSON.parse(localStorage.getItem('jdih-a11y') || '[]').join(' '); } catch (e) {}</script>
+    <?php // Display settings the visitor switched on, before the first paint; "js" lets CSS hide what only works with JavaScript ?>
+    <script nonce="<?= SecurityHeaders::nonce() ?>">(function (c) { c.add('js'); try { c.add.apply(c, JSON.parse(localStorage.getItem('jdih-a11y') || '[]')); } catch (e) {} })(document.documentElement.classList);</script>
     <?php $this->head() ?>
     <?= $this->render('_google_analytics') ?>
 </head>
@@ -113,7 +114,7 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
     <?php foreach (Yii::$app->session->getAllFlashes() as $type => $messages): ?>
         <?php foreach ((array) $messages as $message): ?>
             <div class="container alert-wrap">
-                <p class="alert alert--<?= Html::encode($type) ?>" role="status">
+                <p class="alert alert--<?= Html::encode($type) ?>" role="<?= $type === 'error' ? 'alert' : 'status' ?>">
                     <i class="bi <?= $alertIcons[$type] ?? 'bi-info-circle' ?>" aria-hidden="true"></i>
                     <?= Html::encode($message) ?>
                 </p>

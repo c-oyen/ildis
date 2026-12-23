@@ -18,6 +18,7 @@ use frontend\models\Berita;
 use frontend\models\SurveyKepuasanForm;
 use common\models\VisitorStats;
 use frontend\models\Dokumen;
+use frontend\assets\AppAsset;
 
 
 class SiteController extends Controller
@@ -228,6 +229,50 @@ class SiteController extends Controller
         return $this->render('privasi');
     }
 
+    public function actionAksesibilitas()
+    {
+        return $this->render('aksesibilitas');
+    }
+
+    /** Shown by the service worker when a page cannot be loaded without a connection. */
+    public function actionOffline()
+    {
+        return $this->render('offline');
+    }
+
+    /**
+     * Service worker at the site root, so that it controls every page. Its cache name changes with
+     * the theme files and the script, which makes browsers install the new version.
+     */
+    public function actionServiceWorker()
+    {
+        $manager = Yii::$app->assetManager;
+        $bundle = $manager->getBundle(AppAsset::class);
+        $shell = [Url::to(['/site/offline'])];
+        foreach (array_merge($bundle->css, $bundle->js) as $file) {
+            $file = (array) $file;
+            $shell[] = $manager->getAssetUrl($bundle, $file[0], $file['appendTimestamp'] ?? null);
+        }
+        // The fonts the stylesheets load, with the version the icon stylesheet asks for
+        $icons = file_get_contents(Yii::getAlias($bundle->basePath . '/vendor/bootstrap-icons/bootstrap-icons.css'));
+        if (preg_match('~url\("\./(fonts/bootstrap-icons\.woff2[^"]*)"~', $icons, $match)) {
+            $shell[] = Url::to($bundle->baseUrl . '/vendor/bootstrap-icons/' . $match[1]);
+        }
+        $shell[] = Url::to($bundle->baseUrl . '/fonts/inter-latin-wght-normal.woff2');
+        $shell[] = Agency::icon('icon-192.png');
+
+        $script = file_get_contents(Yii::getAlias('@frontend/components/service-worker.js'));
+        $config = 'var SHELL = ' . Json::encode($shell) . ";\nvar OFFLINE = " . Json::encode($shell[0]) . ";\n";
+        $response = Yii::$app->response;
+        $response->format = Response::FORMAT_RAW;
+        $response->headers->set('Content-Type', 'application/javascript; charset=UTF-8');
+        // Browsers check for a new version on every visit
+        $response->headers->set('Cache-Control', 'no-cache');
+        $response->content = "'use strict';\nvar VERSION = " . Json::encode(substr(md5($config . $script), 0, 12)) . ";\n" . $config . $script;
+
+        return $response;
+    }
+
     /** Lets phones and browsers install the portal as an app. */
     public function actionManifest()
     {
@@ -250,6 +295,11 @@ class SiteController extends Controller
                 $icon('icon-512.png', '512x512', 'any'),
                 $icon('icon-maskable-512.png', '512x512', 'maskable'),
             ],
+            'categories' => ['government', 'education'],
+            // Long-press menu of the installed app
+            'shortcuts' => array_map(static fn ($item) => [
+                'name' => $item[0], 'url' => Url::to([$item[1]]), 'icons' => [$icon('icon-192.png', '192x192', 'any')],
+            ], [['Peraturan', '/dokumen/peraturan'], ['Cari dokumen', '/dokumen/index'], ['Statistik', '/statistik/index']]),
         ];
         $response = Yii::$app->response;
         $response->format = Response::FORMAT_RAW;

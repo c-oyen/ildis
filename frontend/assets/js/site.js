@@ -259,6 +259,9 @@
     function setNav(open) {
         setOpen(navToggle, open);
         document.body.classList.toggle('nav-open', open);
+        // The page behind the open menu cannot be reached with Tab or a screen reader
+        document.getElementById('main-content').inert = open;
+        document.querySelector('.site-footer').inert = open;
         navToggle.firstElementChild.className = open ? 'bi bi-x-lg' : 'bi bi-list';
         if (open) {
             closeMenus();
@@ -387,32 +390,166 @@
 
     // ---- Display settings; <head> applies the saved classes before the first paint
     var root = document.documentElement;
-    document.querySelectorAll('[data-a11y]').forEach(function (button) {
+    var status = document.getElementById('a11y-status');
+    var settings = Array.from(document.querySelectorAll('[data-a11y]'));
+    function announce(text) {
+        // A new text node is announced even when the same words come twice
+        status.textContent = '';
+        window.setTimeout(function () { status.textContent = text; }, 50);
+    }
+    function saveSettings() {
+        try {
+            localStorage.setItem('jdih-a11y', JSON.stringify(Array.from(root.classList).filter(function (name) { return name.indexOf('a11y-') === 0; })));
+        } catch (e) { /* storage blocked: the setting lasts for this page only */ }
+    }
+    settings.forEach(function (button) {
         var name = button.dataset.a11y;
         button.setAttribute('aria-pressed', String(root.classList.contains(name)));
         button.addEventListener('click', function () {
-            button.setAttribute('aria-pressed', String(root.classList.toggle(name)));
-            try {
-                localStorage.setItem('jdih-a11y', JSON.stringify(Array.from(root.classList)));
-            } catch (e) { /* storage blocked: the setting lasts for this page only */ }
+            var on = root.classList.toggle(name);
+            button.setAttribute('aria-pressed', String(on));
+            saveSettings();
+            announce(button.textContent.trim() + ': ' + (on ? status.dataset.on : status.dataset.off));
         });
     });
+    document.querySelector('[data-a11y-reset]').addEventListener('click', function () {
+        settings.forEach(function (button) {
+            root.classList.remove(button.dataset.a11y);
+            button.setAttribute('aria-pressed', 'false');
+        });
+        saveSettings();
+        announce(status.dataset.reset);
+    });
+
+    // ---- Filter panel: always open on wide screens, so its button is out of the way there
+    var wide = window.matchMedia('(min-width: 992px)');
+    function fitPanels() {
+        document.querySelectorAll('[data-toggle-panel]').forEach(function (button) {
+            button.disabled = wide.matches;
+            if (wide.matches) {
+                setOpen(button, true);
+            }
+        });
+    }
+    wide.addEventListener('change', fitPanels);
+    fitPanels();
+
+    // ---- Read aloud: the whole page from the menu, a document's details from its "Listen" button
+    var speech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    var turn = 0;
+    function speak(text, lang, done) {
+        var mine = ++turn;
+        speechSynthesis.cancel();
+        speechSynthesis.resume(); // Chrome stays paused after cancel() otherwise
+        var prefix = lang.slice(0, 2);
+        var voice = speechSynthesis.getVoices().find(function (v) { return v.lang.replace('_', '-').indexOf(prefix) === 0; });
+        // shortcut: lines and sentences as separate parts, because Chrome stops long texts after about 15 seconds
+        var parts = text.replace(/([.!?;:])\s+/g, '$1\n').split(/\n+/).map(function (part) { return part.trim(); }).filter(Boolean);
+        parts.forEach(function (part, index) {
+            var utterance = new SpeechSynthesisUtterance(part);
+            utterance.lang = lang;
+            if (voice) {
+                utterance.voice = voice;
+            }
+            utterance.onerror = function () { if (mine === turn) { done(); } };
+            if (index === parts.length - 1) {
+                utterance.onend = utterance.onerror;
+            }
+            speechSynthesis.speak(utterance);
+        });
+    }
+    function speechLang(code) {
+        return { id: 'id-ID', en: 'en-US', 'zh-CN': 'zh-CN' }[code] || code;
+    }
+    document.querySelectorAll('[data-speech]').forEach(function (item) { item.hidden = !speech; });
 
     var reader = document.querySelector('[data-read-aloud]');
-    if (!('speechSynthesis' in window)) {
-        reader.parentElement.remove();
-        return;
+    var listen = document.querySelector('[data-listen]');
+    var play, pause, stop;
+    function listenState(state) {
+        if (!listen) {
+            return;
+        }
+        pause.disabled = state !== 'playing';
+        stop.disabled = state === 'idle';
     }
-    reader.addEventListener('click', function () {
-        var reading = reader.getAttribute('aria-pressed') === 'true';
+    function stopAll() {
+        turn++;
         speechSynthesis.cancel();
-        reader.setAttribute('aria-pressed', String(!reading));
-        if (!reading) {
-            var speech = new SpeechSynthesisUtterance(document.getElementById('main-content').innerText);
-            speech.lang = root.lang;
-            speech.onend = function () { reader.setAttribute('aria-pressed', 'false'); };
-            speechSynthesis.speak(speech);
+        reader.setAttribute('aria-pressed', 'false');
+        listenState('idle');
+    }
+    if (speech) {
+        reader.addEventListener('click', function () {
+            var reading = reader.getAttribute('aria-pressed') === 'true';
+            stopAll();
+            if (!reading) {
+                reader.setAttribute('aria-pressed', 'true');
+                speak(document.getElementById('main-content').innerText, speechLang(root.lang), stopAll);
+            }
+        });
+        window.addEventListener('pagehide', function () { speechSynthesis.cancel(); });
+    }
+    if (listen) {
+        play = listen.querySelector('[data-listen-play]');
+        pause = listen.querySelector('[data-listen-pause]');
+        stop = listen.querySelector('[data-listen-stop]');
+        listen.hidden = !speech;
+        document.querySelector('[data-listen-none]').hidden = speech;
+        if (speech) {
+            play.addEventListener('click', function () {
+                if (speechSynthesis.paused && !stop.disabled) {
+                    speechSynthesis.resume();
+                } else {
+                    stopAll();
+                    var text = Array.from(document.querySelectorAll('[data-listen-text]')).map(function (part) { return part.innerText; }).join('\n');
+                    // Documents are written in Indonesian, whatever the language of the menus
+                    speak(text, 'id-ID', stopAll);
+                }
+                listenState('playing');
+            });
+            pause.addEventListener('click', function () {
+                speechSynthesis.pause();
+                listenState('paused');
+                play.focus(); // the pause button is now disabled
+            });
+            stop.addEventListener('click', function () {
+                stopAll();
+                play.focus();
+            });
+        }
+    }
+
+    // ---- Offline page: try the address again
+    onClick('[data-reload]', function () { location.reload(); });
+
+    // ---- Installable app: the service worker keeps the theme and an offline page
+    var swMeta = document.querySelector('meta[name="jdih-sw"]');
+    if (swMeta && 'serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register(swMeta.content).catch(function () { /* the site works without it */ });
+    }
+    var install = document.querySelector('[data-install]');
+    var installButton = install.querySelector('button');
+    var installHelp = document.getElementById('install-ios');
+    var installPrompt = null;
+    var standalone = window.matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches || navigator.standalone === true;
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    install.hidden = standalone || !ios;
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault(); // our own button instead of the browser's banner
+        installPrompt = e;
+        install.hidden = false;
+    });
+    window.addEventListener('appinstalled', function () { install.hidden = true; });
+    installButton.addEventListener('click', function () {
+        if (installPrompt) {
+            installPrompt.prompt();
+            installPrompt = null;
+            install.hidden = true;
+        } else {
+            // iOS has no install prompt: explain the Share menu
+            installHelp.hidden = !installHelp.hidden;
+            setOpen(installButton, !installHelp.hidden);
         }
     });
-    window.addEventListener('pagehide', function () { speechSynthesis.cancel(); });
 })();

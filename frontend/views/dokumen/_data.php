@@ -16,7 +16,7 @@ $file = $files[$model->id] ?? null;
             <span class="status status--off"><?= Yii::t('app', 'Tidak Berlaku') ?></span>
         <?php endif; ?>
     </p>
-    <h2><?= Html::a(Html::encode($model->judul), ['/dokumen/view', 'id' => $model->id, 'slug' => $model->slug ?: null]) ?></h2>
+    <h2 lang="id"><?= Html::a(Html::encode($model->judul), ['/dokumen/view', 'id' => $model->id, 'slug' => $model->slug ?: null]) ?></h2>
     <div class="doc__foot">
         <?php if ($file): ?>
             <?= Html::a(

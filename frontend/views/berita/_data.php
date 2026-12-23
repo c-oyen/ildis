@@ -17,7 +17,7 @@ $excerpt = html_entity_decode(strip_tags((string) $model->isi), ENT_QUOTES | ENT
     </div>
     <div class="news__body">
         <time datetime="<?= Html::encode($model->tanggal) ?>"><?= $model->tanggal ? Yii::$app->formatter->asDate(substr($model->tanggal, 0, 10), 'long') : '' ?></time>
-        <h3><?= Html::a(Html::encode($model->judul), ['/berita/view', 'id' => $model->id]) ?></h3>
-        <p><?= Html::encode(StringHelper::truncateWords($excerpt, 22)) ?></p>
+        <h3 lang="id"><?= Html::a(Html::encode($model->judul), ['/berita/view', 'id' => $model->id]) ?></h3>
+        <p lang="id"><?= Html::encode(StringHelper::truncateWords($excerpt, 22)) ?></p>
     </div>
 </article>

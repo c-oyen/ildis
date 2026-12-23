@@ -1,5 +1,7 @@
 <?php
 
+use yii\helpers\Html;
+
 /* @var $this yii\web\View */
 /* @var $stats array<string, array{unique: int, total: int}> */
 
@@ -17,6 +19,7 @@ $periods = [
     <?= $this->render('/layouts/_page-header', ['title' => $this->title, 'trail' => [Yii::t('app', 'Statistik') => ['/statistik/index']]]) ?>
     <div class="card table-wrap">
         <table>
+            <caption class="visually-hidden"><?= Html::encode($this->title) ?></caption>
             <thead><tr>
                 <th scope="col"><?= Yii::t('app', 'Periode') ?></th>
                 <th scope="col"><?= Yii::t('app', 'Pengunjung unik') ?></th>

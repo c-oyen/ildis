@@ -22,6 +22,7 @@ $address = FrontendConfig::text(FrontendConfig::ALAMAT);
 
         <h2><?= Yii::t('app', 'Kategori cookie dan penyimpanan lokal') ?></h2>
         <table class="policy-table">
+            <caption class="visually-hidden"><?= Yii::t('app', 'Kategori cookie dan penyimpanan lokal') ?></caption>
             <thead>
                 <tr>
                     <th scope="col"><?= Yii::t('app', 'Kategori') ?></th>
@@ -46,8 +47,14 @@ $address = FrontendConfig::text(FrontendConfig::ALAMAT);
                 <tr>
                     <td><?= Yii::t('app', 'Esensial') ?></td>
                     <td><code>jdih-a11y</code> (localStorage)</td>
-                    <td><?= Yii::t('app', 'Mengingat pengaturan tampilan (ukuran teks, kontras, warna, tautan), hanya setelah Anda mengaktifkannya.') ?></td>
+                    <td><?= Yii::t('app', 'Mengingat pengaturan tampilan (ukuran teks, kontras, warna, tautan, huruf, fokus, animasi, kursor), hanya setelah Anda mengaktifkannya.') ?></td>
                     <td><?= Yii::t('app', 'Sampai Anda menghapusnya') ?></td>
+                </tr>
+                <tr>
+                    <td><?= Yii::t('app', 'Esensial') ?></td>
+                    <td><code>jdih-*</code> (Cache Storage)</td>
+                    <td><?= Yii::t('app', 'Menyimpan berkas tampilan situs dan halaman luring agar portal tetap terbuka saat koneksi terputus. Tidak berisi data pribadi, halaman yang Anda buka, atau dokumen yang Anda unduh.') ?></td>
+                    <td><?= Yii::t('app', 'Sampai versi situs berikutnya') ?></td>
                 </tr>
                 <tr>
                     <td><?= Yii::t('app', 'Analitik (opsional)') ?></td>

@@ -48,7 +48,7 @@ foreach ($social as $property => $value) {
         'lead' => $model->tanggal ? Yii::$app->formatter->asDate(substr($model->tanggal, 0, 10), 'long') : null,
         'trail' => [Yii::t('app', 'Berita') => ['/berita/index']],
     ]) ?>
-    <div class="card prose">
+    <div class="card prose" lang="id">
         <?php if ($image): ?><?= LazyImage::img($image, ['class' => 'cover', 'alt' => ''], false) ?><?php endif; ?>
         <?= HtmlSanitizer::purify($model->isi) ?>
     </div>

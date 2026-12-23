@@ -46,8 +46,16 @@ $versionPath = dirname(__DIR__, 3) . '/VERSION';
                 <li><?= Html::a(Yii::t('app', 'Statistik'), ['/statistik/index']) ?></li>
                 <li><?= Html::a(Yii::t('app', 'Survei Kepuasan'), ['/site/survey']) ?></li>
                 <li><?= Html::a(Yii::t('app', 'Kontak'), ['/site/kontak']) ?></li>
+                <li><?= Html::a(Yii::t('app', 'Aksesibilitas'), ['/site/aksesibilitas']) ?></li>
                 <li><?= Html::a(Yii::t('app', 'Kebijakan Privasi'), ['/site/privasi']) ?></li>
                 <li><button type="button" class="footer-link-btn" data-consent-manage><?= Yii::t('app', 'Pengaturan Cookie') ?></button></li>
+                <?php // site.js shows this where the browser can install the portal as an app ?>
+                <li data-install hidden>
+                    <button type="button" class="footer-link-btn" aria-expanded="false" aria-controls="install-ios">
+                        <i class="bi bi-phone" aria-hidden="true"></i> <?= Yii::t('app', 'Pasang aplikasi') ?>
+                    </button>
+                    <p id="install-ios" class="install-help" hidden><?= Yii::t('app', 'Di iPhone atau iPad: buka situs ini di Safari, ketuk tombol Bagikan, lalu pilih "Tambah ke Layar Utama".') ?></p>
+                </li>
             </ul>
         </section>
         <?php foreach ($sections as $section): ?>

@@ -14,13 +14,18 @@ $settings = [
     'a11y-contrast' => ['bi-circle-half', Yii::t('app', 'Kontras tinggi')],
     'a11y-grayscale' => ['bi-palette', Yii::t('app', 'Mode abu-abu')],
     'a11y-links' => ['bi-link-45deg', Yii::t('app', 'Sorot tautan')],
+    'a11y-readable' => ['bi-fonts', Yii::t('app', 'Huruf mudah dibaca')],
+    'a11y-focus' => ['bi-bullseye', Yii::t('app', 'Sorot fokus keyboard')],
+    'a11y-still' => ['bi-pause-circle', Yii::t('app', 'Hentikan animasi')],
+    'a11y-cursor' => ['bi-cursor', Yii::t('app', 'Kursor besar')],
 ];
 ?>
 <div class="tools">
     <div class="dropdown">
-        <button type="button" class="tool" data-toggle-menu aria-expanded="false" aria-controls="menu-lang"
-                aria-label="<?= Yii::t('app', 'Pilih bahasa') ?>">
-            <i class="bi bi-translate" aria-hidden="true"></i> <span><?= $short[$language] ?? 'ID' ?></span>
+        <?php // The visible code is part of the name (WCAG 2.5.3), so voice control finds the button by what it shows ?>
+        <button type="button" class="tool" data-toggle-menu aria-expanded="false" aria-controls="menu-lang">
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            <span class="visually-hidden"><?= Yii::t('app', 'Pilih bahasa') ?>:</span> <span><?= $short[$language] ?? 'ID' ?></span>
         </button>
         <ul class="menu menu--end" id="menu-lang">
             <?php foreach (Language::ALL as $code => $name): ?>
@@ -45,13 +50,22 @@ $settings = [
                     </button>
                 </li>
             <?php endforeach; ?>
-            <li>
+            <li data-speech hidden>
                 <button type="button" data-read-aloud aria-pressed="false">
                     <i class="bi bi-volume-up" aria-hidden="true"></i> <?= Yii::t('app', 'Bacakan halaman') ?>
                 </button>
             </li>
+            <li class="menu__split">
+                <button type="button" data-a11y-reset>
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <?= Yii::t('app', 'Atur ulang tampilan') ?>
+                </button>
+            </li>
+            <li><?= Html::a('<i class="bi bi-info-circle" aria-hidden="true"></i> ' . Yii::t('app', 'Tentang aksesibilitas'), ['/site/aksesibilitas']) ?></li>
         </ul>
     </div>
+    <?php // Read by screen readers when a setting changes ?>
+    <p class="visually-hidden" id="a11y-status" role="status" data-on="<?= Yii::t('app', 'aktif') ?>" data-off="<?= Yii::t('app', 'nonaktif') ?>"
+       data-reset="<?= Yii::t('app', 'Tampilan dikembalikan ke bawaan.') ?>"></p>
     <button type="button" class="tool tool--nav" id="nav-toggle" aria-expanded="false" aria-controls="site-nav"
             aria-label="<?= Yii::t('app', 'Menu') ?>">
         <i class="bi bi-list" aria-hidden="true"></i>

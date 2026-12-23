@@ -154,21 +154,35 @@ $legalForce = match ($model->status) {
                 <li><?= Html::a($listName, [$listRoute]) ?></li>
             </ol>
         </nav>
-        <p class="doc__meta">
-            <span><?= Html::encode($model->jenis_peraturan ?: $listName) ?></span>
+        <p class="doc__meta" data-listen-text>
+            <span lang="id"><?= Html::encode($model->jenis_peraturan ?: $listName) ?></span>
             <?php if ($type === Dokumen::TYPE_PERATURAN && in_array($model->status, ['Berlaku', 'Tidak Berlaku'], true)): ?>
                 <span class="status status--<?= $model->status === 'Berlaku' ? 'on' : 'off' ?>">
                     <?= $model->status === 'Berlaku' ? Yii::t('app', 'Berlaku') : Yii::t('app', 'Tidak Berlaku') ?>
                 </span>
             <?php endif; ?>
         </p>
-        <h1><?= Html::encode($model->judul) ?></h1>
+        <?php // Documents are written in Indonesian, also when the interface is in another language (WCAG 3.1.2) ?>
+        <h1 lang="id" data-listen-text><?= Html::encode($model->judul) ?></h1>
         <?= $this->render('_counts', $documentStats) ?>
+        <?php // Regulation read aloud for visitors who cannot read the screen; site.js shows it where the browser can speak ?>
+        <div class="actions listen" data-listen hidden>
+            <button type="button" class="btn btn--primary btn--small" data-listen-play aria-label="<?= Yii::t('app', 'Dengarkan rincian dokumen') ?>">
+                <i class="bi bi-volume-up" aria-hidden="true"></i> <?= Yii::t('app', 'Dengarkan') ?>
+            </button>
+            <button type="button" class="btn btn--small" data-listen-pause disabled>
+                <i class="bi bi-pause-fill" aria-hidden="true"></i> <?= Yii::t('app', 'Jeda') ?>
+            </button>
+            <button type="button" class="btn btn--small" data-listen-stop disabled>
+                <i class="bi bi-stop-fill" aria-hidden="true"></i> <?= Yii::t('app', 'Berhenti') ?>
+            </button>
+        </div>
+        <p class="muted" data-listen-none hidden><?= Yii::t('app', 'Browser ini tidak dapat membacakan teks. Gunakan pembaca layar, atau buka halaman ini di Chrome, Edge, atau Safari.') ?></p>
     </header>
 
     <div class="split split--end">
         <div class="stack">
-            <section class="card">
+            <section class="card" data-listen-text>
                 <h2><?= Yii::t('app', 'Rincian') ?></h2>
                 <dl class="facts">
                     <?php foreach ($facts as $label => $value): ?>
@@ -190,7 +204,7 @@ $legalForce = match ($model->status) {
                         <ul class="files">
                             <?php foreach ($related as $doc): ?>
                                 <li><?= Html::a(
-                                    '<i class="bi bi-diagram-3" aria-hidden="true"></i> <span>' . Html::encode($doc->judul)
+                                    '<i class="bi bi-diagram-3" aria-hidden="true"></i> <span lang="id">' . Html::encode($doc->judul)
                                     . '<br><small class="muted">' . Html::encode($doc->jenis_peraturan) . '</small></span>',
                                     ['/dokumen/view', 'id' => $doc->id, 'slug' => $doc->getUrlSlug()]
                                 ) ?></li>
@@ -226,9 +240,10 @@ $legalForce = match ($model->status) {
                         <?= Yii::t('app', 'Masukan Anda dibaca tim pembentukan peraturan. Nama dan e-mail tidak ditampilkan dan hanya dipakai untuk menanggapi.') ?>
                         <?= Html::a(Yii::t('app', 'Kebijakan Privasi'), ['/site/privasi']) ?>.
                     </p>
+                    <p class="muted"><?= Yii::t('app', 'Kolom bertanda * wajib diisi.') ?></p>
                     <?= Html::beginForm(['/dokumen/masukan', 'id' => $model->id], 'post') ?>
                         <div class="field">
-                            <label for="masukan-nama"><?= Yii::t('app', 'Nama') ?></label>
+                            <label for="masukan-nama"><?= Yii::t('app', 'Nama') ?> <span class="required" aria-hidden="true">*</span></label>
                             <input type="text" id="masukan-nama" name="MasukanPublik[nama]" maxlength="100" required autocomplete="name">
                         </div>
                         <div class="field">
@@ -236,8 +251,9 @@ $legalForce = match ($model->status) {
                             <input type="email" id="masukan-email" name="MasukanPublik[email]" maxlength="255" autocomplete="email">
                         </div>
                         <div class="field">
-                            <label for="masukan-isi"><?= Yii::t('app', 'Masukan') ?></label>
-                            <textarea id="masukan-isi" name="MasukanPublik[isi]" rows="6" minlength="10" maxlength="5000" required aria-describedby="masukan-note"></textarea>
+                            <label for="masukan-isi"><?= Yii::t('app', 'Masukan') ?> <span class="required" aria-hidden="true">*</span></label>
+                            <textarea id="masukan-isi" name="MasukanPublik[isi]" rows="6" minlength="10" maxlength="5000" required aria-describedby="masukan-isi-hint masukan-note"></textarea>
+                            <p class="muted" id="masukan-isi-hint"><?= Yii::t('app', 'Minimal 10 karakter, maksimal 5.000 karakter.') ?></p>
                         </div>
                         <div class="hp" aria-hidden="true">
                             <label for="masukan-website">Website</label>
