@@ -7,8 +7,8 @@ use yii\base\Event;
 use yii\web\Response;
 
 /**
- * Content-Security-Policy of the pages PHP builds. Nginx sends a wider policy for every file; browsers apply
- * both, so the stricter one wins. An injected <script> has no nonce and does not run on the public site.
+ * Content-Security-Policy of the pages PHP builds. Nginx adds its own policy only to responses without one
+ * (files, downloads), so a page carries one policy. An injected <script> has no nonce and does not run on the public site.
  */
 class SecurityHeaders
 {
