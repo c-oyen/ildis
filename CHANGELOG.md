@@ -1,3 +1,9 @@
+## [5.0.1](https://github.com/c-oyen/ildis/compare/v5.0.0...v5.0.1) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** perbarui yii2, symfony/mailer, dan symfony/mime untuk menutup celah keamanan ([75eece7](https://github.com/c-oyen/ildis/commit/75eece718bde813f144aca6251c8749fe5ffe3bd))
+
 ## [5.0.0](https://github.com/c-oyen/ildis/compare/v4.22.0...v5.0.0) (2026-12-23)
 
 ### ⚠ BREAKING CHANGES
