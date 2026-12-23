@@ -4,6 +4,7 @@ use backend\components\Berkas;
 use backend\components\KelengkapanReport;
 use backend\components\Ui;
 use backend\models\DataLampiran;
+use common\components\PdfGabung;
 use mdm\admin\components\Helper;
 use yii\helpers\Html;
 
@@ -24,6 +25,9 @@ $pdfs = count(array_filter($files, static fn ($file) => Berkas::isPdf($file->dok
 $gabung = Berkas::statusGabungan((int) $model->id);
 $merged = $gabung['state'] !== 'satu';
 $fmt = Yii::$app->formatter;
+$name = static fn ($file) => '"' . ($file->judul_lampiran ?: $file->dokumen_lampiran) . '"';
+$isi = $merged ? [] : Berkas::isiGabungan($files);
+$total = array_sum(array_column($isi, 'size'));
 ?>
 <div class="berkas">
     <div class="berkas-head">
@@ -48,6 +52,30 @@ $fmt = Yii::$app->formatter;
                     'data-method' => 'post',
                     'data-confirm' => "Gabungkan {$gabung['pdfs']} PDF menjadi satu berkas dan kirim ke JDIHN? Berkas aslinya tetap tampil di portal.",
                 ]) ?>
+                <details class="pratinjau pratinjau--penuh">
+                    <summary>Pratinjau hasil gabungan</summary>
+                    <div class="pratinjau-isi">
+                        <p class="pratinjau-catatan">
+                            Hasilnya satu PDF bernama <code>jdihn-gabungan-<?= (int) $model->id ?>.pdf</code>
+                            (diberi nomor bila nama itu sudah dipakai), sekitar <?= $fmt->asShortSize($total, 1) ?>.
+                            Halamannya disusun berurutan seperti di bawah. Untuk mengubah urutan, pilih PDF lain sebagai yang dikirim ke JDIHN: PDF itu menjadi yang pertama.
+                        </p>
+                        <ol class="pratinjau-urutan">
+                            <?php foreach ($isi as ['file' => $file, 'size' => $size]): ?>
+                                <li>
+                                    <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
+                                    <?= Html::encode($file->judul_lampiran ?: $file->dokumen_lampiran) ?>
+                                    <span class="doc-meta"><?= Html::encode($file->dokumen_lampiran) ?> · <?= $fmt->asShortSize($size, 1) ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ol>
+                        <?php if ($total > PdfGabung::BATAS): ?>
+                            <p class="text-danger">Total lebih dari <?= $fmt->asShortSize(PdfGabung::BATAS, 0) ?>: terlalu besar untuk digabung. Kirim satu PDF saja.</p>
+                        <?php elseif ($total > PdfGabung::BATAS_WEB): ?>
+                            <p class="text-warning">Lebih dari <?= $fmt->asShortSize(PdfGabung::BATAS_WEB, 0) ?>: server menggabungkannya otomatis paling lambat satu jam setelah dipilih. Sementara itu JDIHN menerima PDF pertama.</p>
+                        <?php endif; ?>
+                    </div>
+                </details>
             <?php else: ?>
                 <p>
                     <strong>JDIHN menerima gabungan <?= $gabung['pdfs'] ?> PDF</strong> sesuai urutan daftar.
@@ -103,7 +131,9 @@ $fmt = Yii::$app->formatter;
                             <?php if (($merged || $file !== $jdihn) && Berkas::isPdf($file->dokumen_lampiran) && $can('jdihn-lampiran')): ?>
                                 <?= Ui::action('fa-paper-plane-o', $merged ? 'Kirim PDF ini saja ke JDIHN' : 'Kirim PDF ini ke JDIHN', ["$route/jdihn-lampiran", 'id' => $file->id], [
                                     'data-method' => 'post',
-                                    'data-confirm' => $merged ? 'Kirim PDF ini saja ke JDIHN, menggantikan gabungan semua PDF?' : 'Kirim PDF ini ke JDIHN, menggantikan PDF yang sekarang dikirim?',
+                                    'data-confirm' => $merged
+                                        ? 'Kirim ' . $name($file) . " saja ke JDIHN, menggantikan gabungan {$gabung['pdfs']} PDF? Berkas gabungannya tetap tersimpan di Penyimpanan Berkas."
+                                        : 'Kirim ' . $name($file) . ' ke JDIHN, menggantikan ' . ($jdihn ? $name($jdihn) : 'berkas') . ' yang sekarang dikirim? PDF ini menjadi yang pertama di daftar.',
                                 ]) ?>
                             <?php endif; ?>
                             <?php if ($can('ubah-lampiran')): ?>

@@ -133,6 +133,12 @@ $uses = \backend\controllers\LaporanController::USES;
                     <li>
                         <?= Html::a('<i class="fa fa-file-pdf-o" aria-hidden="true"></i> ' . Html::encode($title), ['kinerja-pdf', 'tahun' => $tahun, 'jenis' => $key], ['class' => 'btn btn-default']) ?>
                         <span class="help-block"><?= $uses[$key] ?></span>
+                        <details class="pratinjau pratinjau--penuh">
+                            <summary>Pratinjau isi</summary>
+                            <div class="pratinjau-isi table-responsive">
+                                <?= $this->render('_kinerja-tabel', ['report' => $report, 'jenis' => $key, 'limit' => 5]) ?>
+                            </div>
+                        </details>
                     </li>
                 <?php endforeach; ?>
             </ul>

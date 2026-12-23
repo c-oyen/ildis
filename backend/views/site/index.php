@@ -45,6 +45,16 @@ if (Helper::checkRoute('/laporan/koleksi')) {
 $tasks = array_filter($tasks, static fn ($task) => $task[1] > 0);
 
 $types = array_keys(array_filter(KelengkapanReport::ROUTES, static fn ($route) => Helper::checkRoute("/$route/view")));
+// First-visit tips (site.js shows them until closed); only pages this user can open, '' for a tip without a link
+$firstList = $types ? '/' . KelengkapanReport::ROUTES[$types[0]] . '/index' : null;
+$tips = array_filter([
+    ['fa-upload', 'Unggah berkas ada di tab Berkas pada setiap dokumen', 'Buka dokumen dari daftar, lalu pilih tab Berkas atau tombol Unggah berkas di bagian atas halaman dokumen.', $firstList, 'Buka daftar dokumen'],
+    ['fa-eye', 'Lihat hasilnya sebelum menerbitkan', 'Setiap halaman dokumen punya Pratinjau di portal (tampilan bagi pengunjung) dan Pratinjau data JDIHN (data yang diterima JDIHN beserta yang masih kurang).', '', ''],
+    ['fa-bar-chart', 'Laporan Kinerja JDIHN', 'Perkiraan nilai e-Report tahun ini dan PDF data dukung yang siap diunduh. Isinya bisa dipratinjau dulu.', '/laporan/kinerja', 'Buka Laporan Kinerja'],
+    ['fa-hdd-o', 'Penyimpanan Berkas', 'Semua berkas di server. Berkas yang dilepas dari dokumen tetap tersimpan di sini sampai dihapus.', '/penyimpanan/index', 'Buka Penyimpanan Berkas'],
+    ['fa-comment-o', 'Masukan Publik', 'Tanggapan masyarakat atas rancangan peraturan yang dibuka untuk partisipasi publik.', '/masukan-publik/index', 'Buka Masukan Publik'],
+], static fn ($tip) => $tip[3] === '' || ($tip[3] !== null && Helper::checkRoute($tip[3])));
+
 $recent = DokumenJdih::find()->where(['tipe_dokumen' => $types])->orderBy(['updated_at' => SORT_DESC, 'id' => SORT_DESC])->limit(6)->all();
 ?>
 <section class="welcome">
@@ -55,7 +65,30 @@ $recent = DokumenJdih::find()->where(['tipe_dokumen' => $types])->orderBy(['upda
     <div class="welcome-actions">
         <?php if ($waiting): ?><?= Html::a('Periksa ' . $number($waiting) . ' dokumen', ['/verifikasi/index'], ['class' => 'btn btn-gold']) ?><?php endif; ?>
         <a class="btn btn-ghost" href="/" target="_blank"><i class="fa fa-external-link" aria-hidden="true"></i> Buka portal</a>
+        <button type="button" class="btn btn-ghost" data-petunjuk-buka aria-controls="petunjuk" aria-expanded="false" hidden><i class="fa fa-lightbulb-o" aria-hidden="true"></i> Petunjuk</button>
     </div>
+</section>
+
+<section class="box petunjuk" id="petunjuk" aria-labelledby="petunjuk-judul" data-petunjuk hidden>
+    <div class="box-header with-border">
+        <h2 class="box-title" id="petunjuk-judul" tabindex="-1"><i class="fa fa-lightbulb-o" aria-hidden="true"></i> Petunjuk singkat untuk memulai</h2>
+        <button type="button" class="btn btn-default btn-sm" data-petunjuk-tutup>Tutup petunjuk</button>
+    </div>
+    <ol class="petunjuk-list">
+        <?php foreach ($tips as [$icon, $title, $text, $url, $link]): ?>
+            <li>
+                <span class="petunjuk-ikon"><i class="fa <?= $icon ?>" aria-hidden="true"></i></span>
+                <div>
+                    <strong><?= Html::encode($title) ?></strong>
+                    <p><?= Html::encode($text) ?></p>
+                    <?php if ($url): ?>
+                        <a href="<?= Html::encode(Url::to([$url])) ?>"><?= Html::encode($link) ?> <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+                    <?php endif; ?>
+                </div>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+    <p class="petunjuk-catatan">Petunjuk ini bisa dibuka lagi kapan saja dengan tombol <strong>Petunjuk</strong> di atas.</p>
 </section>
 
 <div class="stat-grid">

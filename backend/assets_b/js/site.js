@@ -161,3 +161,130 @@ if (window.jQuery && jQuery.summernote && jQuery.summernote.lang['id-ID']) {
         dialog.querySelector('[value=no]').focus();
     };
 })();
+
+// Files picked for upload, listed before they are sent: name, type, size, and the PDF JDIHN will get (Berkas::picker)
+(function () {
+    'use strict';
+
+    var kinds = {
+        pdf: ['PDF', 'fa-file-pdf-o'], jpg: ['Gambar', 'fa-file-image-o'], jpeg: ['Gambar', 'fa-file-image-o'],
+        png: ['Gambar', 'fa-file-image-o'], webp: ['Gambar', 'fa-file-image-o'], docx: ['Word', 'fa-file-word-o'],
+        odt: ['Dokumen ODT', 'fa-file-word-o'], xlsx: ['Excel', 'fa-file-excel-o'], ods: ['Lembar ODS', 'fa-file-excel-o'],
+        pptx: ['PowerPoint', 'fa-file-powerpoint-o']
+    };
+
+    function size(bytes) {
+        return bytes >= 1048576 ? (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    function tag(name, className, text) {
+        var el = document.createElement(name);
+        if (className) {
+            el.className = className;
+        }
+        if (text) {
+            el.textContent = text; // file names come from the user's disk: never as HTML
+        }
+        return el;
+    }
+
+    document.querySelectorAll('input[type=file][data-pratinjau]').forEach(function (input) {
+        var accepted = input.getAttribute('data-pratinjau').split(',');
+        var max = Number(input.getAttribute('data-maks')) || Infinity;
+        var maxTotal = Number(input.getAttribute('data-maks-total')) || Infinity;
+        var toJdihn = input.getAttribute('data-jdihn') === '1';
+        // Present before anything is picked, so screen readers announce the list when it appears
+        var box = tag('div', 'berkas-pilihan');
+        box.setAttribute('role', 'status');
+        box.setAttribute('aria-live', 'polite');
+        (input.closest('.form-group') || input.parentNode).appendChild(box);
+
+        function render() {
+            box.textContent = '';
+            var files = Array.prototype.slice.call(input.files || []);
+            if (!files.length) {
+                return;
+            }
+            var list = tag('ul', 'berkas-pilihan-list');
+            var total = 0;
+            var jdihnMarked = !toJdihn;
+            var refused = 0;
+            files.forEach(function (file) {
+                var dot = file.name.lastIndexOf('.');
+                var ext = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : '';
+                var kind = accepted.indexOf(ext) >= 0 ? kinds[ext] || [ext.toUpperCase(), 'fa-file-o'] : null;
+                var item = tag('li');
+                var icon = tag('i', 'fa ' + (kind ? kind[1] : 'fa-file-o'));
+                icon.setAttribute('aria-hidden', 'true');
+                item.appendChild(icon);
+                item.appendChild(tag('span', 'berkas-pilihan-nama', file.name));
+                item.appendChild(tag('span', 'doc-meta', (kind ? kind[0] : 'Jenis tidak dikenal') + ' · ' + size(file.size)));
+                total += file.size;
+                if (!kind) {
+                    refused++;
+                    item.appendChild(tag('span', 'label label-danger', 'Jenis tidak diterima'));
+                } else if (file.size > max) {
+                    refused++;
+                    item.appendChild(tag('span', 'label label-danger', 'Terlalu besar, maksimal ' + size(max)));
+                } else if (!jdihnMarked && ext === 'pdf') {
+                    jdihnMarked = true;
+                    item.appendChild(tag('span', 'label label-success', 'Akan dikirim ke JDIHN'));
+                }
+                list.appendChild(item);
+            });
+            box.appendChild(tag('p', 'berkas-pilihan-judul', files.length + ' berkas dipilih, total ' + size(total) + '. Periksa daftar ini, lalu klik Simpan.'));
+            box.appendChild(list);
+            if (refused) {
+                box.appendChild(tag('p', 'text-danger', 'Berkas bertanda merah tidak dapat diunggah. Hapus pilihan, lalu pilih ulang tanpa berkas itu.'));
+            }
+            if (total > maxTotal) {
+                box.appendChild(tag('p', 'text-danger', 'Total melebihi batas sekali kirim (' + size(maxTotal) + '). Unggah sebagian dulu, sisanya setelah tersimpan.'));
+            }
+        }
+
+        // jQuery: the kartik widget announces a cleared selection only as a jQuery event
+        jQuery(input).on('change filecleared', render);
+    });
+})();
+
+// First-visit tips on the dashboard; closing them is remembered in this browser
+(function () {
+    'use strict';
+
+    var panel = document.querySelector('[data-petunjuk]');
+    var opener = document.querySelector('[data-petunjuk-buka]');
+    if (!panel || !opener) {
+        return;
+    }
+    var key = 'petunjuk-dashboard';
+
+    function show(visible) {
+        panel.hidden = !visible;
+        opener.setAttribute('aria-expanded', String(visible));
+        try {
+            if (visible) {
+                localStorage.removeItem(key);
+            } else {
+                localStorage.setItem(key, 'tutup');
+            }
+        } catch (e) { /* storage blocked: the tips come back on the next visit */ }
+    }
+
+    var closed = false;
+    try { closed = localStorage.getItem(key) === 'tutup'; } catch (e) { /* storage blocked */ }
+    opener.hidden = false;
+    panel.hidden = closed;
+    opener.setAttribute('aria-expanded', String(!closed));
+
+    opener.addEventListener('click', function () {
+        var visible = panel.hidden;
+        show(visible);
+        if (visible) {
+            document.getElementById('petunjuk-judul').focus();
+        }
+    });
+    panel.querySelector('[data-petunjuk-tutup]').addEventListener('click', function () {
+        show(false);
+        opener.focus();
+    });
+})();

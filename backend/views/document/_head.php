@@ -23,7 +23,8 @@ $meta = array_filter([$model->jenis_peraturan, $model->nomor_peraturan ? "Nomor 
 
 // Where each gap is filled in; a missing file on disk is replaced on the page of the file JDIHN gets
 $report = KelengkapanReport::ofDocument((int) $model->id);
-$main = Berkas::keJdihn(DataLampiran::ofDocument((int) $model->id)->all());
+$files = DataLampiran::ofDocument((int) $model->id)->all();
+$main = Berkas::keJdihn($files);
 $fixes = ['tanggal' => 'update', 'schema' => 'update', 'pdf' => 'tambah-lampiran', 'file' => $main ? 'ubah-lampiran' : 'tambah-lampiran', 'abstrak' => 'ubah-abstrak', 'subjek' => 'tambah-subyek', 'bidang' => 'update'];
 $fixIds = ['file' => $main->id ?? $model->id];
 
@@ -75,4 +76,5 @@ $ask = static fn (string $question) => ['data-method' => 'post', 'data-confirm' 
     <?php else: ?>
         <p class="doc-complete"><i class="fa fa-check" aria-hidden="true"></i> Data untuk JDIHN sudah lengkap.</p>
     <?php endif; ?>
+    <?= $this->render('/document/_pratinjau', ['model' => $model, 'report' => $report, 'files' => $files]) ?>
 </section>

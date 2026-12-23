@@ -120,16 +120,34 @@ class Berkas
     /** @return string[] absolute paths of the document's PDFs that are on disk, in DataLampiran::ORDER */
     public static function pathPdf(int $idDokumen): array
     {
-        $folder = Yii::getAlias('@common/dokumen/');
-        $paths = [];
-        foreach (DataLampiran::ofDocument($idDokumen)->select('dokumen_lampiran')->column() as $name) {
-            // Names come from the database: only plain files of the folder, never a path elsewhere
-            if (self::isPdf($name) && basename((string) $name) === $name && is_file($folder . $name)) {
-                $paths[] = $folder . $name;
+        return array_values(array_filter(array_map(self::pathOf(...), DataLampiran::ofDocument($idDokumen)->select('dokumen_lampiran')->column())));
+    }
+
+    /**
+     * What gabungkan() merges, in that order; for the preview staff see before they choose it.
+     *
+     * @param DataLampiran[] $files of one document, in DataLampiran::ORDER
+     * @return array{file: DataLampiran, size: int}[]
+     */
+    public static function isiGabungan(array $files): array
+    {
+        $parts = [];
+        foreach ($files as $file) {
+            if (($path = self::pathOf($file->dokumen_lampiran)) !== null) {
+                $parts[] = ['file' => $file, 'size' => (int) filesize($path)];
             }
         }
 
-        return $paths;
+        return $parts;
+    }
+
+    /** Absolute path of a PDF of the folder, null when the name is no PDF there */
+    private static function pathOf(?string $name): ?string
+    {
+        $path = Yii::getAlias('@common/dokumen/') . $name;
+
+        // Names come from the database: only plain files of the folder, never a path elsewhere
+        return self::isPdf($name) && basename((string) $name) === $name && is_file($path) ? $path : null;
     }
 
     /**
@@ -246,11 +264,23 @@ class Berkas
         };
     }
 
-    /** Options of the kartik FileInput that picks files; checks type, size and count in the browser before sending. */
-    public static function picker(bool $multiple = true): array
+    /**
+     * Options of the kartik FileInput that picks files; checks type, size and count in the browser before sending.
+     * site.js lists the picked files under it (data-pratinjau).
+     *
+     * @param bool $pdfKeJdihn the first PDF picked becomes the file JDIHN gets (the document has no PDF yet)
+     */
+    public static function picker(bool $multiple = true, bool $pdfKeJdihn = false): array
     {
         return [
-            'options' => ['multiple' => $multiple, 'accept' => '.' . implode(',.', self::JENIS)],
+            'options' => [
+                'multiple' => $multiple,
+                'accept' => '.' . implode(',.', self::JENIS),
+                'data-pratinjau' => implode(',', self::JENIS),
+                'data-maks' => self::bytes(ini_get('upload_max_filesize')),
+                'data-maks-total' => self::bytes(ini_get('post_max_size')),
+                'data-jdihn' => $pdfKeJdihn ? '1' : '0',
+            ],
             'pluginOptions' => [
                 'allowedFileExtensions' => self::JENIS,
                 'showUpload' => false,

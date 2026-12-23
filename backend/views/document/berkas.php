@@ -18,7 +18,15 @@ $this->title = $adding ? 'Unggah berkas' : 'Ubah berkas';
 $this->params['breadcrumbs'][] = ['label' => Yii::$app->controller->id === 'dokumen-pembentukan-puu' ? 'Pembentukan PUU' : ucfirst(Yii::$app->controller->id), 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => mb_strimwidth(html_entity_decode((string) $dokumen->judul, ENT_QUOTES | ENT_HTML5), 0, 60, '...'), 'url' => ['view', 'id' => $dokumen->id]];
 $this->params['breadcrumbs'][] = $this->title;
-$hasFiles = !$adding || $model::find()->where(['id_dokumen' => $dokumen->id])->exists();
+$names = $adding ? $model::find()->select('dokumen_lampiran')->where(['id_dokumen' => $dokumen->id])->column() : [];
+$hasPdf = array_filter($names, [Berkas::class, 'isPdf']) !== [];
+// What happens to JDIHN, said before the upload (Berkas::keJdihn(), Berkas::perbaruiGabungan())
+$jdihn = match (true) {
+    $names === [] => 'PDF pertama yang dipilih dikirim ke JDIHN; bisa diganti nanti di tab Berkas.',
+    !$hasPdf => 'Berkas ditambahkan setelah berkas yang sudah ada. Dokumen ini belum punya PDF, jadi PDF pertama yang dipilih dikirim ke JDIHN.',
+    (bool) $dokumen->jdihn_gabung => 'Berkas ditambahkan setelah berkas yang sudah ada. PDF baru ikut masuk gabungan yang dikirim ke JDIHN.',
+    default => 'Berkas ditambahkan setelah berkas yang sudah ada. PDF yang dikirim ke JDIHN tidak berubah.',
+};
 
 $form = ActiveForm::begin([
     'layout' => 'horizontal',
@@ -32,9 +40,8 @@ $form = ActiveForm::begin([
     <div class="box-header with-border"><h2 class="box-title"><?= Html::encode($this->title) ?></h2></div>
     <div class="box-body">
         <?php if ($adding): ?>
-            <?= $form->field($model, 'dokumen_lampiran[]')->widget(FileInput::class, Berkas::picker())->label('Berkas')
-                ->hint('Boleh memilih beberapa berkas sekaligus (' . Berkas::batas() . '). '
-                    . ($hasFiles ? 'Berkas ditambahkan setelah berkas yang sudah ada.' : 'PDF pertama dikirim ke JDIHN; bisa diganti nanti di tab Berkas.')) ?>
+            <?= $form->field($model, 'dokumen_lampiran[]')->widget(FileInput::class, Berkas::picker(true, !$hasPdf && !$dokumen->jdihn_gabung))->label('Berkas')
+                ->hint('Boleh memilih beberapa berkas sekaligus (' . Berkas::batas() . '): PDF, gambar, Word, Excel, atau PowerPoint. ' . $jdihn) ?>
             <?= $form->field($model, 'judul_lampiran')->textInput(['maxlength' => true])->label('Judul berkas')
                 ->hint('Kosongkan untuk memakai nama berkas. Bila memilih beberapa berkas, tiap berkas memakai namanya sendiri.') ?>
         <?php else: ?>

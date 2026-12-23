@@ -22,6 +22,17 @@ class KelengkapanReport
         'bidang' => 'Tanpa bidang hukum',
     ];
 
+    /** What each gap means for JDIHN, in words new staff understand */
+    public const PENJELASAN = [
+        'tanggal' => 'JDIHN menampilkan tanggal penetapan dan pengundangan. Tanpa tanggal, data dokumen ini tampil tidak lengkap di JDIHN.',
+        'schema' => 'Ada isian yang bentuknya tidak sesuai aturan JDIHN, misalnya tahun bukan empat angka. JDIHN dapat menolak dokumen ini.',
+        'pdf' => 'JDIHN tidak menerima berkas apa pun, jadi pengunjung JDIHN tidak dapat mengunduh dokumen ini.',
+        'file' => 'Berkas tercatat di data, tetapi tidak ada di server. JDIHN akan mendapat tautan unduhan yang rusak.',
+        'abstrak' => 'Peraturan tanpa abstrak dinilai kurang lengkap pada laporan kinerja JDIHN.',
+        'subjek' => 'Subjek dipakai untuk pencarian di JDIHN. Tanpa subjek, dokumen ini sulit ditemukan.',
+        'bidang' => 'Bidang hukum dipakai untuk pengelompokan di JDIHN. Tanpa bidang hukum, dokumen ini tidak masuk kelompok mana pun.',
+    ];
+
     public const ROUTES = [
         DokumenJdih::TYPE_PERATURAN => 'peraturan',
         DokumenJdih::TYPE_MONOGRAFI => 'monografi',
@@ -57,7 +68,7 @@ class KelengkapanReport
     /**
      * Also works for a document that is not published yet.
      *
-     * @return array{schema: string, issues: string[]}
+     * @return array{schema: string, issues: string[], row: array} row: what the JDIHN feed sends for it once published
      */
     public static function ofDocument(int $id): array
     {
@@ -65,7 +76,7 @@ class KelengkapanReport
         $rows = JdihnFeed::rows(JdihnFeed::query()->where(['d.id' => $id]));
         $folder = Yii::getAlias('@common/dokumen/');
 
-        return self::check($rows[0], $type, static fn (string $file) => is_file($folder . $file));
+        return self::check($rows[0], $type, static fn (string $file) => is_file($folder . $file)) + ['row' => $rows[0]];
     }
 
     /**
