@@ -42,6 +42,14 @@ class FeedController extends Controller
 
     public function actionGenerateDocument()
     {
+        // Merged PDFs first, so the feed points at files that match; a failure there never stops the feed
+        try {
+            BerkasController::gabungSemua();
+        } catch (\Throwable $e) {
+            \Yii::error('[gabung] ' . $e->getMessage(), 'berkas');
+            Console::error('[gabung] ERROR: ' . $e->getMessage());
+        }
+
         try {
             $count = JdihnFeed::generate();
         } catch (\Exception $e) {

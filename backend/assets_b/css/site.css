@@ -409,6 +409,9 @@ a.stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .berkas-list .berkas-name > .fa-file-pdf-o { color: var(--destructive); }
 .storage-uses .doc-meta { display: block; overflow-wrap: anywhere; }
 .storage-summary { margin: 0 0 12px; }
+.jdihn-mode { align-items: center; background: var(--muted); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; margin-bottom: 12px; padding: 10px 14px; }
+.jdihn-mode p { margin: 0; max-width: 75ch; }
+.jdihn-mode .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- Pembentukan & Diseminasi tab, Masukan Publik ---------- */
 .pembentukan section + section { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 16px; }
@@ -921,7 +924,7 @@ a.kv-sort-link .kv-sort-icon, a.asc .kv-sort-icon, a.desc .kv-sort-icon { displa
 .grid-view > .panel > .kv-panel-before { grid-column: 2; padding: 10px 20px; }
 
 /* ---------- Icons: the old names draw the icon set of the portal ---------- */
-:is(.fa-angle-down, .fa-angle-left, .fa-balance-scale, .fa-ban, .fa-bank, .fa-bar-chart, .fa-bars, .fa-book, .fa-building-o, .fa-calculator, .fa-check, .fa-check-square-o, .fa-cog, .fa-columns, .fa-comment-o, .fa-dashboard, .fa-database, .fa-external-link, .fa-eye-slash, .fa-file-excel-o, .fa-file-image-o, .fa-file-o, .fa-file-pdf-o, .fa-file-powerpoint-o, .fa-file-text-o, .fa-file-word-o, .fa-hdd-o, .fa-paper-plane-o, .fa-gavel, .fa-image, .fa-info, .fa-link, .fa-lock, .fa-mail-reply, .fa-minus, .fa-newspaper-o, .fa-pencil, .fa-pencil-square-o, .fa-pencil-square, .fa-plus, .fa-print, .fa-remove, .fa-search, .fa-search-plus, .fa-shield, .fa-sign-out, .fa-smile-o, .fa-th-list, .fa-trash, .fa-trash-o, .fa-unlock, .fa-upload, .fa-user, .fa-user-o, .fa-users, .fa-warning, .glyphicon-ban-circle, .glyphicon-book, .glyphicon-calendar, .glyphicon-export, .glyphicon-folder-open, .glyphicon-remove, .glyphicon-resize-full, .glyphicon-resize-small, .glyphicon-trash, .glyphicon-eye-open, .glyphicon-pencil, .glyphicon-zoom-in)::before { font-family: bootstrap-icons !important; font-style: normal; font-weight: 400; line-height: 1; vertical-align: -.125em; }
+:is(.fa-angle-down, .fa-angle-left, .fa-balance-scale, .fa-ban, .fa-bank, .fa-bar-chart, .fa-bars, .fa-book, .fa-building-o, .fa-calculator, .fa-check, .fa-check-square-o, .fa-cog, .fa-columns, .fa-comment-o, .fa-dashboard, .fa-database, .fa-external-link, .fa-eye-slash, .fa-file-excel-o, .fa-file-image-o, .fa-file-o, .fa-file-pdf-o, .fa-file-powerpoint-o, .fa-file-text-o, .fa-file-word-o, .fa-files-o, .fa-hdd-o, .fa-paper-plane-o, .fa-gavel, .fa-image, .fa-info, .fa-link, .fa-lock, .fa-mail-reply, .fa-minus, .fa-newspaper-o, .fa-pencil, .fa-pencil-square-o, .fa-pencil-square, .fa-plus, .fa-print, .fa-remove, .fa-search, .fa-search-plus, .fa-shield, .fa-sign-out, .fa-smile-o, .fa-th-list, .fa-trash, .fa-trash-o, .fa-unlock, .fa-upload, .fa-user, .fa-user-o, .fa-users, .fa-warning, .glyphicon-ban-circle, .glyphicon-book, .glyphicon-calendar, .glyphicon-export, .glyphicon-folder-open, .glyphicon-remove, .glyphicon-resize-full, .glyphicon-resize-small, .glyphicon-trash, .glyphicon-eye-open, .glyphicon-pencil, .glyphicon-zoom-in)::before { font-family: bootstrap-icons !important; font-style: normal; font-weight: 400; line-height: 1; vertical-align: -.125em; }
 .fa-angle-down::before { content: "\f282"; }
 .fa-angle-left::before { content: "\f285"; }
 .fa-balance-scale::before { content: "\f62e"; }
@@ -939,6 +942,7 @@ a.kv-sort-link .kv-sort-icon, a.asc .kv-sort-icon, a.desc .kv-sort-icon { displa
 .fa-file-o::before { content: "\f392"; }
 .fa-file-powerpoint-o::before { content: "\f381"; }
 .fa-file-word-o::before { content: "\f38d"; }
+.fa-files-o::before { content: "\f3c2"; }
 .fa-hdd-o::before { content: "\f411"; }
 .fa-paper-plane-o::before { content: "\f6c0"; }
 .fa-upload::before { content: "\f603"; }

@@ -216,10 +216,13 @@ class JdihnFeed
         return preg_replace_callback('/[^\x21-\x7E]|["<>\\\\^`{|}]/', static fn ($m) => rawurlencode($m[0]), $url);
     }
 
-    /** Per document the file JDIHN gets: its first PDF in the admin's order, else its first file (older data). */
+    /**
+     * Per document the file JDIHN gets: its merged PDF while that matches its PDFs (PdfGabung::sumber), else its first
+     * PDF in the admin's order, else its first file (older data).
+     */
     private static function mainFiles(array $ids): array
     {
-        $files = $others = [];
+        $files = $others = $pdfs = [];
         $query = DataLampiran::find()
             ->select(['id_dokumen', 'dokumen_lampiran', 'url_lampiran'])
             ->where(['id_dokumen' => $ids])
@@ -228,8 +231,22 @@ class JdihnFeed
         foreach ($query->all() as $file) {
             if (preg_match('/\.pdf$/i', (string) $file['dokumen_lampiran'])) {
                 $files[$file['id_dokumen']] ??= $file;
+                $pdfs[$file['id_dokumen']][] = $file['dokumen_lampiran'];
             } elseif (!empty($file['dokumen_lampiran'])) {
                 $others[$file['id_dokumen']] ??= $file;
+            }
+        }
+
+        $folder = Yii::getAlias('@common/dokumen/');
+        $merged = DokumenJdih::find()->select(['id', 'jdihn_gabungan', 'jdihn_gabungan_sumber'])
+            ->where(['id' => $ids, 'jdihn_gabung' => 1])->andWhere(['not', ['jdihn_gabungan' => null]])->asArray()->all();
+        foreach ($merged as $doc) {
+            $sources = array_map(static fn ($name) => $folder . $name, array_filter(
+                $pdfs[$doc['id']] ?? [],
+                static fn ($name) => basename($name) === $name && is_file($folder . $name)
+            ));
+            if (is_file($folder . $doc['jdihn_gabungan']) && PdfGabung::sumber(array_values($sources)) === $doc['jdihn_gabungan_sumber']) {
+                $files[$doc['id']] = ['id_dokumen' => $doc['id'], 'dokumen_lampiran' => $doc['jdihn_gabungan'], 'url_lampiran' => ''];
             }
         }
 

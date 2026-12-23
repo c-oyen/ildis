@@ -14,7 +14,8 @@ use yii\web\UploadedFile;
 
 /**
  * The "Berkas" tab of every document type: add several files at once, edit or replace one, delete one, choose the
- * PDF that goes to JDIHN. Pages: /<type>/tambah-lampiran?id=<document>, and ubah-, hapus-, jdihn-lampiran?id=<file>.
+ * PDF that goes to JDIHN or send all PDFs merged. Pages: /<type>/tambah-lampiran?id=<document>, ubah-, hapus-,
+ * jdihn-lampiran?id=<file>, and jdihn-gabung, jdihn-satu?id=<document> (POST, PostOnly).
  */
 trait BerkasActions
 {
@@ -32,6 +33,7 @@ trait BerkasActions
                 if ($saved > 0) {
                     $this->logBerkas($dokumen->id, 'Tambah Lampiran', "menambah $saved berkas");
                     Yii::$app->session->setFlash('success', "$saved berkas berhasil ditambahkan.");
+                    $this->flashGabungan(Berkas::perbaruiGabungan($dokumen->id));
                 }
                 if ($errors !== []) {
                     Yii::$app->session->setFlash('error', Html::encode(implode(' ', $errors))); // the flash widget prints raw HTML; names come from the uploader
@@ -66,6 +68,7 @@ trait BerkasActions
                 Berkas::sentuh((int) $model->id_dokumen);
                 $this->logBerkas((int) $model->id_dokumen, 'Ubah Lampiran', $upload ? "mengganti berkas $old" : "mengubah keterangan berkas $old");
                 Yii::$app->session->setFlash('success', 'Berkas berhasil diubah.');
+                $this->flashGabungan($upload ? Berkas::perbaruiGabungan((int) $model->id_dokumen) : null);
 
                 return $this->redirect(['view', 'id' => $model->id_dokumen]);
             }
@@ -86,6 +89,7 @@ trait BerkasActions
         Berkas::sentuh((int) $model->id_dokumen);
         $this->logBerkas((int) $model->id_dokumen, 'Hapus Lampiran', "menghapus berkas {$model->dokumen_lampiran}");
         Yii::$app->session->setFlash('success', 'Berkas dihapus dari dokumen.');
+        $this->flashGabungan(Berkas::perbaruiGabungan((int) $model->id_dokumen));
 
         return $this->redirect(['view', 'id' => $model->id_dokumen]);
     }
@@ -103,6 +107,41 @@ trait BerkasActions
         Yii::$app->session->setFlash('success', 'Berkas ini sekarang yang dikirim ke JDIHN.');
 
         return $this->redirect(['view', 'id' => $model->id_dokumen]);
+    }
+
+    /** POST only (PostOnly): all PDFs of the document, merged, go to JDIHN */
+    public function actionJdihnGabung($id)
+    {
+        $dokumen = DokumenJdih::findOne((int) $id) ?? throw new NotFoundHttpException('Dokumen tidak ditemukan.');
+        if (count(Berkas::pathPdf($dokumen->id)) < 2) {
+            Yii::$app->session->setFlash('error', 'Penggabungan perlu dua PDF atau lebih.');
+
+            return $this->redirect(['view', 'id' => $dokumen->id]);
+        }
+        [$type, $message] = Berkas::gabungkan($dokumen->id);
+        $this->logBerkas($dokumen->id, 'Gabung PDF JDIHN', 'memilih gabungan semua PDF untuk dikirim ke JDIHN');
+        Yii::$app->session->setFlash($type, Html::encode($message));
+
+        return $this->redirect(['view', 'id' => $dokumen->id]);
+    }
+
+    /** POST only (PostOnly): back to the first PDF, or the one chosen */
+    public function actionJdihnSatu($id)
+    {
+        $dokumen = DokumenJdih::findOne((int) $id) ?? throw new NotFoundHttpException('Dokumen tidak ditemukan.');
+        Berkas::satuPdf($dokumen->id);
+        $this->logBerkas($dokumen->id, 'Satu PDF JDIHN', 'kembali mengirim satu PDF ke JDIHN');
+        Yii::$app->session->setFlash('success', 'JDIHN kembali menerima satu PDF: yang bertanda Dikirim ke JDIHN.');
+
+        return $this->redirect(['view', 'id' => $dokumen->id]);
+    }
+
+    /** @param array{0: string, 1: string}|null $result from Berkas::perbaruiGabungan() */
+    private function flashGabungan(?array $result): void
+    {
+        if ($result !== null && $result[0] !== 'success') {
+            Yii::$app->session->addFlash($result[0], Html::encode($result[1]));
+        }
     }
 
     /** Files picked on a document's "Tambah" form, once the document is saved. */

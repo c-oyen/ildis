@@ -5,18 +5,23 @@ namespace backend\components;
 use backend\models\DataLampiran;
 use backend\models\DokumenJdih;
 use backend\web\components\FileHelper;
+use common\components\PdfGabung;
 use Yii;
 use yii\db\Expression;
 use yii\web\UploadedFile;
 
 /**
  * The files of a document: PDFs, pictures and Office files. The portal shows them all. The JDIHN feed carries one
- * file per document (fileDownload, urlDownload): keJdihn(), which staff choose with kirimKeJdihn().
+ * file per document (fileDownload, urlDownload): keJdihn(), which staff choose with kirimKeJdihn(), or all its PDFs
+ * merged into one (gabungkan(), PdfGabung). A merged file is only sent while it matches its PDFs (PdfGabung::sumber).
  */
 class Berkas
 {
     /** Extensions a document file may have; UploadGuard checks that the content matches */
     public const JENIS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'docx', 'xlsx', 'pptx', 'odt', 'ods'];
+
+    /** bangunGabungan() found nothing to do */
+    public const GABUNGAN_SESUAI = 'Gabungan PDF sudah sesuai dengan berkasnya.';
 
     /**
      * Stores uploads after the files the document already has, so the first PDF of a new document goes to JDIHN.
@@ -77,6 +82,7 @@ class Berkas
     /** Makes a PDF the file JDIHN gets by numbering the document's files again, this one first. */
     public static function kirimKeJdihn(DataLampiran $main): void
     {
+        self::satuPdf((int) $main->id_dokumen);
         $others = DataLampiran::ofDocument((int) $main->id_dokumen)->select('id')->andWhere(['<>', 'id', $main->id])->column();
         foreach (array_merge([$main->id], $others) as $i => $id) {
             DataLampiran::updateAll(['urutan' => $i + 1], ['id' => $id]);
@@ -109,6 +115,122 @@ class Berkas
         }
 
         return reset($named) ?: null;
+    }
+
+    /** @return string[] absolute paths of the document's PDFs that are on disk, in DataLampiran::ORDER */
+    public static function pathPdf(int $idDokumen): array
+    {
+        $folder = Yii::getAlias('@common/dokumen/');
+        $paths = [];
+        foreach (DataLampiran::ofDocument($idDokumen)->select('dokumen_lampiran')->column() as $name) {
+            // Names come from the database: only plain files of the folder, never a path elsewhere
+            if (self::isPdf($name) && basename((string) $name) === $name && is_file($folder . $name)) {
+                $paths[] = $folder . $name;
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * Staff choose to send all PDFs merged. Merges at once when plain PHP can; else the console does it within the hour.
+     *
+     * @return array{0: string, 1: string} flash type and message
+     */
+    public static function gabungkan(int $idDokumen): array
+    {
+        DokumenJdih::updateAll(['jdihn_gabung' => 1, 'jdihn_gabung_galat' => null], ['id' => $idDokumen]);
+
+        return self::bangunGabungan($idDokumen, false);
+    }
+
+    /** Back to one PDF. The merged file stays on disk until deleted at Penyimpanan Berkas. */
+    public static function satuPdf(int $idDokumen): void
+    {
+        $changed = DokumenJdih::updateAll(
+            ['jdihn_gabung' => 0, 'jdihn_gabungan' => null, 'jdihn_gabungan_sumber' => null, 'jdihn_gabung_galat' => null],
+            ['and', ['id' => $idDokumen], ['or', ['jdihn_gabung' => 1], ['not', ['jdihn_gabungan' => null]]]]
+        );
+        if ($changed) {
+            self::sentuh($idDokumen);
+        }
+    }
+
+    /**
+     * After the files of a document changed: rebuild its merged file, if it sends one.
+     *
+     * @return array{0: string, 1: string}|null flash type and message, null when the document sends one PDF
+     */
+    public static function perbaruiGabungan(int $idDokumen): ?array
+    {
+        if (!DokumenJdih::find()->where(['id' => $idDokumen, 'jdihn_gabung' => 1])->exists()) {
+            return null;
+        }
+        DokumenJdih::updateAll(['jdihn_gabung_galat' => null], ['id' => $idDokumen]);
+
+        return self::bangunGabungan($idDokumen, false);
+    }
+
+    /**
+     * Builds the merged file when it is missing or older than the PDFs.
+     *
+     * @param bool $console from the console: qpdf, larger limit, and the final word on errors
+     * @return array{0: string, 1: string} flash type and message
+     */
+    public static function bangunGabungan(int $idDokumen, bool $console): array
+    {
+        $doc = DokumenJdih::find()->select(['id', 'jdihn_gabung', 'jdihn_gabungan', 'jdihn_gabungan_sumber'])->where(['id' => $idDokumen])->one();
+        if ($doc === null || !$doc->jdihn_gabung) {
+            return ['info', 'Dokumen ini mengirim satu PDF ke JDIHN.'];
+        }
+        $paths = self::pathPdf($idDokumen);
+        if (count($paths) < 2) {
+            self::satuPdf($idDokumen);
+
+            return ['warning', 'Penggabungan dimatikan: dokumen ini kurang dari dua PDF. JDIHN menerima PDF-nya saja.'];
+        }
+        $folder = Yii::getAlias('@common/dokumen/');
+        $sumber = PdfGabung::sumber($paths);
+        if ($doc->jdihn_gabungan && $doc->jdihn_gabungan_sumber === $sumber && is_file($folder . $doc->jdihn_gabungan)) {
+            return ['success', self::GABUNGAN_SESUAI];
+        }
+        // A name of its own, never an existing file of someone else; kept for later rebuilds
+        $name = $doc->jdihn_gabungan ?: FileHelper::sanitizeFilename("jdihn-gabungan-{$idDokumen}.pdf", ['pdf']);
+
+        $error = PdfGabung::gabung($paths, $folder . $name, $console);
+        if ($error === null) {
+            DokumenJdih::updateAll(['jdihn_gabungan' => $name, 'jdihn_gabungan_sumber' => $sumber, 'jdihn_gabung_galat' => null], ['id' => $idDokumen]);
+            self::sentuh($idDokumen);
+
+            return ['success', count($paths) . ' PDF digabung menjadi satu berkas untuk JDIHN.'];
+        }
+        if ($error === PdfGabung::PERLU_QPDF) {
+            return ['info', 'PDF ini besar atau memakai kompresi baru, jadi server menggabungkannya otomatis paling lambat satu jam lagi. Sementara itu JDIHN menerima PDF pertama.'];
+        }
+        DokumenJdih::updateAll(['jdihn_gabung_galat' => mb_substr($error, 0, 500)], ['id' => $idDokumen]);
+
+        return ['error', "Penggabungan gagal: $error JDIHN tetap menerima PDF pertama."];
+    }
+
+    /**
+     * @return array{state: string, pdfs: int, file: ?string, size: ?int, time: ?int, galat: ?string}
+     *   state: satu (one PDF), siap (merged file is sent), antri (waiting for the console), galat (failed)
+     */
+    public static function statusGabungan(int $idDokumen): array
+    {
+        $doc = DokumenJdih::find()->select(['jdihn_gabung', 'jdihn_gabungan', 'jdihn_gabungan_sumber', 'jdihn_gabung_galat'])
+            ->where(['id' => $idDokumen])->asArray()->one();
+        $paths = self::pathPdf($idDokumen);
+        $status = ['state' => 'satu', 'pdfs' => count($paths), 'file' => null, 'size' => null, 'time' => null, 'galat' => null];
+        if (empty($doc['jdihn_gabung'])) {
+            return $status;
+        }
+        $path = $doc['jdihn_gabungan'] ? Yii::getAlias('@common/dokumen/') . $doc['jdihn_gabungan'] : null;
+        if ($path && is_file($path) && $doc['jdihn_gabungan_sumber'] === PdfGabung::sumber($paths)) {
+            return ['state' => 'siap', 'file' => $doc['jdihn_gabungan'], 'size' => filesize($path), 'time' => filemtime($path)] + $status;
+        }
+
+        return ['state' => $doc['jdihn_gabung_galat'] ? 'galat' : 'antri', 'galat' => $doc['jdihn_gabung_galat']] + $status;
     }
 
     /** Old fa-* icon name for a file (site.css draws them) */
