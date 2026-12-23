@@ -16,13 +16,14 @@ return [
         '@npm'   => '@vendor/npm-asset',
     ],
     'controllerMap' => [
+        // Dev-only generator of migrations from an existing database (bizley/migration is in require-dev, absent on servers)
+        ...class_exists(\bizley\migration\controllers\MigrationController::class) ? ['migration' => [
+            'class' => \bizley\migration\controllers\MigrationController::class,
+            'db' => 'db',
+        ]] : [],
         'fixture' => [
             'class' => 'yii\console\controllers\FixtureController',
             'namespace' => 'common\fixtures',
-	],
-	'migration' => [
-		'class' => 'bizley\migration\controllers\MigrationController',
-		'db' => 'db'
         ],
         'migrate' => [
             'class' => 'yii\console\controllers\MigrateController',
