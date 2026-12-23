@@ -1,3 +1,9 @@
+## [5.3.0](https://github.com/c-oyen/ildis/compare/v5.2.0...v5.3.0) (2026-12-24)
+
+### Features
+
+* **terjemahan:** terjemahan dokumen yang ditinjau staf ([1e41b9f](https://github.com/c-oyen/ildis/commit/1e41b9fbd3ab2f5d95186322db84ae569460f450))
+
 ## [5.2.0](https://github.com/c-oyen/ildis/compare/v5.1.0...v5.2.0) (2026-12-23)
 
 ### Features
