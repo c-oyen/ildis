@@ -371,4 +371,11 @@ return [
     'Teks besar, kontras, huruf mudah dibaca, dan bacakan halaman.' => 'Large text, contrast, readable font and read-aloud.',
     'Infografis terbaru' => 'Latest infographics',
     'Semua infografis' => 'All infographics',
+    'Inggris' => 'English',
+    'Mandarin' => 'Chinese',
+    'Terjemahan {bahasa}' => '{bahasa} translation',
+    'Terjemahan tidak resmi' => 'Unofficial translation',
+    'Terjemahan ini dibuat dengan bantuan mesin dan ditinjau petugas JDIH. Yang berlaku secara hukum adalah teks resmi berbahasa Indonesia.' => 'This translation was made with machine assistance and reviewed by JDIH staff. Only the official Indonesian text is legally binding.',
+    'Unduh PDF' => 'Download PDF',
+    'Ditinjau petugas JDIH; teks resmi tetap berbahasa Indonesia.' => 'Reviewed by JDIH staff; the official text remains in Indonesian.',
 ];

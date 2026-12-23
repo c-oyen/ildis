@@ -54,6 +54,7 @@ $ask = static fn (string $question) => ['data-method' => 'post', 'data-confirm' 
                     : $button('Terbitkan', 'publish-view', 'btn-primary', $ask('Terbitkan dokumen ini di portal publik?')) ?>
             <?php else: ?>
                 <?= $button('<i class="fa fa-upload" aria-hidden="true"></i> Unggah berkas', "$route/tambah-lampiran") ?>
+                <?= $button('<i class="fa fa-language" aria-hidden="true"></i> Terjemahan', '/terjemahan/dokumen') ?>
                 <?= $published ? '' : $button('Periksa dan terbitkan', '/verifikasi/view') ?>
                 <?= $button('Ubah data', "$route/update", 'btn-primary') ?>
             <?php endif; ?>

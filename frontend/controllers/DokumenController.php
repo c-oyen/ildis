@@ -4,7 +4,10 @@ namespace frontend\controllers;
 
 use common\components\DocumentCounter;
 use common\components\DocumentGroup;
+use common\components\TerjemahDokumen;
 use common\models\MasukanPublik;
+use common\models\TerjemahanDokumen;
+use common\models\TerjemahanSegmen;
 use frontend\models\DocumentType;
 use Yii;
 use yii\base\InlineAction;
@@ -122,6 +125,37 @@ class DokumenController extends Controller
             'title' => Yii::t('app', 'Partisipasi Publik'),
             'description' => Yii::t('app', 'Sampaikan masukan atas rancangan peraturan dan naskahnya: buka dokumen, lalu isi formulir Sampaikan masukan.'),
         ]);
+    }
+
+    /** A translation staff reviewed and published: original and translation side by side */
+    public function actionTerjemahan($id, $bahasa)
+    {
+        [$document, $job] = $this->terjemahan($id, $bahasa);
+
+        return $this->render('terjemahan', [
+            'model' => $document,
+            'job' => $job,
+            'segmen' => TerjemahanSegmen::find()->where(['id_terjemahan' => $job->id])->orderBy('urutan')->all(),
+        ]);
+    }
+
+    public function actionTerjemahanPdf($id, $bahasa)
+    {
+        [$document, $job] = $this->terjemahan($id, $bahasa);
+
+        return Yii::$app->response->sendContentAsFile(TerjemahDokumen::pdf($job), 'Terjemahan-' . $bahasa . '-' . $document->id . '.pdf', ['mimeType' => 'application/pdf', 'inline' => true]);
+    }
+
+    /** @return array{0: Dokumen, 1: TerjemahanDokumen} a published document and its published translation, else 404 */
+    private function terjemahan($id, $bahasa): array
+    {
+        $document = $this->findModel($id);
+        $job = isset(TerjemahDokumen::BAHASA[$bahasa]) ? TerjemahanDokumen::findOne(['id_dokumen' => $document->id, 'bahasa' => $bahasa, 'terbit' => 1]) : null;
+        if ($job === null) {
+            throw new NotFoundHttpException(Yii::t('app', 'Halaman tidak ditemukan.'));
+        }
+
+        return [$document, $job];
     }
 
     /** POST from the form on a draft's page */

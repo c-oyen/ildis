@@ -288,3 +288,31 @@ if (window.jQuery && jQuery.summernote && jQuery.summernote.lang['id-ID']) {
         opener.focus();
     });
 })();
+
+// Translation review: text boxes grow with their text, and one button ticks "Setujui" on the whole page
+(function () {
+    'use strict';
+
+    var grow = function (box) {
+        box.style.height = 'auto';
+        box.style.height = Math.min(box.scrollHeight + 2, 480) + 'px';
+    };
+    document.querySelectorAll('textarea[data-autosize]').forEach(function (box) {
+        grow(box);
+        box.addEventListener('input', function () { grow(box); });
+    });
+    document.querySelectorAll('[data-setujui-semua]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var form = button.closest('form');
+            form.querySelectorAll('input[name="setuju[]"]').forEach(function (box) {
+                box.checked = true;
+                box.closest('.tinjau-item').classList.add('is-ok');
+            });
+            // The page warns before leaving with unsaved changes; a tick is a change
+            form.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+    document.querySelectorAll('.tinjau-setuju input').forEach(function (box) {
+        box.addEventListener('change', function () { box.closest('.tinjau-item').classList.toggle('is-ok', box.checked); });
+    });
+})();

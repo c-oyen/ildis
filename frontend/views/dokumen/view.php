@@ -6,6 +6,7 @@ use common\components\LazyImage;
 use common\models\Infografis;
 use common\components\TerjemahanMesin;
 use common\models\MasukanPublik;
+use common\models\TerjemahanDokumen;
 use frontend\components\Terjemahan;
 use frontend\models\DataLampiran;
 use frontend\models\DataPengarang;
@@ -95,6 +96,7 @@ $related = $relatedIds ? Dokumen::find()->where([
 ])->orderBy(['jenis_peraturan' => SORT_ASC, 'id' => SORT_ASC])->all() : [];
 $spread = $isRegulation ? Diseminasi::find()->where(['id_dokumen' => $model->id])->orderBy(['tanggal' => SORT_DESC, 'id' => SORT_DESC])->all() : [];
 $takesInput = MasukanPublik::opensFor($model->jenis_peraturan);
+$translations = TerjemahanDokumen::find()->select('bahasa')->where(['id_dokumen' => $model->id, 'terbit' => 1])->column();
 $infographic = $isRegulation ? Infografis::findPublished()->andWhere(['id_dokumen' => $model->id])->one() : null;
 TerjemahanMesin::muat(array_merge([$model->judul, $model->jenis_peraturan, $model->bidang_hukum], $subjects, array_column($related, 'judul'), array_column($related, 'jenis_peraturan')));
 $firstPdf = current(array_filter($downloads, static fn ($file) => preg_match('/\.pdf$/i', $file))) ?: null;
@@ -235,6 +237,21 @@ $legalForce = match ($model->status) {
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
+                </section>
+            <?php endif; ?>
+
+            <?php if ($translations): ?>
+                <section class="card">
+                    <h2><?= Yii::t('app', 'Terjemahan tidak resmi') ?></h2>
+                    <ul class="files">
+                        <?php foreach ($translations as $bahasa): ?>
+                            <li><?= Html::a(
+                                '<i class="bi bi-translate" aria-hidden="true"></i> <span>' . ($bahasa === 'en' ? 'English' : '中文') . '<br><small class="muted">' . Yii::t('app', 'Ditinjau petugas JDIH; teks resmi tetap berbahasa Indonesia.') . '</small></span>',
+                                ['/dokumen/terjemahan', 'id' => $model->id, 'bahasa' => $bahasa],
+                                ['hreflang' => $bahasa]
+                            ) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
                 </section>
             <?php endif; ?>
 

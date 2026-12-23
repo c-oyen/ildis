@@ -371,4 +371,11 @@ return [
     'Teks besar, kontras, huruf mudah dibaca, dan bacakan halaman.' => '大字体、高对比度、易读字体和朗读功能。',
     'Infografis terbaru' => '最新信息图',
     'Semua infografis' => '全部信息图',
+    'Inggris' => '英语',
+    'Mandarin' => '中文',
+    'Terjemahan {bahasa}' => '{bahasa}译文',
+    'Terjemahan tidak resmi' => '非官方译文',
+    'Terjemahan ini dibuat dengan bantuan mesin dan ditinjau petugas JDIH. Yang berlaku secara hukum adalah teks resmi berbahasa Indonesia.' => '本译文由机器辅助翻译并经JDIH工作人员审校。具有法律效力的仅为印度尼西亚语官方文本。',
+    'Unduh PDF' => '下载PDF',
+    'Ditinjau petugas JDIH; teks resmi tetap berbahasa Indonesia.' => '经JDIH工作人员审校；官方文本仍为印度尼西亚语。',
 ];

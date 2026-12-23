@@ -12,6 +12,8 @@ return [
     ['class' => DocumentViewUrlRule::class],
     'dokumen/view/<id:\d+>' => 'dokumen/view',
     'partisipasi-publik' => 'dokumen/partisipasi',
+    'dokumen/<id:\d+>/terjemahan/<bahasa:(en|zh-CN)>' => 'dokumen/terjemahan',
+    'dokumen/<id:\d+>/terjemahan/<bahasa:(en|zh-CN)>.pdf' => 'dokumen/terjemahan-pdf',
     'infografis' => 'infografis/index',
     'infografis/<id:\d+>' => 'infografis/view',
     'dokumen-pembentukan-puu/<slug:[\w-]+>' => 'dokumen/legislation-formation',

@@ -6,6 +6,8 @@ use backend\components\Penyimpanan;
 use backend\web\components\FileHelper;
 use common\components\HtmlSanitizer;
 use common\components\LibreTranslate;
+use common\components\Glosarium;
+use common\components\TerjemahDokumen;
 use common\components\TerjemahanMesin;
 use Yii;
 use yii\console\Controller;
@@ -19,6 +21,7 @@ use yii\helpers\Console;
  *   runuser -u nginx -- php yii terjemah/isi      texts that are new or changed
  *   runuser -u nginx -- php yii terjemah/berkas   optional: English copy of each document's first PDF
  *   runuser -u nginx -- php yii terjemah/cek      is the server reachable, which languages, how much is done
+ *   runuser -u nginx -- php yii terjemah/dokumen  documents staff queued for a reviewed translation (cron, every few minutes)
  */
 class TerjemahController extends Controller
 {
@@ -56,7 +59,7 @@ class TerjemahController extends Controller
                 }
                 $kirim = array_map(static fn ($t) => TerjemahanMesin::siapkan($format === 'html' ? HtmlSanitizer::purify($t) : $t, $format), $teks);
                 try {
-                    $hasil = $klien->terjemahkan($kirim, $kode, $format, TerjemahanMesin::GLOSARIUM[$bahasa]);
+                    $hasil = $klien->terjemahkan($kirim, $kode, $format, Glosarium::daftar($bahasa));
                 } catch (\RuntimeException $e) {
                     if ($e->getCode() === 400 || $e instanceof \UnexpectedValueException) {
                         // This request only (a text LibreTranslate refuses); it is tried again next run
@@ -77,6 +80,36 @@ class TerjemahController extends Controller
         }
         flock($kunci, LOCK_UN);
         Console::output("[terjemah] $selesai teks diterjemahkan" . ($gagal ? ", $gagal ditolak LibreTranslate" : '') . '.');
+
+        return ExitCode::OK;
+    }
+
+    /**
+     * Documents staff queued at /administrasi/terjemahan: reads each PDF (OCR for scans), splits it into segments,
+     * fills them from the memory of approved translations, else LibreTranslate, and checks each for the reviewer.
+     *
+     * @param int $batas most documents per run
+     * @param int $waktu stop starting new documents after this many seconds
+     */
+    public function actionDokumen(int $batas = 3, int $waktu = 1500): int
+    {
+        $klien = $this->klien ?? LibreTranslate::dariEnv();
+        if ($klien === null) {
+            Console::output('[terjemah] LIBRETRANSLATE_URL kosong: terjemahan mesin mati.');
+
+            return ExitCode::OK;
+        }
+        $kunci = $this->kunci('terjemah-dokumen');
+        if ($kunci === null) {
+            Console::output('[terjemah] dokumen lain masih dikerjakan.');
+
+            return ExitCode::OK;
+        }
+        $done = TerjemahDokumen::proses($klien, $batas, time() + $waktu, static fn (string $baris) => Console::output('[terjemah] ' . $baris));
+        flock($kunci, LOCK_UN);
+        if ($done > 0) {
+            Console::output("[terjemah] $done dokumen siap ditinjau.");
+        }
 
         return ExitCode::OK;
     }
@@ -115,7 +148,7 @@ class TerjemahController extends Controller
             $nama = '';
             if (filesize($folder . $sumber) <= LibreTranslate::MAKS_JAWABAN && self::adaTeks($folder . $sumber)) {
                 try {
-                    $isi = $klien->terjemahkanBerkas($folder . $sumber, $kode, TerjemahanMesin::GLOSARIUM[$bahasa]);
+                    $isi = $klien->terjemahkanBerkas($folder . $sumber, $kode, Glosarium::daftar($bahasa));
                 } catch (\RuntimeException $e) {
                     if ($e->getCode() !== 400 && !$e instanceof \UnexpectedValueException) {
                         Console::error('[terjemah] ' . $e->getMessage());
@@ -163,7 +196,7 @@ class TerjemahController extends Controller
             $kode = array_column($klien->bahasa(), 'code');
             Console::output('Bahasa di LibreTranslate: ' . implode(', ', $kode));
             foreach (TerjemahanMesin::BAHASA as $bahasa => $tujuan) {
-                Console::output("id -> $tujuan: " . $klien->terjemahkan(['Peraturan Daerah Kabupaten Bangka tentang Pajak Daerah'], $tujuan, 'text', TerjemahanMesin::GLOSARIUM[$bahasa])[0]);
+                Console::output("id -> $tujuan: " . $klien->terjemahkan(['Peraturan Daerah Kabupaten Bangka tentang Pajak Daerah'], $tujuan, 'text', Glosarium::daftar($bahasa))[0]);
             }
         } catch (\RuntimeException $e) {
             Console::error($e->getMessage());
@@ -234,10 +267,10 @@ class TerjemahController extends Controller
     }
 
     /** @return resource|null held until the run ends, so cron never runs two at once */
-    private function kunci()
+    private function kunci(string $nama = 'terjemah')
     {
         \yii\helpers\FileHelper::createDirectory(Yii::getAlias('@runtime'));
-        $handle = fopen(Yii::getAlias('@runtime/terjemah.lock'), 'c');
+        $handle = fopen(Yii::getAlias("@runtime/$nama.lock"), 'c');
 
         return flock($handle, LOCK_EX | LOCK_NB) ? $handle : null;
     }
