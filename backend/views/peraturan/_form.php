@@ -88,8 +88,7 @@ $form = ActiveForm::begin([
     <div class="box-header with-border"><h2 class="box-title">Berkas PDF</h2></div>
     <div class="box-body">
         <?php if ($lampiran): ?>
-            <?= $form->field($lampiran, 'dokumen_lampiran')->widget(FileInput::class, $pdf)->label('Dokumen peraturan') ?>
-            <?= $form->field($lampiran, 'judul_lampiran')->textInput(['maxlength' => true])->label('Judul berkas') ?>
+            <?= $this->render('/document/_berkas-baru', ['form' => $form, 'lampiran' => $lampiran]) ?>
         <?php endif; ?>
         <?= $form->field($model, 'abstrak')->widget(FileInput::class, $pdf)->label('Abstrak')
             ->hint($model->abstrak && is_string($model->abstrak) ? 'Sekarang: ' . Html::encode($model->abstrak) . '. Kosongkan bila tidak diganti.' : 'Ringkasan peraturan, diperlukan JDIHN.') ?>

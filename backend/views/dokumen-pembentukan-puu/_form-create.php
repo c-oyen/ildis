@@ -28,7 +28,7 @@ use common\models\DocumentType;
 ]);
 ?>
 
-<?= $form->errorSummary([$model]) ?>
+<?= $form->errorSummary([$model, $lampiran]) ?>
 
 <!-- Custom Tabs -->
 <div class="box box-primary box-solid">
@@ -92,6 +92,8 @@ use common\models\DocumentType;
         )->label('Bidang Hukum');
         ?>
 
+
+        <?= $this->render('/document/_berkas-baru', ['form' => $form, 'lampiran' => $lampiran]) ?>
 
         <?= $form->field($model, 'abstrak')->widget(FileInput::classname(), [
             'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false,],

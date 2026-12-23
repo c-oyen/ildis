@@ -12,7 +12,7 @@ use yii\web\MethodNotAllowedHttpException;
  */
 class PostOnly extends ActionFilter
 {
-    private const PATTERN = '/^(hapus|delete|active|inactive|publish|unpublish|generate-feed)/';
+    private const PATTERN = '/^(hapus|delete|active|inactive|publish|unpublish|generate-feed|jdihn)/';
 
     public function beforeAction($action)
     {

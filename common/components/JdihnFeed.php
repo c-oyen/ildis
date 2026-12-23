@@ -205,22 +205,24 @@ class JdihnFeed
         return preg_replace_callback('/[^\x21-\x7E]|["<>\\\\^`{|}]/', static fn ($m) => rawurlencode($m[0]), $url);
     }
 
-    /** The first attachment that has a file, per document. */
+    /** Per document the file JDIHN gets: its first PDF in the admin's order, else its first file (older data). */
     private static function mainFiles(array $ids): array
     {
-        $files = [];
+        $files = $others = [];
         $query = DataLampiran::find()
             ->select(['id_dokumen', 'dokumen_lampiran', 'url_lampiran'])
             ->where(['id_dokumen' => $ids])
-            ->orderBy(['urutan' => SORT_ASC, 'id' => SORT_ASC])
+            ->orderBy(DataLampiran::ORDER)
             ->asArray();
         foreach ($query->all() as $file) {
-            if (!empty($file['dokumen_lampiran'])) {
+            if (preg_match('/\.pdf$/i', (string) $file['dokumen_lampiran'])) {
                 $files[$file['id_dokumen']] ??= $file;
+            } elseif (!empty($file['dokumen_lampiran'])) {
+                $others[$file['id_dokumen']] ??= $file;
             }
         }
 
-        return $files;
+        return $files + $others;
     }
 
     private static function subjects(array $ids): array

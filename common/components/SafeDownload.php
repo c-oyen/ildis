@@ -13,8 +13,8 @@ class SafeDownload
     ];
 
     private static $allowedExtensions = [
-        'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'doc', 'docx',
-        'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'odt', 'zip',
+        'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'doc', 'docx',
+        'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'odt', 'ods', 'zip',
     ];
 
     public static function sendFile($baseAlias, $filename)

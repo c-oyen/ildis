@@ -170,10 +170,6 @@ class VerifikasiController extends Controller
             'pagination' => ['pageSize' => 10]
         ]);
 
-        $lampiran = new ActiveDataProvider([
-            'query' => DataLampiran::find()->where(['id_dokumen' => $id]),
-            'pagination' => ['pageSize' => 10]
-        ]);
 
         $peraturan = new ActiveDataProvider([
             'query' => PeraturanTerkait::find()->where(['id_dokumen' => $id]),
@@ -206,7 +202,6 @@ class VerifikasiController extends Controller
                 'model' => $this->findModel($id),
                 'teu' => $pengarangProvider,
                 'subyek' => $subyek,
-                'lampiran' => $lampiran,
                 'peraturan' => $peraturan,
                 'dokumen' => $dokumen,
                 'status' => $status,
@@ -222,7 +217,6 @@ class VerifikasiController extends Controller
                 'model' => $this->findModel($id),
                 'teu' => $pengarangProvider,
                 'subyek' => $subyek,
-                'lampiran' => $lampiran,
                 'peraturan' => $peraturan,
                 'dokumen' => $dokumen,
                 'status' => $status,
@@ -239,7 +233,6 @@ class VerifikasiController extends Controller
                 'model' => $this->findModel($id),
                 'teu' => $pengarangProvider,
                 'subyek' => $subyek,
-                'lampiran' => $lampiran,
                 'peraturan' => $peraturan,
                 'dokumen' => $dokumen,
                 'status' => $status,
@@ -254,7 +247,6 @@ class VerifikasiController extends Controller
                 'model' => $this->findModel($id),
                 'teu' => $pengarangProvider,
                 'subyek' => $subyek,
-                'lampiran' => $lampiran,
                 'peraturan' => $peraturan,
                 'dokumen' => $dokumen,
                 'status' => $status,
@@ -269,7 +261,6 @@ class VerifikasiController extends Controller
                 'model' => $this->findModel($id),
                 'teu' => $pengarangProvider,
                 'subyek' => $subyek,
-                'lampiran' => $lampiran,
                 'peraturan' => $peraturan,
                 'dokumen' => $dokumen,
                 'status' => $status,

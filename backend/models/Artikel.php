@@ -168,7 +168,7 @@ class Artikel extends \yii\db\ActiveRecord
 
     public function getDokumen()
     {
-        return $this->hasOne(DataLampiran::className(), ['id_dokumen' => 'id']);
+        return $this->hasOne(DataLampiran::className(), ['id_dokumen' => 'id'])->orderBy(DataLampiran::ORDER);
     }
     /**
      * {@inheritdoc}

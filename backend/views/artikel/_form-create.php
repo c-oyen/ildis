@@ -99,11 +99,7 @@ use kartik\datecontrol\DateControl;
         <b>Lampiran</b>
     </div>
     <div class="box-body">
-        <?= $form->field($lampiran, 'judul_lampiran')->textInput(['placeholder' => 'tulis judul lampiran', 'maxlength' => true]) ?>
-
-        <?= $form->field($lampiran, 'dokumen_lampiran')->widget(FileInput::classname(), [
-            'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false,],
-        ]); ?>
+        <?= $this->render('/document/_berkas-baru', ['form' => $form, 'lampiran' => $lampiran]) ?>
 
     </div>
 </div>

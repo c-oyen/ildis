@@ -121,11 +121,7 @@ echo $form->field($model, 'sub_klasifikasi')->dropDownList(
 
         <div class="box-body">
 
-            <?= $form->field($lampiran, 'judul_lampiran')->textInput(['placeholder' => 'tulis penandatangan peraturan', 'maxlength' => true]) ?>
-
-            <?= $form->field($lampiran, 'dokumen_lampiran')->widget(FileInput::classname(), [
-                'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false,],
-            ]); ?>
+            <?= $this->render('/document/_berkas-baru', ['form' => $form, 'lampiran' => $lampiran]) ?>
 
             <?= $form->field($model, 'abstrak')->widget(FileInput::classname(), [
                 'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false,],

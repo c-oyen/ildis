@@ -15,9 +15,9 @@ $this->params['breadcrumbs'][] = $this->title;
 <div class="nav-tabs-custom">
     <ul class="nav nav-tabs dashboard_tabs_cl">
         <li class="active"><a href="#tab_1" data-toggle="tab">Data Utama</a></li>
+        <li><a href="#tab_4" data-toggle="tab">Berkas</a></li>
         <li><a href="#tab_2" data-toggle="tab">Pengarang (T.E.U.)</a></li>
         <li><a href="#tab_3" data-toggle="tab">Subjek</a></li>
-        <li><a href="#tab_4" data-toggle="tab">Berkas</a></li>
     </ul>
 
     <div class="tab-content">
@@ -32,7 +32,7 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
 
         <div class="tab-pane" id="tab_4">
-            <?= $this->render('../monografi/lampiran/_lampiran', ['lampiran' => $lampiran, 'id' => $model->id]) ?>
+            <?= $this->render('/document/_berkas', ['model' => $model]) ?>
         </div>
 
     </div>

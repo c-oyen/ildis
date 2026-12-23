@@ -30,6 +30,15 @@ use yii\behaviors\BlameableBehavior;
  */
 class DataLampiran extends \yii\db\ActiveRecord
 {
+    /** Order of a document's files everywhere: the first is the main file, the one the JDIHN feed sends. */
+    public const ORDER = ['urutan' => SORT_ASC, 'id' => SORT_ASC];
+
+    /** @return \yii\db\ActiveQuery the files of one document, main file first */
+    public static function ofDocument(int $idDokumen)
+    {
+        return self::find()->where(['id_dokumen' => $idDokumen])->orderBy(self::ORDER);
+    }
+
     /**
      * {@inheritdoc}
      */

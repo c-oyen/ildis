@@ -202,7 +202,9 @@ $legalForce = match ($model->status) {
             <ul class="files">
                 <?php foreach ($downloads as $file): ?>
                     <li><?= Html::a(
-                        '<i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> <span>' . Html::encode($file) . '</span>',
+                        '<i class="bi bi-file-earmark' . match (strtolower(pathinfo($file, PATHINFO_EXTENSION))) {
+                            'pdf' => '-pdf', 'jpg', 'jpeg', 'png', 'webp' => '-image', 'docx', 'odt' => '-word', 'xlsx', 'xls', 'ods' => '-excel', 'pptx' => '-ppt', default => '',
+                        } . '" aria-hidden="true"></i> <span>' . Html::encode($file) . '</span>',
                         ['/dokumen/download', 'id' => $file, 'docId' => $model->id]
                     ) ?></li>
                 <?php endforeach; ?>

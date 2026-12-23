@@ -37,6 +37,8 @@ use kartik\mpdf\Pdf;
  */
 class PeraturanController extends Controller
 {
+    use \backend\components\BerkasActions;
+
     /**
      * @inheritdoc
      */
@@ -86,10 +88,6 @@ class PeraturanController extends Controller
             'pagination' => ['pageSize' => 10]
         ]);
 
-        $lampiran = new ActiveDataProvider([
-            'query' => DataLampiran::find()->where(['id_dokumen' => $id]),
-            'pagination' => ['pageSize' => 10]
-        ]);
 
         $peraturan = new ActiveDataProvider([
             'query' => PeraturanTerkait::find()->where(['id_dokumen' => $id]),
@@ -123,7 +121,6 @@ class PeraturanController extends Controller
             'model' => $this->findModel($id),
             'teu' => $teu,
             'subyek' => $subyek,
-            'lampiran' => $lampiran,
             'peraturan' => $peraturan,
             'dokumen' => $dokumen,
             'status' => $status,
@@ -162,25 +159,10 @@ class PeraturanController extends Controller
             
             if (!$model->save()) {
                 Yii::$app->session->setFlash('error', 'Gagal menyimpan data peraturan.');
-                return $this->render('create', [
-                    'model' => $model,
-                    'lampiran' => $lampiran,
-                ]);
+                return $this->render('create', ['model' => $model, 'lampiran' => $lampiran]);
             }
 
-            $lampiran->id_dokumen = $model->id;
-            $dokumen_lampiran = UploadedFile::getInstance($lampiran, 'dokumen_lampiran');
-
-            if (!empty($dokumen_lampiran)) {
-                $lampiran->dokumen_lampiran = FileHelper::sanitizeFilename($dokumen_lampiran->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $lampiran->dokumen_lampiran;
-                $dokumen_lampiran->saveAs($path);
-            }
-            $lampiran->url_lampiran = Yii::getAlias('@imageurl') . '/common/dokumen/' . $lampiran->dokumen_lampiran;
-
-            if (!$lampiran->save()) {
-                Yii::$app->session->setFlash('error', 'Gagal menyimpan data lampiran.');
-            }
+            $this->berkasBaru($lampiran, (int) $model->id);
 
             $log->dokumen_id = $model->id;
             $log->controller = 'Peraturan';
@@ -192,12 +174,7 @@ class PeraturanController extends Controller
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
 
-            return $this->render('create', [
-                'model' => $model,
-                'lampiran' => $lampiran,
-
-
-            ]);
+            return $this->render('create', ['model' => $model, 'lampiran' => $lampiran]);
         }
     }
 
@@ -483,84 +460,8 @@ class PeraturanController extends Controller
 
     /*---------- BEGIN LAMPIRAN -----------------*/
 
-    public function actionTambahLampiran($id)
-    {
-        $model = new DataLampiran();
-        if ($model->load(Yii::$app->request->post())) {
-            $model->id_dokumen = $id;
-            $dokumen_lampiran = UploadedFile::getInstance($model, 'dokumen_lampiran');
 
-            if (!empty($dokumen_lampiran)) {
-                $model->dokumen_lampiran = FileHelper::sanitizeFilename($dokumen_lampiran->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $model->dokumen_lampiran;
-                $dokumen_lampiran->saveAs($path);
-            }
-            $model->url_lampiran = Yii::getAlias('@imageurl') . '/common/dokumen/' . $model->dokumen_lampiran;
 
-            if ($model->save()) {
-
-                $log = new LogPustakawan();
-                $log->dokumen_id = $model->id;
-                $log->controller = 'Peraturan';
-                $log->aksi = 'Tambah Lampiran';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data lampiran pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-                Yii::$app->session->setFlash('success', 'Data Lampiran berhasil ditambah');
-                return $this->redirect(['view', 'id' => $id]);
-            }
-        } else {
-            return $this->render('lampiran/create-lampiran', [
-                'model' => $model,
-            ]);
-        }
-    }
-
-    public function actionUbahLampiran($id)
-    {
-        $model = DataLampiran::find()->where(['id_dokumen' => $id])->one();
-        $old = $model->dokumen_lampiran;
-        if ($model->load(Yii::$app->request->post())) {
-
-            $dokumen_lampiran = UploadedFile::getInstance($model, 'dokumen_lampiran');
-
-            if (!empty($dokumen_lampiran)) {
-                $model->dokumen_lampiran = FileHelper::sanitizeFilename($dokumen_lampiran->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $model->dokumen_lampiran;
-                $dokumen_lampiran->saveAs($path);
-                $model->url_lampiran = Yii::getAlias('@imageurl') . '/common/dokumen/' . $model->dokumen_lampiran;
-            } else {
-                $model->dokumen_lampiran = $old;
-            }
-            if ($model->save()) {
-                $log = new LogPustakawan();
-                $log->dokumen_id = $model->id_dokumen;
-                $log->controller = 'Peraturan';
-                $log->aksi = 'Ubah Lampiran';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data lampiran pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-                Yii::$app->session->setFlash('warning', 'Data Lampiran berhasil diubah');
-                return $this->redirect(['view', 'id' => $model->id_dokumen]);
-            }
-        } else {
-            return $this->render('lampiran/update-lampiran', [
-                'model' => $model,
-            ]);
-        }
-    }
-
-    public function actionHapusLampiran($id)
-    {
-        $model = DataLampiran::findOne($id);
-        $model->delete();
-        $log = new LogPustakawan();
-        $log->dokumen_id = $model->id_dokumen;
-        $log->controller = 'Peraturan';
-        $log->aksi = 'Hapus Lampiran';
-        $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan hapus data lampiran peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-        $log->save();
-        Yii::$app->session->setFlash('danger', 'Data Lampiran berhasil dihapus');
-        return $this->redirect(['view', 'id' => $model->id_dokumen]);
-    }
     /*---------- END LAMPIRAN -----------------*/
 
     /*---------- BEGIN PERATURAN TERKAIT -----------------*/
@@ -876,7 +777,7 @@ class PeraturanController extends Controller
 
     public function actionDownloadPeraturan($id)
     {
-        $file = DataLampiran::find()->where(['id_dokumen' => $id])->one();
+        $file = DataLampiran::ofDocument((int) $id)->one();
         if (!$file) {
             throw new NotFoundHttpException('Data lampiran tidak ditemukan.');
         }

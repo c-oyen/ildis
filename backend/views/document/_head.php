@@ -1,6 +1,8 @@
 <?php
 
+use backend\components\Berkas;
 use backend\components\KelengkapanReport;
+use backend\models\DataLampiran;
 use backend\models\DokumenJdih;
 use mdm\admin\components\Helper;
 use yii\helpers\Html;
@@ -19,11 +21,11 @@ $route = $verify ? '/' . KelengkapanReport::ROUTES[(int) $model->tipe_dokumen] :
 $this->title = html_entity_decode($model->judul, ENT_QUOTES | ENT_HTML5);
 $meta = array_filter([$model->jenis_peraturan, $model->nomor_peraturan ? "Nomor {$model->nomor_peraturan}" : null, $model->tahun_terbit]);
 
-// Where each gap is filled in
-$hasFileForm = in_array((int) $model->tipe_dokumen, [DokumenJdih::TYPE_PERATURAN, DokumenJdih::TYPE_ARTIKEL, DokumenJdih::TYPE_PUTUSAN], true);
+// Where each gap is filled in; a missing file on disk is replaced on the page of the file JDIHN gets
 $report = KelengkapanReport::ofDocument((int) $model->id);
-$fileRoute = $hasFileForm && !in_array('pdf', $report['issues'], true) ? 'ubah-lampiran' : 'tambah-lampiran';
-$fixes = ['tanggal' => 'update', 'schema' => 'update', 'pdf' => $fileRoute, 'file' => $fileRoute, 'abstrak' => 'ubah-abstrak', 'subjek' => 'tambah-subyek', 'bidang' => 'update'];
+$main = Berkas::keJdihn(DataLampiran::ofDocument((int) $model->id)->all());
+$fixes = ['tanggal' => 'update', 'schema' => 'update', 'pdf' => 'tambah-lampiran', 'file' => $main ? 'ubah-lampiran' : 'tambah-lampiran', 'abstrak' => 'ubah-abstrak', 'subjek' => 'tambah-subyek', 'bidang' => 'update'];
+$fixIds = ['file' => $main->id ?? $model->id];
 
 $button = static fn (string $label, string $route, string $class = 'btn-default', array $options = []) => Helper::checkRoute($route)
     ? Html::a($label, [$route, 'id' => $model->id], $options + ['class' => "btn $class"]) : '';
@@ -50,7 +52,7 @@ $ask = static fn (string $question) => ['data-method' => 'post', 'data-confirm' 
                     ? $button('Batalkan publikasi', 'unpublish-view', 'btn-danger', $ask('Dokumen ini akan hilang dari portal publik dan feed JDIHN. Lanjutkan?'))
                     : $button('Terbitkan', 'publish-view', 'btn-primary', $ask('Terbitkan dokumen ini di portal publik?')) ?>
             <?php else: ?>
-                <?= $hasFileForm ? $button($fileRoute === 'ubah-lampiran' ? 'Ganti PDF' : 'Unggah PDF', "$route/$fileRoute") : '' ?>
+                <?= $button('<i class="fa fa-upload" aria-hidden="true"></i> Unggah berkas', "$route/tambah-lampiran") ?>
                 <?= $published ? '' : $button('Periksa dan terbitkan', '/verifikasi/view') ?>
                 <?= $button('Ubah data', "$route/update", 'btn-primary') ?>
             <?php endif; ?>
@@ -64,7 +66,7 @@ $ask = static fn (string $question) => ['data-method' => 'post', 'data-confirm' 
                     <li>
                         <?= Html::encode($issue === 'schema' ? ucfirst(str_replace('_', ' ', $report['schema'])) : KelengkapanReport::ISSUES[$issue]) ?>
                         <?php if (Helper::checkRoute("$route/{$fixes[$issue]}")): ?>
-                            <?= Html::a('Lengkapi', ["$route/{$fixes[$issue]}", 'id' => $model->id]) ?>
+                            <?= Html::a('Lengkapi', ["$route/{$fixes[$issue]}", 'id' => $fixIds[$issue] ?? $model->id]) ?>
                         <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
