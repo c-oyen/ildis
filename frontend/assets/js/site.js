@@ -1,4 +1,218 @@
 // Public site: menus, filter panel, display settings. No dependencies.
+
+// ---- Statistics page: values on hover and with arrow keys, series on and off, filters without a reload.
+// Everything is also on the page without this: tables under the charts, and the filter form submits normally.
+(function () {
+    'use strict';
+
+    if (!document.querySelector('[data-chart]') && !document.getElementById('statistik-filter')) {
+        return;
+    }
+    var live = document.getElementById('statistik-status');
+    var active = null; // the mark whose values the tooltip shows
+
+    function marks(chart) {
+        return Array.from(chart.querySelectorAll('[data-tip]'));
+    }
+    function hiddenSeries(chart, index) {
+        var figure = chart.closest('.viz');
+        return figure !== null && figure.classList.contains('viz--off-' + index);
+    }
+
+    // Values come from the server's JSON in data-tip and go in as text only
+    function show(mark, announce) {
+        var chart = mark.closest('[data-chart]');
+        var data;
+        try {
+            data = JSON.parse(mark.dataset.tip);
+        } catch (e) {
+            return;
+        }
+        hide();
+        active = mark;
+        mark.classList.add('is-active');
+
+        var tip = chart.querySelector('.viz-tip');
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.className = 'viz-tip';
+            tip.setAttribute('aria-hidden', 'true'); // the live region below speaks for it
+            chart.appendChild(tip);
+        }
+        tip.textContent = '';
+        var title = document.createElement('span');
+        title.className = 'viz-tip__title';
+        title.textContent = String(data.t);
+        tip.appendChild(title);
+        var spoken = [String(data.t)];
+        (Array.isArray(data.r) ? data.r : []).forEach(function (row, index) {
+            if (hiddenSeries(chart, index)) {
+                return;
+            }
+            var line = document.createElement('span');
+            line.className = 'viz-tip__row';
+            var key = document.createElement('span');
+            key.className = 'viz-key viz-key--line viz-s' + Math.min(8, Math.max(1, parseInt(row[2], 10) || 1));
+            var value = document.createElement('strong');
+            value.textContent = String(row[1]);
+            var name = document.createElement('span');
+            name.textContent = String(row[0]);
+            line.append(key, value, name);
+            tip.appendChild(line);
+            spoken.push(String(row[0]) + ' ' + String(row[1]));
+        });
+        tip.hidden = false;
+
+        var box = chart.getBoundingClientRect();
+        var spot = mark.getBoundingClientRect();
+        var bar = mark.querySelector('.viz-bar');
+        var center = spot.left + spot.width / 2 - box.left;
+        var half = tip.offsetWidth / 2;
+        tip.style.left = Math.min(Math.max(center, half), Math.max(half, box.width - half)) + 'px';
+        tip.style.top = ((bar || mark).getBoundingClientRect().top - box.top) + 'px';
+        var cross = chart.querySelector('.viz-cross');
+        if (cross) {
+            cross.style.left = center + 'px';
+            cross.hidden = false;
+        }
+        if (announce && live) {
+            live.textContent = spoken.join(', ');
+        }
+    }
+
+    function hide() {
+        if (!active) {
+            return;
+        }
+        var chart = active.closest('[data-chart]');
+        active.classList.remove('is-active');
+        active = null;
+        if (chart) {
+            chart.querySelectorAll('.viz-tip, .viz-cross').forEach(function (el) { el.hidden = true; });
+        }
+    }
+
+    document.addEventListener('pointerover', function (e) {
+        var mark = e.target.closest ? e.target.closest('[data-chart] [data-tip]') : null;
+        if (mark && mark !== active) {
+            show(mark, false);
+        } else if (!mark && active && !e.target.closest('[data-chart]')) {
+            hide();
+        }
+    });
+    document.addEventListener('keydown', function (e) {
+        var chart = e.target.matches && e.target.matches('[data-chart]') ? e.target : null;
+        if (!chart) {
+            return;
+        }
+        var list = marks(chart);
+        var at = list.indexOf(active);
+        var next = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 }[e.key];
+        if (e.key === 'Escape') {
+            hide();
+        } else if (next !== undefined && list.length) {
+            e.preventDefault();
+            show(list[Math.min(Math.max(next, 0), list.length - 1)], true);
+        }
+    });
+    document.addEventListener('focusout', function (e) {
+        if (active && e.target.matches && e.target.matches('[data-chart]')) {
+            hide();
+        }
+    });
+
+    // Charts become one tab stop each; a legend of two or more lines turns into on/off buttons
+    function enhance(root) {
+        root.querySelectorAll('[data-chart]').forEach(function (chart) {
+            chart.tabIndex = 0;
+            chart.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End Escape');
+        });
+        root.querySelectorAll('.viz-legend li[data-series]').forEach(function (item) {
+            var figure = item.closest('.viz');
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-pressed', 'true');
+            button.append.apply(button, Array.from(item.childNodes));
+            item.appendChild(button);
+            button.addEventListener('click', function () {
+                var on = button.getAttribute('aria-pressed') !== 'true';
+                button.setAttribute('aria-pressed', String(on));
+                figure.classList.toggle('viz--off-' + parseInt(item.dataset.series, 10), !on);
+                hide();
+            });
+        });
+    }
+    enhance(document);
+
+    // ---- Filters: a change refreshes the figures in place and the address keeps the filter, to share it
+    var form = document.getElementById('statistik-filter');
+    if (!form || !window.fetch || !window.DOMParser || !window.URLSearchParams || !window.history.replaceState) {
+        return;
+    }
+    var note = form.querySelector('[data-auto-note]');
+    if (note) {
+        note.hidden = false;
+    }
+    var request = 0;
+    var timer = 0;
+
+    function address() {
+        var params = new URLSearchParams();
+        new FormData(form).forEach(function (value, key) {
+            if (value !== '') {
+                params.append(key, value);
+            }
+        });
+        var query = params.toString();
+        return form.action + (query ? '?' + query : '');
+    }
+
+    function refresh() {
+        var url = address();
+        var results = document.getElementById('statistik-hasil');
+        var mine = ++request;
+        hide();
+        results.setAttribute('aria-busy', 'true');
+        fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error(String(response.status));
+                }
+                return response.text();
+            })
+            .then(function (html) {
+                if (mine !== request) {
+                    return; // a newer choice is on its way
+                }
+                // Parsed as an inert document: its scripts never run
+                var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('statistik-hasil');
+                if (!fresh) {
+                    throw new Error('no results');
+                }
+                fresh = document.adoptNode(fresh);
+                results.replaceWith(fresh);
+                enhance(fresh);
+                window.history.replaceState(null, '', url);
+                if (live) {
+                    live.textContent = form.dataset.updated || '';
+                }
+            })
+            .catch(function () {
+                window.location.assign(url); // the plain page load gives the same result
+            });
+    }
+
+    form.addEventListener('change', function () {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(refresh, 250); // arrowing through a closed list fires change on every step
+    });
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        window.clearTimeout(timer);
+        refresh();
+    });
+})();
+
 (function () {
     'use strict';
 

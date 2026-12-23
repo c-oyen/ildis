@@ -32,12 +32,15 @@ class VisitorCounter extends Component implements BootstrapInterface
     protected function shouldSkipBootstrapTracking($app): bool
     {
         $path = $app->request->pathInfo;
+        if ($app->request->isAjax) {
+            return true; // a part of a page already counted, such as the statistics after a filter change
+        }
         if ($path === '') {
             return false;
         }
 
         return strpos($path, 'dokumen/download') === 0
-            || in_array($path, ['manifest.webmanifest', 'sitemap.xml'], true); // fetched by software, not read by people
+            || in_array($path, ['manifest.webmanifest', 'sitemap.xml', 'statistik/unduh'], true); // fetched by software, not read by people
     }
 
     public function generateFingerprint($ip, $userAgent)
