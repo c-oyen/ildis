@@ -1,3 +1,9 @@
+## [5.1.0](https://github.com/c-oyen/ildis/compare/v5.0.2...v5.1.0) (2026-12-23)
+
+### Features
+
+* **laporan:** tambah asisten kelengkapan data laporan kinerja ([19cb5be](https://github.com/c-oyen/ildis/commit/19cb5beca826dcfb0754788cf9c010d62e1fab52))
+
 ## [5.0.2](https://github.com/c-oyen/ildis/compare/v5.0.1...v5.0.2) (2026-12-23)
 
 ### Bug Fixes
