@@ -54,7 +54,8 @@ class Access
         'dokumen-pembentukan-puu' => self::DOCUMENT,
         'verifikasi' => 'dokumen.terbitkan',
         'catatan-verifikasi' => 'dokumen.terbitkan',
-        'laporan' => ['koleksi' => 'dokumen.kelola', 'generate-feed' => 'dokumen.terbitkan'],
+        'laporan' => ['koleksi' => 'dokumen.kelola', 'kinerja' => 'dokumen.kelola', 'kinerja-pdf' => 'dokumen.kelola', 'generate-feed' => 'dokumen.terbitkan'],
+        'masukan-publik' => ['hapus' => 'dokumen.hapus', '*' => 'dokumen.kelola'],
         'penyimpanan' => ['hapus' => 'dokumen.hapus', '*' => 'dokumen.kelola'],
 
         'bahasa' => self::METADATA,

@@ -17,6 +17,7 @@ $formation = [];
 foreach (DocumentType::findByGroup(DocumentGroup::LEGISLATION_FORMATION) as $type) {
     $formation[ucwords(strtolower($type->name))] = ['/dokumen/legislation-formation', 'slug' => $type->slug];
 }
+$formation[Yii::t('app', 'Partisipasi Publik')] = ['/dokumen/partisipasi'];
 
 // Profile pages appear once they are filled in at Profil Instansi
 $about = [];

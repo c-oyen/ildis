@@ -1,0 +1,16 @@
+body { font-family: dejavusans, sans-serif; font-size: 8pt; color: #111; }
+.kop { width: 100%; border-bottom: 2px solid #111; margin-bottom: 10pt; }
+.kop-logo { width: 26mm; vertical-align: middle; }
+.kop-text { text-align: center; vertical-align: middle; }
+.kop-name { font-size: 12pt; font-weight: bold; text-transform: uppercase; }
+.kop-address { font-size: 8pt; }
+h1 { font-size: 10pt; text-align: center; margin: 0 0 10pt; }
+h2 { font-size: 9pt; margin: 12pt 0 4pt; }
+table.data { width: 100%; border-collapse: collapse; overflow: wrap; }
+table.data a { font-size: 7pt; }
+table.data th, table.data td { border: 0.5pt solid #444; padding: 3pt; vertical-align: top; }
+table.data th { background: #e8e8e8; text-align: center; font-weight: bold; }
+.no { text-align: center; white-space: nowrap; }
+a { color: #1a4fa3; text-decoration: underline; }
+.sign { width: 100%; margin-top: 18pt; page-break-inside: avoid; }
+.sign-box { width: 40%; }

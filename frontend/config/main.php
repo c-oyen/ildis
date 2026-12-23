@@ -77,12 +77,8 @@ return [
             'rules' => array_merge(
                 require __DIR__ . '/../../common/config/document-url-rules.php',
                 [
-                    'dokumen-pembentukan-puu' => 'dokumen/legislation-formation',
-                    'dokumen-pembentukan-puu/<slug:[\w-]+>' => 'dokumen/legislation-formation',
                     '/' => 'site/index',
                     'kontak' => 'site/kontak',
-                    'statistik' => 'statistik/index',
-                    'survey-kepuasan' => 'site/survey',
                     'ikm' => 'site/survey',
                     'privasi' => 'site/privasi',
                     'kebijakan-privasi' => 'site/privasi',

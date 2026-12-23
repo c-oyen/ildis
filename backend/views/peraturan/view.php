@@ -20,7 +20,7 @@ $this->params['breadcrumbs'][] = $this->title;
         <li><a href="#tab_3" data-toggle="tab">Subjek</a></li>
 
         <li><a href="#tab_5" data-toggle="tab">Peraturan Terkait</a></li>
-        <li><a href="#tab_6" data-toggle="tab">Dokumen Terkait</a></li>
+        <li><a href="#tab_6" data-toggle="tab">Pembentukan &amp; Diseminasi</a></li>
         <li><a href="#tab_7" data-toggle="tab">Hasil Uji Materi</a></li>
         <li><a href="#tab_8" data-toggle="tab">Status</a></li>
         <li><a href="#tab_10" data-toggle="tab">Abstrak</a></li>
@@ -45,7 +45,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= $this->render('peraturan-terkait/_peraturan', ['peraturan' => $peraturan, 'id' => $model->id]) ?>
         </div>
         <div class="tab-pane" id="tab_6">
-            <?= $this->render('dokumen/_dokumen', ['dokumen' => $dokumen, 'id' => $model->id]) ?>
+            <?= $this->render('/document/_pembentukan', ['model' => $model]) ?>
         </div>
         <div class="tab-pane" id="tab_7">
             <?= $this->render('hasil-uji-materi/_ujimateri', ['ujimateri' => $ujimateri, 'id' => $model->id]) ?>

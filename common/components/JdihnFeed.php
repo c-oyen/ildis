@@ -63,15 +63,8 @@ class JdihnFeed
         $files = self::mainFiles($ids);
         $subjects = self::subjects($ids);
 
-        // Always the public URLs, also when the feed is built from the admin or the console
-        $domain = rtrim((string) getenv('PUBLIC_DOMAIN'), '/');
-        $urls = Yii::createObject([
-            'class' => UrlManager::class,
-            'baseUrl' => $domain,
-            'enablePrettyUrl' => true,
-            'showScriptName' => false,
-            'rules' => require Yii::getAlias('@common/config/document-url-rules.php'),
-        ]);
+        $domain = self::domain();
+        $urls = self::publicUrls();
 
         $rows = [];
         foreach ($documents as $row) {
@@ -90,6 +83,24 @@ class JdihnFeed
         }
 
         return $rows;
+    }
+
+    /** e.g. https://jdih.example.go.id, without the trailing slash */
+    public static function domain(): string
+    {
+        return rtrim((string) getenv('PUBLIC_DOMAIN'), '/');
+    }
+
+    /** Builds the public URLs, also from the admin or the console: createAbsoluteUrl(['dokumen/view', 'id' => 1]) */
+    public static function publicUrls(): UrlManager
+    {
+        return Yii::createObject([
+            'class' => UrlManager::class,
+            'baseUrl' => self::domain(),
+            'enablePrettyUrl' => true,
+            'showScriptName' => false,
+            'rules' => require Yii::getAlias('@common/config/document-url-rules.php'),
+        ]);
     }
 
     /**

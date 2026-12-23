@@ -409,6 +409,38 @@ a.stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .berkas-list .berkas-name > .fa-file-pdf-o { color: var(--destructive); }
 .storage-uses .doc-meta { display: block; overflow-wrap: anywhere; }
 .storage-summary { margin: 0 0 12px; }
+
+/* ---------- Pembentukan & Diseminasi tab, Masukan Publik ---------- */
+.pembentukan section + section { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 16px; }
+.section-title { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+.inline-add { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; }
+.inline-add select { flex: 1 1 320px; max-width: 640px; }
+.diseminasi-form { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 12px; }
+.diseminasi-form .btn { align-self: end; justify-self: start; margin-bottom: 15px; }
+.masukan-isi { margin: 0 0 4px; max-width: 80ch; white-space: normal; }
+.masukan-cell .doc-meta { display: block; }
+
+/* ---------- Laporan Kinerja JDIHN ---------- */
+.kinerja-year { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 16px; }
+.kinerja-year .form-control { width: auto; }
+.kinerja-total .box-body { display: flex; flex-wrap: wrap; gap: 16px 40px; }
+.kinerja-score { font-size: 40px; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 4px 0 8px; }
+.kinerja-score small { color: var(--muted-foreground); font-size: 18px; font-weight: 500; }
+.kinerja-notes { flex: 1 1 420px; }
+.kinerja-notes p:last-child { margin-bottom: 0; }
+.kinerja .box-header { align-items: center; display: flex; gap: 12px; justify-content: space-between; }
+.kinerja-sub { color: var(--muted-foreground); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.kinerja-table th.num, .kinerja-table td.num { text-align: center; white-space: nowrap; width: 1%; }
+.kinerja-table tr.kinerja-kurang td:nth-child(3) { color: var(--destructive); font-weight: 600; }
+.kinerja-grid { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.kinerja-form fieldset + fieldset { margin-top: 12px; }
+.kinerja-form legend { font-size: 15px; font-weight: 600; }
+.kinerja-check { border-bottom: 1px solid var(--border); padding: 8px 0 12px; }
+.kinerja-check .checkbox { margin: 0; }
+.kinerja-check .help-block { margin: 2px 0 6px; }
+.kinerja-pdfs { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.kinerja-pdfs .btn { text-align: left; white-space: normal; }
+.kinerja-pdfs .help-block { display: block; margin: 4px 0 0; }
 .berkas-list .label { display: inline-block; margin-left: 6px; white-space: nowrap; }
 .berkas-list .berkas-date { color: var(--muted-foreground); white-space: nowrap; }
 @media (max-width: 600px) {

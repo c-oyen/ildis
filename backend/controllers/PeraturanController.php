@@ -15,7 +15,6 @@ use backend\models\DataStatus;
 use backend\models\Abstrak;
 use backend\models\DataLampiran;
 use backend\models\HasilUjiMateri;
-use backend\models\DokumenTerkait;
 use backend\models\PeraturanTerkait;
 use backend\models\PeraturanSearch;
 use yii\web\Controller;
@@ -38,6 +37,7 @@ use kartik\mpdf\Pdf;
 class PeraturanController extends Controller
 {
     use \backend\components\BerkasActions;
+    use \backend\components\PembentukanActions;
 
     /**
      * @inheritdoc
@@ -94,11 +94,6 @@ class PeraturanController extends Controller
             'pagination' => ['pageSize' => 10]
         ]);
 
-        $dokumen = new ActiveDataProvider([
-            'query' => DokumenTerkait::find()->where(['id_dokumen' => $id]),
-            'pagination' => ['pageSize' => 10]
-        ]);
-
         $ujimateri = new ActiveDataProvider([
             'query' => HasilUjiMateri::find()->where(['id_dokumen' => $id]),
             'pagination' => ['pageSize' => 10]
@@ -122,7 +117,6 @@ class PeraturanController extends Controller
             'teu' => $teu,
             'subyek' => $subyek,
             'peraturan' => $peraturan,
-            'dokumen' => $dokumen,
             'status' => $status,
             'abstrak' => $abstrak,
             'ujimateri' => $ujimateri,
@@ -527,110 +521,6 @@ class PeraturanController extends Controller
 
     /*---------- END PERATURAN TERKAIT -----------------*/
 
-    /*---------- BEGIN DOKUMEN TERKAIT -----------------*/
-
-    public function actionTambahDokumenTerkait($id)
-    {
-        $model = new DokumenTerkait();
-        if ($model->load(Yii::$app->request->post())) {
-            $model->id_dokumen = $id;
-            $dokumen = DataLampiran::findOne($model->urutan);
-            if (!empty($dokumen)) {
-                $model->document_terkait = $dokumen->dokumen_lampiran;
-            }
-
-            if ($model->save()) {
-                $log = new LogPustakawan();
-                $log->dokumen_id = $model->id_dokumen;
-                $log->controller = 'Peraturan';
-                $log->aksi = 'Tambah Dokumen Terkait';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data dokumen terkait peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-                Yii::$app->session->setFlash('success', 'Data Dokumen terkait berhasil ditambah');
-                return $this->redirect(['view', 'id' => $id]);
-            }
-        } else {
-            return $this->render('dokumen/create-dokumen', [
-                'model' => $model,
-            ]);
-        }
-    }
-
-    public function actionTambahDokumenTerkaitList($id)
-    {
-        $model = new DokumenTerkait();
-        if ($model->load(Yii::$app->request->post())) {
-            $model->id_dokumen = $id;
-
-            $dokumen = DataLampiran::find()->where(['id_dokumen' => $model->id_dokumen_terkait])->one();
-            if (!empty($dokumen)) {
-                $model->document_terkait = $dokumen->dokumen_lampiran;
-                $model->id_dokumen_terkait = $dokumen->id_dokumen;
-            }
-            if ($model->save()) {
-                $log = new LogPustakawan();
-                $log->dokumen_id = $id;
-                $log->controller = 'Peraturan';
-                $log->aksi = 'Tambah Dokumen Terkait';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan tambah data dokumen terkait pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-                Yii::$app->session->setFlash('success', 'Data Dokumen terkait berhasil ditambah');
-                return $this->redirect(['view', 'id' => $id]);
-            }
-        } else {
-            return $this->render('dokumen/create-dokumen-list', [
-                'model' => $model,
-            ]);
-        }
-    }
-
-    public function actionUbahDokumenTerkait($id)
-    {
-        $model = DokumenTerkait::findOne($id);
-        $old = $model->document_terkait;
-        if ($model->load(Yii::$app->request->post())) {
-
-            $document_terkait = UploadedFile::getInstance($model, 'document_terkait');
-
-            if (!empty($document_terkait)) {
-                $model->document_terkait = FileHelper::sanitizeFilename($document_terkait->name);
-                $path = Yii::getAlias('@common') . '/dokumen/' . $model->document_terkait;
-                $document_terkait->saveAs($path);
-            } else {
-                $model->document_terkait = $old;
-            }
-            if ($model->save(false)) {
-
-                $log = new LogPustakawan();
-                $log->dokumen_id = $model->id_dokumen;
-                $log->controller = 'Peraturan';
-                $log->aksi = 'Ubah Dokumen Terkait';
-                $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data dokumen terkait peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-                $log->save();
-                Yii::$app->session->setFlash('warning', 'Data Dokumen terkait berhasil diubah');
-                return $this->redirect(['view', 'id' => $model->id_dokumen]);
-            }
-        } else {
-            return $this->render('dokumen/update-dokumen', [
-                'model' => $model,
-            ]);
-        }
-    }
-
-    public function actionHapusDokumenTerkait($id)
-    {
-        $model = DokumenTerkait::findOne($id);
-        $model->delete();
-        $log = new LogPustakawan();
-        $log->dokumen_id = $model->id_dokumen;
-        $log->controller = 'Peraturan';
-        $log->aksi = 'Hapus Dokumen Terkait';
-        $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan hapus data dokumen terkait peraturan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
-        $log->save();
-        Yii::$app->session->setFlash('danger', 'Data Dokumen terkait berhasil dihapus');
-        return $this->redirect(['view', 'id' => $model->id_dokumen]);
-    }
-    /*---------- END DOKUMEN -----------------*/
 
 
     /*---------- BEGIN UJI MATERI -----------------*/
@@ -788,25 +678,6 @@ class PeraturanController extends Controller
     public function actionDownloadAbstrak($id)
     {
         return SafeDownload::sendFile('@common/dokumen', $id);
-    }
-
-    public function actionLoaddokumen($q = null, $id = null)
-    {
-        \Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-        $out = ['results' => ['id' => '', 'text' => '']];
-        if (!is_null($q)) {
-            $query = new \yii\db\Query();
-            $query->select('dokumen_lampiran AS id, dokumen_lampiran AS text')
-                ->from('data_lampiran')
-                ->where(['like', 'dokumen_lampiran', $q])
-                ->limit(20);
-            $command = $query->createCommand();
-            $data = $command->queryAll();
-            $out['results'] = array_values($data);
-        } elseif ($id > 0) {
-            $out['results'] = ['id' => $id, 'text' => $text];
-        }
-        return $out;
     }
 
     public function actionJenis($id)

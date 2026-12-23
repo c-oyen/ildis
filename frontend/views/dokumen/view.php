@@ -1,6 +1,9 @@
 <?php
 
+use backend\models\Diseminasi;
+use backend\models\DokumenTerkait;
 use common\components\LazyImage;
+use common\models\MasukanPublik;
 use frontend\models\DataLampiran;
 use frontend\models\DataPengarang;
 use frontend\models\DataSubyek;
@@ -78,6 +81,18 @@ $authors = DataPengarang::find()->where(['id_dokumen' => $model->id])->all();
 $subjects = array_filter(array_unique(DataSubyek::find()->select('subyek')->where(['id_dokumen' => $model->id])->column()));
 
 // Search engines and social media
+// Regulation <-> its draft, explanatory text and minutes, linked in the admin (tab Pembentukan & Diseminasi)
+$isRegulation = $type === Dokumen::TYPE_PERATURAN;
+$relatedIds = $isRegulation
+    ? DokumenTerkait::find()->select('id_dokumen_terkait')->where(['id_dokumen' => $model->id])->column()
+    : DokumenTerkait::find()->select('id_dokumen')->where(['id_dokumen_terkait' => $model->id])->column();
+// Only regulation <-> formation document: the Monografi tab "Dokumen Terkait" writes to the same table
+$related = $relatedIds ? Dokumen::find()->where([
+    'id' => $relatedIds, 'is_publish' => 1, 'tipe_dokumen' => $isRegulation ? Dokumen::TYPE_MONOGRAFI : Dokumen::TYPE_PERATURAN,
+])->orderBy(['jenis_peraturan' => SORT_ASC, 'id' => SORT_ASC])->all() : [];
+$spread = $isRegulation ? Diseminasi::find()->where(['id_dokumen' => $model->id])->orderBy(['tanggal' => SORT_DESC, 'id' => SORT_DESC])->all() : [];
+$takesInput = MasukanPublik::opensFor($model->jenis_peraturan);
+
 $this->title = $model->judul;
 $url = Url::to(['/dokumen/view', 'id' => $model->id, 'slug' => $model->getUrlSlug()], true);
 $this->params['canonical'] = $url;
@@ -164,6 +179,65 @@ $legalForce = match ($model->status) {
 
             <?php if ($type === Dokumen::TYPE_PERATURAN): ?>
                 <?= $this->render('_status-matrix', ['model' => $model]) ?>
+            <?php endif; ?>
+
+            <?php if ($related || $spread): ?>
+                <section class="card">
+                    <?php if ($related): ?>
+                        <h2><?= $isRegulation ? Yii::t('app', 'Dokumen pembentukan') : Yii::t('app', 'Peraturan yang dibentuk') ?></h2>
+                        <ul class="files">
+                            <?php foreach ($related as $doc): ?>
+                                <li><?= Html::a(
+                                    '<i class="bi bi-diagram-3" aria-hidden="true"></i> <span>' . Html::encode($doc->judul)
+                                    . '<br><small class="muted">' . Html::encode($doc->jenis_peraturan) . '</small></span>',
+                                    ['/dokumen/view', 'id' => $doc->id, 'slug' => $doc->getUrlSlug()]
+                                ) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                    <?php if ($spread): ?>
+                        <h2><?= Yii::t('app', 'Diseminasi') ?></h2>
+                        <ul class="files">
+                            <?php foreach ($spread as $item): ?>
+                                <li><?= Html::a(
+                                    '<i class="bi bi-megaphone" aria-hidden="true"></i> <span>' . Html::encode($item->judul)
+                                    . '<br><small class="muted">' . Html::encode(Yii::t('app', $item->bentuk)) . ' · ' . Yii::$app->formatter->asDate($item->tanggal, 'medium') . '</small></span>',
+                                    $item->url,
+                                    ['target' => '_blank', 'rel' => 'noopener noreferrer nofollow']
+                                ) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </section>
+            <?php endif; ?>
+
+            <?php if ($takesInput): ?>
+                <section class="card" id="masukan">
+                    <h2><?= Yii::t('app', 'Sampaikan masukan') ?></h2>
+                    <p class="muted" id="masukan-note">
+                        <?= Yii::t('app', 'Masukan Anda dibaca tim pembentukan peraturan. Nama dan e-mail tidak ditampilkan dan hanya dipakai untuk menanggapi.') ?>
+                        <?= Html::a(Yii::t('app', 'Kebijakan Privasi'), ['/site/privasi']) ?>.
+                    </p>
+                    <?= Html::beginForm(['/dokumen/masukan', 'id' => $model->id], 'post') ?>
+                        <div class="field">
+                            <label for="masukan-nama"><?= Yii::t('app', 'Nama') ?></label>
+                            <input type="text" id="masukan-nama" name="MasukanPublik[nama]" maxlength="100" required autocomplete="name">
+                        </div>
+                        <div class="field">
+                            <label for="masukan-email"><?= Yii::t('app', 'E-mail (opsional)') ?></label>
+                            <input type="email" id="masukan-email" name="MasukanPublik[email]" maxlength="255" autocomplete="email">
+                        </div>
+                        <div class="field">
+                            <label for="masukan-isi"><?= Yii::t('app', 'Masukan') ?></label>
+                            <textarea id="masukan-isi" name="MasukanPublik[isi]" rows="6" minlength="10" maxlength="5000" required aria-describedby="masukan-note"></textarea>
+                        </div>
+                        <div class="hp" aria-hidden="true">
+                            <label for="masukan-website">Website</label>
+                            <input type="text" id="masukan-website" name="MasukanPublik[website]" tabindex="-1" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn--primary"><?= Yii::t('app', 'Kirim masukan') ?></button>
+                    <?= Html::endForm() ?>
+                </section>
             <?php endif; ?>
 
             <?php if ($authors || $subjects): ?>

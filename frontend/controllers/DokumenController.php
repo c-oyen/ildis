@@ -4,6 +4,7 @@ namespace frontend\controllers;
 
 use common\components\DocumentCounter;
 use common\components\DocumentGroup;
+use common\models\MasukanPublik;
 use frontend\models\DocumentType;
 use Yii;
 use yii\base\InlineAction;
@@ -108,6 +109,37 @@ class DokumenController extends Controller
             'title' => $type ? ucwords(strtolower($type->name)) : Yii::t('app', 'Dokumen Pembentukan PUU'),
             'description' => Yii::t('app', 'Dokumen dalam proses pembentukan peraturan perundang-undangan.'),
         ]);
+    }
+
+    /** Drafts and their explanatory texts that take input from the public (UU 12/2011 Pasal 96). */
+    public function actionPartisipasi()
+    {
+        $searchModel = new DokumenSearch();
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $searchModel->searchByTypeNames(MasukanPublik::JENIS, Yii::$app->request->queryParams),
+            'title' => Yii::t('app', 'Partisipasi Publik'),
+            'description' => Yii::t('app', 'Sampaikan masukan atas rancangan peraturan dan naskahnya: buka dokumen, lalu isi formulir Sampaikan masukan.'),
+        ]);
+    }
+
+    /** POST from the form on a draft's page */
+    public function actionMasukan($id)
+    {
+        $document = $this->findModel($id);
+        if (!Yii::$app->request->isPost || !MasukanPublik::opensFor($document->jenis_peraturan)) {
+            throw new NotFoundHttpException(Yii::t('app', 'Halaman tidak ditemukan.'));
+        }
+        $model = new MasukanPublik();
+        $model->load(Yii::$app->request->post());
+        if ($model->submit((int) $document->id, Yii::$app->request->userIP ?: '127.0.0.1')) {
+            Yii::$app->session->setFlash('success', Yii::t('app', 'Terima kasih, masukan Anda sudah kami terima.'));
+        } elseif ((string) $model->website === '') {
+            Yii::$app->session->setFlash('error', Yii::t('app', 'Masukan belum terkirim.') . ' ' . implode(' ', $model->getFirstErrors()));
+        }
+
+        return $this->redirect(['/dokumen/view', 'id' => $document->id, 'slug' => $document->getUrlSlug(), '#' => 'masukan']);
     }
 
     /**

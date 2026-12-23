@@ -72,7 +72,7 @@ class KelengkapanReport
      * @param callable(string): bool $exists
      * @return array{schema: string, issues: string[]}
      */
-    private static function check(array $row, int $type, callable $exists): array
+    public static function check(array $row, int $type, callable $exists): array
     {
         // Missing dates have their own entry
         $schema = preg_grep('/^(' . implode('|', JdihnFeed::DATES) . '):/', JdihnFeed::schemaErrors($row), PREG_GREP_INVERT);

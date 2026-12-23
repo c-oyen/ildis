@@ -64,6 +64,9 @@ $address = FrontendConfig::text(FrontendConfig::ALAMAT);
         <h2><?= Yii::t('app', 'Formulir survei dan sinyal privasi browser') ?></h2>
         <p><?= Yii::t('app', 'Saat Anda mengirim Survei Kepuasan Masyarakat, alamat IP dipakai untuk mencegah pengisian berulang pada hari yang sama, lalu dihapus saat survei berikutnya masuk pada hari lain. Situs ini juga menghormati sinyal Global Privacy Control (GPC) browser Anda untuk menolak cookie analitik non-esensial secara bawaan.') ?></p>
 
+        <h2><?= Yii::t('app', 'Masukan atas rancangan peraturan') ?></h2>
+        <p><?= Yii::t('app', 'Saat Anda mengirim masukan atas rancangan peraturan, kami menyimpan nama, e-mail bila diisi, dan isi masukan agar tim pembentukan peraturan dapat membaca dan menanggapinya. Data ini tidak ditampilkan di portal. Alamat IP tidak disimpan; kode acak darinya dipakai satu jam untuk membatasi jumlah kiriman.') ?></p>
+
         <h2><?= Yii::t('app', 'Hak Anda dan penarikan persetujuan') ?></h2>
         <p><?= Yii::t('app', 'Anda berhak mengakses, memperbaiki, atau meminta penghapusan data pribadi yang Anda kirimkan melalui formulir layanan, serta menarik persetujuan cookie kapan saja tanpa memengaruhi akses Anda terhadap dokumen hukum publik.') ?></p>
         <?php if ($email || $address): ?>

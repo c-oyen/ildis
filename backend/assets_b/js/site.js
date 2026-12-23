@@ -106,8 +106,10 @@ if (window.jQuery && jQuery.summernote && jQuery.summernote.lang['id-ID']) {
     var saved = null;
     try { saved = sessionStorage.getItem(key); } catch (e) { /* storage blocked */ }
     tabs.forEach(function (tab) {
-        if (tab.getAttribute('href') === saved) {
+        // A link such as /peraturan/view?id=1#tab_6 opens that tab
+        if (tab.getAttribute('href') === (location.hash || saved)) {
             jQuery(tab).tab('show');
+            try { sessionStorage.setItem(key, tab.getAttribute('href')); } catch (e) { /* storage blocked */ }
         }
         tab.addEventListener('click', function () {
             try { sessionStorage.setItem(key, tab.getAttribute('href')); } catch (e) { /* storage blocked */ }
