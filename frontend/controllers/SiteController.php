@@ -2,6 +2,7 @@
 
 namespace frontend\controllers;
 
+use common\models\Infografis;
 use Yii;
 use yii\helpers\Json;
 use yii\helpers\Url;
@@ -65,6 +66,7 @@ class SiteController extends Controller
                 ->limit(6)
                 ->all(),
             'popular' => DocumentPopularityService::getPopularDocuments(6),
+            'infografis' => Infografis::findPublished()->limit(4)->all(),
         ]);
     }
 

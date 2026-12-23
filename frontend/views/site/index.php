@@ -17,6 +17,7 @@ use yii\helpers\Url;
 /* @var $statuses array<string, int> */
 /* @var $latest Dokumen[] */
 /* @var $popular Dokumen[] */
+/* @var $infografis common\models\Infografis[] */
 
 $this->title = Yii::t('app', 'Beranda');
 $hero = Url::to('@web/images/hero-bg.webp');
@@ -127,6 +128,25 @@ $lists = array_filter([
         <?php endforeach; ?>
     </p>
 
+    <section aria-labelledby="layanan-judul">
+        <h2 class="section-title" id="layanan-judul"><?= Yii::t('app', 'Layanan') ?></h2>
+        <div class="services">
+            <?php foreach ([
+                ['bi-diagram-3', Yii::t('app', 'Pembentukan PUU'), Yii::t('app', 'Program penyusunan, rancangan, naskah akademik, dan risalah pembahasan.'), ['/dokumen/legislation-formation']],
+                ['bi-chat-square-text', Yii::t('app', 'Partisipasi Publik'), Yii::t('app', 'Sampaikan masukan atas rancangan peraturan.'), ['/dokumen/partisipasi']],
+                ['bi-bar-chart-line', Yii::t('app', 'Statistik'), Yii::t('app', 'Peraturan per jenis, tahun, dan status, serta data terbuka.'), ['/statistik/index']],
+                ['bi-images', Yii::t('app', 'Infografis'), Yii::t('app', 'Peraturan dalam gambar ringkas, lengkap dengan versi teks.'), ['/infografis/index']],
+                ['bi-emoji-smile', Yii::t('app', 'Survei Kepuasan'), Yii::t('app', 'Nilai layanan kami dalam satu menit.'), ['/site/survey']],
+                ['bi-universal-access', Yii::t('app', 'Aksesibilitas'), Yii::t('app', 'Teks besar, kontras, huruf mudah dibaca, dan bacakan halaman.'), ['/site/aksesibilitas']],
+            ] as [$icon, $title, $text, $route]): ?>
+                <a class="card service" href="<?= Url::to($route) ?>">
+                    <span class="icon-box"><i class="bi <?= $icon ?>" aria-hidden="true"></i></span>
+                    <span class="service__body"><strong><?= $title ?></strong><small><?= $text ?></small></span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
     <div class="columns">
         <?php foreach ($lists as $heading => $documents): ?>
             <section class="card">
@@ -149,6 +169,25 @@ $lists = array_filter([
             </section>
         <?php endforeach; ?>
     </div>
+
+    <?php if ($infografis): ?>
+        <section>
+            <div class="section-head">
+                <h2><?= Yii::t('app', 'Infografis terbaru') ?></h2>
+                <?= Html::a(Yii::t('app', 'Semua infografis'), ['/infografis/index']) ?>
+            </div>
+            <div class="infographic-grid infographic-grid--home">
+                <?php foreach ($infografis as $item): ?>
+                    <article class="card infographic-card">
+                        <div class="infographic-card__image"><?= \common\components\LazyImage::img('@web/common/dokumen/' . rawurlencode($item->kecil()), ['alt' => '', 'width' => 432, 'height' => 540]) ?></div>
+                        <div class="infographic-card__body">
+                            <h3><?= Html::a(Html::encode($item->judul), ['/infografis/view', 'id' => $item->id]) ?></h3>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 
     <?php if ($berita): ?>
         <section>

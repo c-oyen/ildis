@@ -1,6 +1,8 @@
 <?php
 
 use backend\components\KelengkapanReport;
+use backend\components\KinerjaReport;
+use backend\models\LaporanKinerja;
 use backend\models\DokumenJdih;
 use common\components\JdihnFeed;
 use mdm\admin\components\Helper;
@@ -55,6 +57,15 @@ $tips = array_filter([
     ['fa-comment-o', 'Masukan Publik', 'Tanggapan masyarakat atas rancangan peraturan yang dibuka untuk partisipasi publik.', '/masukan-publik/index', 'Buka Masukan Publik'],
 ], static fn ($tip) => $tip[3] === '' || ($tip[3] !== null && Helper::checkRoute($tip[3])));
 
+// The e-Report estimate of the reporting year, for staff who can work on it
+$kinerja = null;
+if (Helper::checkRoute('/laporan/kinerja')) {
+    $year = KinerjaReport::defaultYear();
+    $kinerja = ['tahun' => $year] + (new KinerjaReport($year, LaporanKinerja::values($year)))->skor();
+    // Submission closes on 18 January of the next year (Pedoman PHN-HN.03.05-61, masa pelaporan 2026)
+    $kinerja['sisa'] = (int) ceil((strtotime(($year + 1) . '-01-18 23:59:59') - time()) / 86400);
+}
+
 $recent = DokumenJdih::find()->where(['tipe_dokumen' => $types])->orderBy(['updated_at' => SORT_DESC, 'id' => SORT_DESC])->limit(6)->all();
 ?>
 <section class="welcome">
@@ -68,6 +79,37 @@ $recent = DokumenJdih::find()->where(['tipe_dokumen' => $types])->orderBy(['upda
         <button type="button" class="btn btn-ghost" data-petunjuk-buka aria-controls="petunjuk" aria-expanded="false" hidden><i class="fa fa-lightbulb-o" aria-hidden="true"></i> Petunjuk</button>
     </div>
 </section>
+
+<?php if ($kinerja): ?>
+    <?php [$predikat, $arti] = $kinerja['predikat']; ?>
+    <section class="box kinerja-dash" aria-labelledby="kinerja-dash-judul">
+        <div class="kinerja-dash__score">
+            <h2 class="stat-label" id="kinerja-dash-judul">Perkiraan nilai e-Report JDIHN <?= $kinerja['tahun'] ?></h2>
+            <p class="kinerja-dash__value"><?= Yii::$app->formatter->asDecimal($kinerja['total'], 1) ?> <small>/ 100</small></p>
+            <p><span class="label label-primary"><?= $predikat ?></span> <?= $arti ?>
+                <?php if ($kinerja['sisa'] > 0 && $kinerja['sisa'] <= 60): ?>
+                    <span class="kinerja-dash__sisa">· batas kirim <?= $kinerja['sisa'] ?> hari lagi</span>
+                <?php endif; ?>
+            </p>
+        </div>
+        <ul class="kinerja-dash__vars">
+            <?php foreach ($kinerja['variabel'] as $kode => [$label, $max, $items]): ?>
+                <?php $nilai = array_sum(array_column($items, 2)); ?>
+                <li>
+                    <span><strong><?= $kode ?></strong> <?= Html::encode($label) ?></span>
+                    <progress class="stat-bar" max="<?= $max ?>" value="<?= $nilai ?>" aria-label="<?= $kode ?>: <?= Yii::$app->formatter->asDecimal($nilai, 1) ?> dari <?= $max ?>"></progress>
+                    <span class="stat-note"><?= Yii::$app->formatter->asDecimal($nilai, 1) ?> / <?= $max ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <div class="kinerja-dash__aksi">
+            <?php if (Helper::checkRoute('/laporan/lengkapi')): ?>
+                <?= Html::a('<i class="fa fa-check-square-o" aria-hidden="true"></i> Lengkapi data sekaligus', ['/laporan/lengkapi', 'tahun' => $kinerja['tahun']], ['class' => 'btn btn-primary']) ?>
+            <?php endif; ?>
+            <?= Html::a('Lihat rincian nilai', ['/laporan/kinerja', 'tahun' => $kinerja['tahun']], ['class' => 'btn btn-default']) ?>
+        </div>
+    </section>
+<?php endif; ?>
 
 <section class="box petunjuk" id="petunjuk" aria-labelledby="petunjuk-judul" data-petunjuk hidden>
     <div class="box-header with-border">

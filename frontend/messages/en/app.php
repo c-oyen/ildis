@@ -363,4 +363,12 @@ return [
     'Unduh terjemahan mesin ({bahasa})' => 'Download machine translation ({bahasa})',
     'Terjemahan mesin dapat keliru. Teks yang sah adalah dokumen berbahasa Indonesia.' => 'Machine translation may contain errors. The legally valid text is the Indonesian document.',
     'Judul, metadata, berita, dan halaman profil dalam bahasa Inggris dan Mandarin diterjemahkan oleh mesin penerjemah yang berjalan di server portal ini sendiri, sehingga tidak ada teks yang dikirim ke layanan penerjemahan pihak lain.' => 'Titles, metadata, news and profile pages in English and Chinese are translated by a translation engine that runs on this portal\'s own server, so no text is sent to third-party translation services.',
+    'Program penyusunan, rancangan, naskah akademik, dan risalah pembahasan.' => 'Legislative programmes, drafts, academic papers and minutes of deliberation.',
+    'Sampaikan masukan atas rancangan peraturan.' => 'Give your input on draft regulations.',
+    'Peraturan per jenis, tahun, dan status, serta data terbuka.' => 'Regulations by type, year and status, plus open data.',
+    'Peraturan dalam gambar ringkas, lengkap dengan versi teks.' => 'Regulations in concise pictures, each with a text version.',
+    'Nilai layanan kami dalam satu menit.' => 'Rate our service in one minute.',
+    'Teks besar, kontras, huruf mudah dibaca, dan bacakan halaman.' => 'Large text, contrast, readable font and read-aloud.',
+    'Infografis terbaru' => 'Latest infographics',
+    'Semua infografis' => 'All infographics',
 ];

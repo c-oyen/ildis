@@ -311,6 +311,16 @@ input[type=radio] { accent-color: var(--blue); height: 18px; margin: 0; width: 1
 }
 
 .tiles { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.section-title { font-size: 1.25rem; margin: 0 0 16px; }
+.services { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.service { align-items: flex-start; color: var(--ink); display: flex; gap: 14px; transition: border-color var(--motion), transform var(--motion); }
+.service:hover { border-color: var(--blue); text-decoration: none; transform: translateY(-2px); }
+.service:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.service .icon-box { flex: none; }
+.service__body { display: grid; gap: 2px; min-width: 0; }
+.service__body strong { color: var(--navy); font-size: 1rem; }
+.service__body small { color: var(--ink-soft); font-size: .875rem; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .service, .service:hover { transform: none; transition: none; } }
 .tile { align-content: start; color: var(--ink); display: grid; }
 .tile strong { color: var(--navy); font-size: 2rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.2; margin-top: 16px; }
 .tile > span:not(.icon-box) { font-weight: 600; }
@@ -391,7 +401,10 @@ tbody tr:last-child > * { border-bottom: 0; }
 .infographic-card time { color: var(--ink-soft); font-size: .875rem; }
 .infographic-card h2 { font-size: 1rem; line-height: 1.4; margin: 0; }
 .infographic-card h2 a { color: var(--navy); }
-.infographic-card h2 a::after { content: ""; inset: 0; position: absolute; }
+.infographic-card h2 a::after, .infographic-card h3 a::after { content: ""; inset: 0; position: absolute; }
+.infographic-card h3 { font-size: .9375rem; line-height: 1.4; margin: 0; }
+.infographic-card h3 a { color: var(--navy); }
+.infographic-grid--home { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
 .infographic-card h2 a:focus-visible { outline: none; }
 .infographic-card:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
 .infographic { margin: 0; padding: 12px; }
@@ -728,6 +741,13 @@ html:has(#consent-banner:not([hidden])) { scroll-padding-bottom: min(280px, 45vh
 .consent-banner__body { flex: 1 1 420px; min-width: 0; }
 .consent-banner__title { color: var(--navy); font-weight: 700; margin-bottom: 4px; }
 .consent-banner__text { color: var(--ink-soft); font-size: .9375rem; }
+/* On a phone the banner stays a slim strip at the bottom, so the search box stays usable */
+@media (max-width: 600px) {
+    .consent-banner { bottom: 8px; gap: 10px; max-width: calc(100% - 16px); padding: 12px 14px; }
+    .consent-banner__title { font-size: .9375rem; margin-bottom: 2px; }
+    .consent-banner__text { font-size: .8125rem; line-height: 1.45; }
+    .consent-banner .btn { font-size: .8125rem; min-height: 40px; padding: 6px 10px; }
+}
 
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop {

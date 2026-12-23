@@ -363,4 +363,12 @@ return [
     'Unduh terjemahan mesin ({bahasa})' => '下载机器翻译（{bahasa}）',
     'Terjemahan mesin dapat keliru. Teks yang sah adalah dokumen berbahasa Indonesia.' => '机器翻译可能有误。具有法律效力的文本是印度尼西亚语文件。',
     'Judul, metadata, berita, dan halaman profil dalam bahasa Inggris dan Mandarin diterjemahkan oleh mesin penerjemah yang berjalan di server portal ini sendiri, sehingga tidak ada teks yang dikirim ke layanan penerjemahan pihak lain.' => '英文和中文的标题、元数据、新闻和简介页面由运行在本门户自有服务器上的翻译引擎翻译，因此不会向第三方翻译服务发送任何文本。',
+    'Program penyusunan, rancangan, naskah akademik, dan risalah pembahasan.' => '立法计划、草案、学术文件和审议记录。',
+    'Sampaikan masukan atas rancangan peraturan.' => '对法规草案提出意见。',
+    'Peraturan per jenis, tahun, dan status, serta data terbuka.' => '按类型、年份和状态统计的法规，以及开放数据。',
+    'Peraturan dalam gambar ringkas, lengkap dengan versi teks.' => '以简明图片呈现法规，并附文字版本。',
+    'Nilai layanan kami dalam satu menit.' => '用一分钟评价我们的服务。',
+    'Teks besar, kontras, huruf mudah dibaca, dan bacakan halaman.' => '大字体、高对比度、易读字体和朗读功能。',
+    'Infografis terbaru' => '最新信息图',
+    'Semua infografis' => '全部信息图',
 ];
