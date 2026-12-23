@@ -1,5 +1,6 @@
 <?php
 
+use common\components\GambarKecil;
 use common\components\LazyImage;
 use common\components\TerjemahanMesin;
 use frontend\components\Terjemahan;
@@ -15,7 +16,7 @@ $excerpt = html_entity_decode(strip_tags((string) ($translated ?? $model->isi)),
 <article class="card news">
     <div class="news__image">
         <?php if ($model->image): ?>
-            <?= LazyImage::img('@web/common/dokumen/' . rawurlencode($model->image), ['alt' => '']) ?>
+            <?= LazyImage::img(GambarKecil::url($model->image, 640), ['alt' => '']) ?>
         <?php endif; ?>
     </div>
     <div class="news__body">

@@ -1,6 +1,7 @@
 <?php
 
 use backend\models\FrontendConfig;
+use common\components\GambarKecil;
 use common\components\LazyImage;
 use common\components\SecurityHeaders;
 use frontend\assets\AppAsset;
@@ -100,7 +101,7 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
     <div class="container site-header__row">
         <a class="brand" href="<?= Url::to(['/site/index']) ?>">
             <?php if ($logo): ?>
-                <?= LazyImage::img('@web/common/dokumen/' . $logo, ['alt' => ''], false) ?>
+                <?= LazyImage::img(GambarKecil::url($logo, 96), ['alt' => ''], false) ?>
             <?php endif; ?>
             <span>JDIH</span>
             <span class="visually-hidden"><?= Yii::t('app', 'Beranda') ?></span>

@@ -1,5 +1,6 @@
 <?php
 
+use common\components\GambarKecil;
 use common\components\LazyImage;
 use common\components\TerjemahanMesin;
 use frontend\components\Terjemahan;
@@ -52,7 +53,7 @@ foreach ($social as $property => $value) {
     ]) ?>
     <?= Terjemahan::asli($model->judul) ?>
     <div class="card prose">
-        <?php if ($image): ?><?= LazyImage::img($image, ['class' => 'cover', 'alt' => ''], false) ?><?php endif; ?>
+        <?php if ($image): ?><?= LazyImage::img(GambarKecil::url($model->image, 1200), ['class' => 'cover', 'alt' => ''], false) ?><?php endif; ?>
         <?= Terjemahan::blok($model->isi) ?>
     </div>
 </article>
