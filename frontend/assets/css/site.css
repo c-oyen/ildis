@@ -372,6 +372,21 @@ tbody tr:last-child > * { border-bottom: 0; }
 }
 
 .news-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.infographic-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.infographic-card { overflow: hidden; padding: 0; position: relative; }
+.infographic-card__image { aspect-ratio: 4 / 5; background: var(--blue-soft); }
+.infographic-card__image img { display: block; height: 100%; object-fit: cover; width: 100%; }
+.infographic-card__body { display: grid; gap: 4px; padding: 16px 18px 18px; }
+.infographic-card time { color: var(--ink-soft); font-size: .875rem; }
+.infographic-card h2 { font-size: 1rem; line-height: 1.4; margin: 0; }
+.infographic-card h2 a { color: var(--navy); }
+.infographic-card h2 a::after { content: ""; inset: 0; position: absolute; }
+.infographic-card h2 a:focus-visible { outline: none; }
+.infographic-card:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
+.infographic { margin: 0; padding: 12px; }
+.infographic img { border-radius: var(--radius-small); display: block; height: auto; width: 100%; }
+.infographic figcaption { color: var(--ink-soft); font-size: .875rem; padding: 10px 4px 0; }
+.doc-infographic { border-radius: var(--radius-small); display: block; height: auto; margin-bottom: 8px; max-width: 320px; width: 100%; }
 .news { overflow: hidden; padding: 0; position: relative; }
 .news__image { aspect-ratio: 16 / 9; background: var(--blue-soft); }
 .news__image img { height: 100%; object-fit: cover; width: 100%; }

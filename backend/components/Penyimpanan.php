@@ -26,6 +26,7 @@ class Penyimpanan
         'makna_logo' => ['image' => 'Profil'],
         'struktur_organisasi' => ['image' => 'Profil'],
         '_new_konfigurasi_frontend' => ['logo' => 'Logo'],
+        'infografis' => ['gambar' => 'Infografis', 'gambar_kecil' => 'Infografis (gambar kecil)'],
     ];
 
     /** Columns of text that may link to files (editor pictures, links): table => [column => what it is] */

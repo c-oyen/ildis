@@ -12,6 +12,8 @@ return [
     ['class' => DocumentViewUrlRule::class],
     'dokumen/view/<id:\d+>' => 'dokumen/view',
     'partisipasi-publik' => 'dokumen/partisipasi',
+    'infografis' => 'infografis/index',
+    'infografis/<id:\d+>' => 'infografis/view',
     'dokumen-pembentukan-puu/<slug:[\w-]+>' => 'dokumen/legislation-formation',
     'dokumen-pembentukan-puu' => 'dokumen/legislation-formation',
     // Also built from the admin (laporan kinerja)

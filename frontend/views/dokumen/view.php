@@ -3,6 +3,7 @@
 use backend\models\Diseminasi;
 use backend\models\DokumenTerkait;
 use common\components\LazyImage;
+use common\models\Infografis;
 use common\models\MasukanPublik;
 use frontend\models\DataLampiran;
 use frontend\models\DataPengarang;
@@ -92,6 +93,7 @@ $related = $relatedIds ? Dokumen::find()->where([
 ])->orderBy(['jenis_peraturan' => SORT_ASC, 'id' => SORT_ASC])->all() : [];
 $spread = $isRegulation ? Diseminasi::find()->where(['id_dokumen' => $model->id])->orderBy(['tanggal' => SORT_DESC, 'id' => SORT_DESC])->all() : [];
 $takesInput = MasukanPublik::opensFor($model->jenis_peraturan);
+$infographic = $isRegulation ? Infografis::findPublished()->andWhere(['id_dokumen' => $model->id])->one() : null;
 
 $this->title = $model->judul;
 $url = Url::to(['/dokumen/view', 'id' => $model->id, 'slug' => $model->getUrlSlug()], true);
@@ -197,6 +199,12 @@ $legalForce = match ($model->status) {
                     <?php endif; ?>
                     <?php if ($spread): ?>
                         <h2><?= Yii::t('app', 'Diseminasi') ?></h2>
+                        <?php if ($infographic): ?>
+                            <?= Html::a(
+                                LazyImage::img('@web/common/dokumen/' . rawurlencode($infographic->kecil()), ['alt' => $infographic->judul, 'class' => 'doc-infographic', 'width' => 432, 'height' => 540]),
+                                ['/infografis/view', 'id' => $infographic->id]
+                            ) ?>
+                        <?php endif; ?>
                         <ul class="files">
                             <?php foreach ($spread as $item): ?>
                                 <li><?= Html::a(

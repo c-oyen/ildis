@@ -252,4 +252,9 @@ return [
     'Unggahan media sosial' => '社交媒体帖子',
     'Sosialisasi' => '宣讲活动',
     'Lainnya' => '其他',
+    'Peraturan dan data hukum daerah dalam gambar yang ringkas. Setiap infografis disertai versi teks.' => '以简明图片呈现地方法规和法律数据。每张信息图均附有文字版本。',
+    'Belum ada infografis.' => '暂无信息图。',
+    'Versi teks' => '文字版本',
+    'Baca peraturannya' => '阅读该法规',
+    'Unduh gambar' => '下载图片',
 ];

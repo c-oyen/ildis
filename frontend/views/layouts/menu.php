@@ -53,6 +53,7 @@ $items = [
     Yii::t('app', 'Pembentukan PUU') => $formation,
     Yii::t('app', 'Statistik') => ['/statistik/index'],
     Yii::t('app', 'Berita') => ['/berita/index'],
+    Yii::t('app', 'Infografis') => ['/infografis/index'],
     Yii::t('app', 'Tentang') => $about,
     Yii::t('app', 'Jaringan') => $network,
 ];

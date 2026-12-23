@@ -252,4 +252,9 @@ return [
     'Unggahan media sosial' => 'Social media post',
     'Sosialisasi' => 'Public outreach',
     'Lainnya' => 'Other',
+    'Peraturan dan data hukum daerah dalam gambar yang ringkas. Setiap infografis disertai versi teks.' => 'Regional regulations and legal data in concise pictures. Every infographic comes with a text version.',
+    'Belum ada infografis.' => 'No infographics yet.',
+    'Versi teks' => 'Text version',
+    'Baca peraturannya' => 'Read the regulation',
+    'Unduh gambar' => 'Download image',
 ];
