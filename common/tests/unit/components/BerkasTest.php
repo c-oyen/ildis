@@ -90,6 +90,37 @@ class BerkasTest extends Unit
         $this->assertNull(Berkas::keJdihn([]));
     }
 
+    public function testMergePreviewListsThePdfsOnDiskInOrder()
+    {
+        $id = $this->document();
+        $folder = Yii::getAlias('@common/dokumen/');
+        $real = ['uji-gabung-' . $id . '-a.pdf', 'uji-gabung-' . $id . '-b.pdf'];
+        foreach ($real as $i => $name) {
+            file_put_contents($folder . $name, str_repeat('x', 10 + $i));
+            $this->stored[] = $name;
+        }
+        $insert = fn (string $name, int $urutan) => Yii::$app->db->createCommand()->insert('data_lampiran', ['id_dokumen' => $id, 'judul_lampiran' => $name, 'dokumen_lampiran' => $name, 'urutan' => $urutan])->execute();
+        $insert($real[1], 1);
+        $insert('tidak-ada-' . $id . '.pdf', 2);
+        $insert('../' . $real[0], 3); // never a path outside the folder
+        $insert('tabel.xlsx', 4);
+        $insert($real[0], 5);
+
+        $parts = Berkas::isiGabungan(DataLampiran::ofDocument($id)->all());
+        $this->assertSame([$real[1], $real[0]], array_map(static fn ($p) => $p['file']->dokumen_lampiran, $parts));
+        $this->assertSame([11, 10], array_column($parts, 'size'));
+        $this->assertSame([$folder . $real[1], $folder . $real[0]], Berkas::pathPdf($id), 'the preview lists what gabungkan() merges');
+    }
+
+    public function testPickerTellsTheBrowserWhatThePreviewChecks()
+    {
+        $options = Berkas::picker(true, true)['options'];
+        $this->assertSame(implode(',', Berkas::JENIS), $options['data-pratinjau']);
+        $this->assertSame('1', $options['data-jdihn']);
+        $this->assertSame(Berkas::bytes(ini_get('upload_max_filesize')), $options['data-maks']);
+        $this->assertSame('0', Berkas::picker(false)['options']['data-jdihn']);
+    }
+
     public function testOfficeFilesAreCheckedForContentAndMacros()
     {
         $docx = ['[Content_Types].xml' => '<Types/>', 'word/document.xml' => '<w:document/>'];
