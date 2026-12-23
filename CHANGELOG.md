@@ -1,3 +1,17 @@
+## [5.2.0](https://github.com/c-oyen/ildis/compare/v5.1.0...v5.2.0) (2026-12-23)
+
+### Features
+
+* **ui:** tampilkan layanan dan nilai e-Report di beranda dan dashboard ([e67b8d0](https://github.com/c-oyen/ildis/commit/e67b8d06acd2497c226caa1b246f4f48a5b5527f))
+
+### Bug Fixes
+
+* **seo:** tulis sitemap di robots.txt sebagai URL absolut ([8bcb223](https://github.com/c-oyen/ildis/commit/8bcb22370fd1a758fe46cf50948e7330695e8e13))
+
+### Performance Improvements
+
+* **gambar:** sajikan foto berita dan lambang sebagai salinan WebP kecil ([2f67b7b](https://github.com/c-oyen/ildis/commit/2f67b7b8c8cf1e5123510e72e6d18091fd6cdb77))
+
 ## [5.1.0](https://github.com/c-oyen/ildis/compare/v5.0.2...v5.1.0) (2026-12-23)
 
 ### Features
