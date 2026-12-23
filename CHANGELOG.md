@@ -1,3 +1,23 @@
+## [5.0.0](https://github.com/c-oyen/ildis/compare/v4.22.0...v5.0.0) (2026-12-23)
+
+### ⚠ BREAKING CHANGES
+
+* **akses:** Migrasi m261223_120000_admin_operator_roles mengubah superadmin menjadi admin dan peran lainnya menjadi operator secara permanen (rollback memerlukan cadangan database). Editor peran (/peran) dihapus. Sebelum memperbarui server: buat snapshot atau cadangan database, lalu periksa akun di Pengguna setelah migrasi.
+* **berkas:** Server yang sudah berjalan perlu `dnf install -y qpdf` agar PDF besar dapat digabung untuk JDIHN (runbook Section 8.11). Tanpa qpdf, gabungan kecil tetap dibuat di browser.
+
+### Features
+
+* **akses:** sederhanakan peran ke admin dan operator ([1136e57](https://github.com/c-oyen/ildis/commit/1136e575c88116c9a7b1d29596bc35c680cdcfb6))
+* **berkas:** satukan unggahan berkas dokumen dan tambah penyimpanan berkas ([816b5c3](https://github.com/c-oyen/ildis/commit/816b5c377bb19558589e15c63264900efb6c2301))
+* **laporan:** tambah laporan kinerja JDIHN dan partisipasi publik ([f6acc8a](https://github.com/c-oyen/ildis/commit/f6acc8af47c000306d81ec8bad9acdc351641a2b))
+* **berkas:** kirim gabungan semua PDF ke JDIHN sebagai pilihan ([8be4abd](https://github.com/c-oyen/ildis/commit/8be4abd2b2c71d4a876b8c97aa1f87b997a322c6))
+* **infografis:** tambah infografis peraturan dan ringkasan portal ([3035acc](https://github.com/c-oyen/ildis/commit/3035acccf5f9195cecc0ba4c3204cd8d47803b65))
+* **laporan:** unduh semua data dukung kinerja sebagai ZIP ([0b96744](https://github.com/c-oyen/ildis/commit/0b96744945a173b5666887bbe848abed100e32a2))
+* **admin:** tampilkan pratinjau hasil tindakan bagi staf baru ([9c37d85](https://github.com/c-oyen/ildis/commit/9c37d859bfd4de81f9a0f71d87920166d2787a78))
+* **statistik:** statistik interaktif dengan saringan dan unduhan CSV ([765eeb9](https://github.com/c-oyen/ildis/commit/765eeb9ece361426b0764efb4a976000525144ef))
+* **aksesibilitas:** perluas fitur disabilitas dan jadikan portal PWA ([1dfb420](https://github.com/c-oyen/ildis/commit/1dfb42095009be093e53566e5cc1ce16f94ca464))
+* **terjemahan:** terjemahan mesin data portal di server sendiri ([99d317e](https://github.com/c-oyen/ildis/commit/99d317e1740d7debefed7d2c8036714e2dc36cb9))
+
 ## [4.22.0](https://github.com/c-oyen/ildis/compare/v4.21.2...v4.22.0) (2026-12-16)
 
 ### Features
