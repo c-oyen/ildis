@@ -5,4 +5,6 @@ Disallow: /site/login
 Disallow: /site/error
 Disallow: /site/survey-submit
 
-Sitemap: /sitemap.xml
+# Sitemaps must be absolute URLs; this file is shared by both portals, which the sitemaps protocol allows
+Sitemap: https://jdih.bangka.go.id/sitemap.xml
+Sitemap: https://jdih-dprd.bangka.go.id/sitemap.xml
