@@ -1,3 +1,9 @@
+## [5.0.2](https://github.com/c-oyen/ildis/compare/v5.0.1...v5.0.2) (2026-12-23)
+
+### Bug Fixes
+
+* **console:** daftarkan generator migrasi hanya bila paket dev terpasang ([2a7de6f](https://github.com/c-oyen/ildis/commit/2a7de6f716f8d229ae68d9fc98c47ed00c84f432))
+
 ## [5.0.1](https://github.com/c-oyen/ildis/compare/v5.0.0...v5.0.1) (2026-12-23)
 
 ### Bug Fixes
