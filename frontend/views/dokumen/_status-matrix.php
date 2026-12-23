@@ -4,6 +4,7 @@ use frontend\models\DataStatus;
 use frontend\models\Dokumen;
 use frontend\models\HasilUjiMateri;
 use frontend\models\PeraturanTerkait;
+use frontend\components\Terjemahan;
 use yii\helpers\Html;
 
 /* @var $this yii\web\View */
@@ -29,7 +30,7 @@ $groups = [
     'terkait' => [Yii::t('app', 'Peraturan terkait'), []],
     'uji' => [Yii::t('app', 'Hasil uji materi'), []],
 ];
-$link = static fn (Dokumen $d) => Html::a(Html::encode($d->judul), ['/dokumen/view', 'id' => $d->id]);
+$link = static fn (Dokumen $d) => Html::a(Terjemahan::sebaris($d->judul), ['/dokumen/view', 'id' => $d->id]);
 
 foreach ($relations as $row) {
     $document = $documents[$row->id_dokumen_target] ?? null;

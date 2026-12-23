@@ -18,6 +18,7 @@ class Penyimpanan
     /** Columns that hold one file name: table => [column => what it is] */
     private const NAMES = [
         'data_lampiran' => ['dokumen_lampiran' => 'Berkas dokumen'],
+        'terjemahan_berkas' => ['berkas' => 'Terjemahan mesin'],
         'document' => ['abstrak' => 'Abstrak', 'gambar_sampul' => 'Sampul', 'jdihn_gabungan' => 'Gabungan PDF untuk JDIHN'],
         'document_terkait' => ['document_terkait' => 'Dokumen terkait'],
         'dasar_hukum' => ['dokumen' => 'Dasar hukum'],

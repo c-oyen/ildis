@@ -74,6 +74,9 @@ $address = FrontendConfig::text(FrontendConfig::ALAMAT);
         <h2><?= Yii::t('app', 'Masukan atas rancangan peraturan') ?></h2>
         <p><?= Yii::t('app', 'Saat Anda mengirim masukan atas rancangan peraturan, kami menyimpan nama, e-mail bila diisi, dan isi masukan agar tim pembentukan peraturan dapat membaca dan menanggapinya. Data ini tidak ditampilkan di portal. Alamat IP tidak disimpan; kode acak darinya dipakai satu jam untuk membatasi jumlah kiriman.') ?></p>
 
+        <h2><?= Yii::t('app', 'Terjemahan mesin') ?></h2>
+        <p><?= Yii::t('app', 'Judul, metadata, berita, dan halaman profil dalam bahasa Inggris dan Mandarin diterjemahkan oleh mesin penerjemah yang berjalan di server portal ini sendiri, sehingga tidak ada teks yang dikirim ke layanan penerjemahan pihak lain.') ?></p>
+
         <h2><?= Yii::t('app', 'Hak Anda dan penarikan persetujuan') ?></h2>
         <p><?= Yii::t('app', 'Anda berhak mengakses, memperbaiki, atau meminta penghapusan data pribadi yang Anda kirimkan melalui formulir layanan, serta menarik persetujuan cookie kapan saja tanpa memengaruhi akses Anda terhadap dokumen hukum publik.') ?></p>
         <?php if ($email || $address): ?>

@@ -4,7 +4,9 @@ use backend\models\Diseminasi;
 use backend\models\DokumenTerkait;
 use common\components\LazyImage;
 use common\models\Infografis;
+use common\components\TerjemahanMesin;
 use common\models\MasukanPublik;
+use frontend\components\Terjemahan;
 use frontend\models\DataLampiran;
 use frontend\models\DataPengarang;
 use frontend\models\DataSubyek;
@@ -94,8 +96,11 @@ $related = $relatedIds ? Dokumen::find()->where([
 $spread = $isRegulation ? Diseminasi::find()->where(['id_dokumen' => $model->id])->orderBy(['tanggal' => SORT_DESC, 'id' => SORT_DESC])->all() : [];
 $takesInput = MasukanPublik::opensFor($model->jenis_peraturan);
 $infographic = $isRegulation ? Infografis::findPublished()->andWhere(['id_dokumen' => $model->id])->one() : null;
+TerjemahanMesin::muat(array_merge([$model->judul, $model->jenis_peraturan, $model->bidang_hukum], $subjects, array_column($related, 'judul'), array_column($related, 'jenis_peraturan')));
+$firstPdf = current(array_filter($downloads, static fn ($file) => preg_match('/\.pdf$/i', $file))) ?: null;
+$translatedPdfs = TerjemahanMesin::berkas((int) $model->id, $firstPdf);
 
-$this->title = $model->judul;
+$this->title = Terjemahan::teks($model->judul);
 $url = Url::to(['/dokumen/view', 'id' => $model->id, 'slug' => $model->getUrlSlug()], true);
 $this->params['canonical'] = $url;
 $summary = mb_strimwidth($model->judul, 0, 160, '...');
@@ -155,15 +160,15 @@ $legalForce = match ($model->status) {
             </ol>
         </nav>
         <p class="doc__meta" data-listen-text>
-            <span lang="id"><?= Html::encode($model->jenis_peraturan ?: $listName) ?></span>
+            <span><?= $model->jenis_peraturan ? Terjemahan::sebaris($model->jenis_peraturan) : $listName ?></span>
             <?php if ($type === Dokumen::TYPE_PERATURAN && in_array($model->status, ['Berlaku', 'Tidak Berlaku'], true)): ?>
                 <span class="status status--<?= $model->status === 'Berlaku' ? 'on' : 'off' ?>">
                     <?= $model->status === 'Berlaku' ? Yii::t('app', 'Berlaku') : Yii::t('app', 'Tidak Berlaku') ?>
                 </span>
             <?php endif; ?>
         </p>
-        <?php // Documents are written in Indonesian, also when the interface is in another language (WCAG 3.1.2) ?>
-        <h1 lang="id" data-listen-text><?= Html::encode($model->judul) ?></h1>
+        <h1 data-listen-text><?= Terjemahan::sebaris($model->judul) ?></h1>
+        <?= Terjemahan::asli($model->judul) ?>
         <?= $this->render('_counts', $documentStats) ?>
         <?php // Regulation read aloud for visitors who cannot read the screen; site.js shows it where the browser can speak ?>
         <div class="actions listen" data-listen hidden>
@@ -186,7 +191,7 @@ $legalForce = match ($model->status) {
                 <h2><?= Yii::t('app', 'Rincian') ?></h2>
                 <dl class="facts">
                     <?php foreach ($facts as $label => $value): ?>
-                        <div><dt><?= $label ?></dt><dd><?= Html::encode($value ?? '-') ?></dd></div>
+                        <div><dt><?= $label ?></dt><dd><?= $label === Yii::t('app', 'Bidang hukum') ? Terjemahan::sebaris($value) : Html::encode($value ?? '-') ?></dd></div>
                     <?php endforeach; ?>
                 </dl>
             </section>
@@ -204,8 +209,8 @@ $legalForce = match ($model->status) {
                         <ul class="files">
                             <?php foreach ($related as $doc): ?>
                                 <li><?= Html::a(
-                                    '<i class="bi bi-diagram-3" aria-hidden="true"></i> <span lang="id">' . Html::encode($doc->judul)
-                                    . '<br><small class="muted">' . Html::encode($doc->jenis_peraturan) . '</small></span>',
+                                    '<i class="bi bi-diagram-3" aria-hidden="true"></i> <span>' . Terjemahan::sebaris($doc->judul)
+                                    . '<br><small class="muted">' . Terjemahan::sebaris($doc->jenis_peraturan) . '</small></span>',
                                     ['/dokumen/view', 'id' => $doc->id, 'slug' => $doc->getUrlSlug()]
                                 ) ?></li>
                             <?php endforeach; ?>
@@ -281,7 +286,7 @@ $legalForce = match ($model->status) {
                         <h2><?= Yii::t('app', 'Subjek') ?></h2>
                         <ul class="tags">
                             <?php foreach ($subjects as $subject): ?>
-                                <li><?= Html::a(Html::encode($subject), ['/dokumen/index', 'DokumenSearch' => ['subyek' => $subject]]) ?></li>
+                                <li><?= Html::a(Terjemahan::sebaris($subject), ['/dokumen/index', 'DokumenSearch' => ['subyek' => $subject]]) ?></li>
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
@@ -312,7 +317,17 @@ $legalForce = match ($model->status) {
                         ['/dokumen/download', 'id' => $model->abstrak, 'docId' => $model->id]
                     ) ?></li>
                 <?php endif; ?>
+                <?php foreach ($translatedPdfs as $language => $file): ?>
+                    <li><?= Html::a(
+                        '<i class="bi bi-translate" aria-hidden="true"></i> <span>' . Yii::t('app', 'Unduh terjemahan mesin ({bahasa})', ['bahasa' => strtoupper(TerjemahanMesin::BAHASA[$language] ?? $language)]) . '</span>',
+                        ['/dokumen/download', 'id' => $file, 'docId' => $model->id],
+                        ['hreflang' => $language, 'type' => 'application/pdf']
+                    ) ?></li>
+                <?php endforeach; ?>
             </ul>
+            <?php if ($translatedPdfs): ?>
+                <p class="muted"><?= Yii::t('app', 'Terjemahan mesin dapat keliru. Teks yang sah adalah dokumen berbahasa Indonesia.') ?></p>
+            <?php endif; ?>
         </aside>
     </div>
 </article>

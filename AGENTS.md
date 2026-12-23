@@ -306,6 +306,11 @@ class LoginFormTest extends Unit
 - Validate and sanitize all user inputs
 - Use CSRF protection on forms (`ActiveForm::begin()` includes it by default)
 - Escape output to prevent XSS attacks
+- Machine translation (self-hosted LibreTranslate, `LIBRETRANSLATE_URL` in `.env`): only the console calls it
+  (`php yii terjemah/isi`, cron as nginx). Public pages only read `terjemahan_mesin` through
+  `frontend/components/Terjemahan.php` (`sebaris`, `asli`, `blok`) and show Indonesian when nothing is stored.
+  Never use translations in the JDIHN feed or the search. A new public text field is added to
+  `TerjemahanMesin::sumber()` and shown through `Terjemahan`.
 
 ### JavaScript and Frontend
 

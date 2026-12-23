@@ -1,7 +1,8 @@
 <?php
 
-use common\components\HtmlSanitizer;
 use common\components\LazyImage;
+use common\components\TerjemahanMesin;
+use frontend\components\Terjemahan;
 use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\helpers\Url;
@@ -9,7 +10,7 @@ use yii\helpers\Url;
 /* @var $this yii\web\View */
 /* @var $model frontend\models\Berita */
 
-$this->title = $model->judul;
+$this->title = TerjemahanMesin::cari($model->judul) ?? $model->judul;
 $summary = mb_strimwidth(html_entity_decode(strip_tags((string) $model->isi), ENT_QUOTES | ENT_HTML5), 0, 160, '...') ?: $model->judul;
 $image = $model->image ? '@web/common/dokumen/' . rawurlencode($model->image) : null;
 $canonicalUrl = Url::to(['/berita/view', 'id' => $model->id], true);
@@ -45,11 +46,13 @@ foreach ($social as $property => $value) {
 <article class="container page page--narrow">
     <?= $this->render('/layouts/_page-header', [
         'title' => $model->judul,
+        'titleHtml' => Terjemahan::sebaris($model->judul),
         'lead' => $model->tanggal ? Yii::$app->formatter->asDate(substr($model->tanggal, 0, 10), 'long') : null,
         'trail' => [Yii::t('app', 'Berita') => ['/berita/index']],
     ]) ?>
-    <div class="card prose" lang="id">
+    <?= Terjemahan::asli($model->judul) ?>
+    <div class="card prose">
         <?php if ($image): ?><?= LazyImage::img($image, ['class' => 'cover', 'alt' => ''], false) ?><?php endif; ?>
-        <?= HtmlSanitizer::purify($model->isi) ?>
+        <?= Terjemahan::blok($model->isi) ?>
     </div>
 </article>

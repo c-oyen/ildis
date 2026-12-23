@@ -428,6 +428,10 @@ tbody tr:last-child > * { border-bottom: 0; }
 .doc h2 a:hover { color: var(--blue); }
 .doc__meta { align-items: center; color: var(--ink-soft); display: flex; flex-wrap: wrap; font-size: .8125rem; gap: 4px 12px; margin-top: 4px; }
 .doc__foot { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+/* Machine translation: the label opens the Indonesian original */
+.mt { color: var(--ink-soft); font-size: .875rem; margin: 2px 0 8px; }
+.mt summary { align-items: center; cursor: pointer; display: inline-flex; gap: 6px; min-height: 24px; }
+.mt[open] > :not(summary) { border-left: 3px solid var(--line); color: var(--ink); margin-top: 6px; padding-left: 12px; }
 .counts { color: var(--ink-soft); display: flex; flex-wrap: wrap; font-size: .875rem; gap: 4px 16px; }
 .doc__foot .counts { margin-left: 8px; }
 .counts span { align-items: center; display: inline-flex; gap: 6px; }

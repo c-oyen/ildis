@@ -2,8 +2,10 @@
 
 use backend\models\FrontendConfig;
 use common\components\SiteProfile;
+use common\components\TerjemahanMesin;
 use common\components\Agency;
 use frontend\models\Dokumen;
+use frontend\components\Terjemahan;
 use frontend\models\DokumenSearch;
 use yii\helpers\Html;
 use yii\helpers\Json;
@@ -28,6 +30,9 @@ $phone = FrontendConfig::text(FrontendConfig::TELEPON);
 $social = array_values(array_filter(array_column(SiteProfile::socialLinks(), 'url'), static fn ($url) => $url !== '#'));
 $homeUrl = Url::to(['/site/index'], true);
 $searchTemplate = Url::to(['/dokumen/index'], true) . '?DokumenSearch[judul]={search_term_string}';
+// Machine translations of everything listed below, in two queries
+TerjemahanMesin::muat(array_merge(array_column($latest, 'judul'), array_column($popular, 'judul'), array_column($latest, 'jenis_peraturan'), array_column($popular, 'jenis_peraturan'), array_column($berita ?? [], 'judul')));
+TerjemahanMesin::muat(array_column($berita ?? [], 'isi'), 'html');
 ?>
 <?= Html::script(Json::htmlEncode([
     '@context' => 'https://schema.org',
@@ -129,9 +134,10 @@ $lists = array_filter([
                 <ol class="rows">
                     <?php foreach ($documents as $document): ?>
                         <li>
-                            <?= Html::a(Html::encode($document->judul), ['/dokumen/view', 'id' => $document->id, 'slug' => $document->slug ?: null], ['lang' => 'id']) ?>
+                            <?= Html::a(Terjemahan::sebaris($document->judul), ['/dokumen/view', 'id' => $document->id, 'slug' => $document->slug ?: null]) ?>
+                            <?= Terjemahan::asli($document->judul) ?>
                             <p class="doc__meta">
-                                <span><?= Html::encode($document->jenis_peraturan) ?></span>
+                                <span><?= Terjemahan::sebaris($document->jenis_peraturan) ?></span>
                                 <span><?= Html::encode($document->tahun_terbit) ?></span>
                                 <?php if ($document->status === 'Tidak Berlaku'): ?>
                                     <span class="status status--off"><?= Yii::t('app', 'Tidak Berlaku') ?></span>

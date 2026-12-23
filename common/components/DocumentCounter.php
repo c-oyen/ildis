@@ -6,6 +6,7 @@ use frontend\models\DataLampiran;
 use frontend\models\Dokumen;
 use Yii;
 use yii\db\Expression;
+use yii\db\Query;
 use yii\web\BadRequestHttpException;
 
 class DocumentCounter
@@ -62,9 +63,16 @@ class DocumentCounter
             return true;
         }
 
-        return DataLampiran::find()
-            ->where(['id_dokumen' => $documentId, 'dokumen_lampiran' => $filename])
-            ->exists();
+        if (DataLampiran::find()->where(['id_dokumen' => $documentId, 'dokumen_lampiran' => $filename])->exists()) {
+            return true;
+        }
+
+        // Its machine-translated PDF (php yii terjemah/berkas)
+        try {
+            return (new Query())->from('{{%terjemahan_berkas}}')->where(['id_dokumen' => $documentId, 'berkas' => $filename])->exists();
+        } catch (\yii\db\Exception) {
+            return false;
+        }
     }
 
     public static function assertFileBelongsToDocument(int $documentId, string $filename): void

@@ -1,5 +1,6 @@
 <?php
 
+use common\components\TerjemahanMesin;
 use frontend\models\DataLampiran;
 use yii\widgets\ListView;
 
@@ -21,6 +22,7 @@ if ($active > 0) {
 // The first file of every document on this page, in one query
 $files = DataLampiran::find()->select(['dokumen_lampiran', 'id_dokumen'])->where(['id_dokumen' => array_column($dataProvider->getModels(), 'id')])
     ->orderBy(['urutan' => SORT_DESC, 'id' => SORT_DESC])->indexBy('id_dokumen')->column();
+TerjemahanMesin::muat(array_merge(array_column($dataProvider->getModels(), 'judul'), array_column($dataProvider->getModels(), 'jenis_peraturan')));
 ?>
 <div class="container page">
     <?= $this->render('/layouts/_page-header', ['title' => $title, 'lead' => $description]) ?>

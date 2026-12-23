@@ -358,4 +358,9 @@ return [
     'Video bahasa isyarat (BISINDO atau SIBI) belum tersedia.' => 'Sign language videos (BISINDO or SIBI) are not available yet.',
     'aktif' => 'on',
     'nonaktif' => 'off',
+    'Terjemahan mesin' => 'Machine translation',
+    'Terjemahan mesin · lihat teks asli' => 'Machine translation · show original text',
+    'Unduh terjemahan mesin ({bahasa})' => 'Download machine translation ({bahasa})',
+    'Terjemahan mesin dapat keliru. Teks yang sah adalah dokumen berbahasa Indonesia.' => 'Machine translation may contain errors. The legally valid text is the Indonesian document.',
+    'Judul, metadata, berita, dan halaman profil dalam bahasa Inggris dan Mandarin diterjemahkan oleh mesin penerjemah yang berjalan di server portal ini sendiri, sehingga tidak ada teks yang dikirim ke layanan penerjemahan pihak lain.' => 'Titles, metadata, news and profile pages in English and Chinese are translated by a translation engine that runs on this portal\'s own server, so no text is sent to third-party translation services.',
 ];

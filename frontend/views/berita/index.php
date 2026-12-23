@@ -1,5 +1,6 @@
 <?php
 
+use common\components\TerjemahanMesin;
 use yii\helpers\Html;
 use yii\widgets\ListView;
 
@@ -10,6 +11,8 @@ use yii\widgets\ListView;
 $this->title = Yii::t('app', 'Berita');
 $lead = Yii::t('app', 'Kabar dan kegiatan seputar hukum di daerah.');
 $this->registerMetaTag(['name' => 'description', 'content' => $lead], 'description');
+TerjemahanMesin::muat(array_column($dataProvider->getModels(), 'judul'));
+TerjemahanMesin::muat(array_column($dataProvider->getModels(), 'isi'), 'html');
 ?>
 <div class="container page">
     <?= $this->render('/layouts/_page-header', ['title' => $this->title, 'lead' => $lead]) ?>

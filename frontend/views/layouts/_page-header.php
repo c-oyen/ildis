@@ -4,6 +4,7 @@ use yii\helpers\Html;
 
 /* @var $this \yii\web\View */
 /* @var $title string */
+/* @var $titleHtml string|null the title already encoded, e.g. with a machine translation */
 /* @var $lead string|null */
 /* @var $trail array<string, array> label => route of the pages above this one */
 ?>
@@ -16,6 +17,6 @@ use yii\helpers\Html;
             <?php endforeach; ?>
         </ol>
     </nav>
-    <h1><?= Html::encode($title) ?></h1>
+    <h1><?= $titleHtml ?? Html::encode($title) ?></h1>
     <?php if (!empty($lead)): ?><p><?= Html::encode($lead) ?></p><?php endif; ?>
 </header>

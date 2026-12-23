@@ -358,4 +358,9 @@ return [
     'Video bahasa isyarat (BISINDO atau SIBI) belum tersedia.' => '尚未提供手语视频（BISINDO 或 SIBI）。',
     'aktif' => '已开启',
     'nonaktif' => '已关闭',
+    'Terjemahan mesin' => '机器翻译',
+    'Terjemahan mesin · lihat teks asli' => '机器翻译 · 查看原文',
+    'Unduh terjemahan mesin ({bahasa})' => '下载机器翻译（{bahasa}）',
+    'Terjemahan mesin dapat keliru. Teks yang sah adalah dokumen berbahasa Indonesia.' => '机器翻译可能有误。具有法律效力的文本是印度尼西亚语文件。',
+    'Judul, metadata, berita, dan halaman profil dalam bahasa Inggris dan Mandarin diterjemahkan oleh mesin penerjemah yang berjalan di server portal ini sendiri, sehingga tidak ada teks yang dikirim ke layanan penerjemahan pihak lain.' => '英文和中文的标题、元数据、新闻和简介页面由运行在本门户自有服务器上的翻译引擎翻译，因此不会向第三方翻译服务发送任何文本。',
 ];
