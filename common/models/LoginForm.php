@@ -8,6 +8,11 @@ use common\components\LoginThrottleService;
 
 class LoginForm extends Model
 {
+    /** One message for every failure, so nobody learns which accounts exist; auth.log holds the real reason */
+    private const GAGAL = 'Nama pengguna atau kata sandi salah. Setelah 3 kali salah, akun ditangguhkan 5 menit.';
+    /** Belongs to no password */
+    private const HASH_KOSONG = '$2y$13$cMxzq.vnW/VUC.n0vaGRYusl/zm4g3UCGYn7ZeryYjxndJQL48nAa';
+
     const REMEMBER_ME_DURATION = 300;
 
     public $username;
@@ -53,9 +58,7 @@ class LoginForm extends Model
 
         if ($user) {
             if ($user->suspended_until && strtotime($user->suspended_until) > $now) {
-                $remaining = strtotime($user->suspended_until) - $now;
-                $minutesLeft = ceil($remaining / 60);
-                $this->addError($attribute, "Akun ditangguhkan. Coba lagi dalam {$minutesLeft} menit.");
+                $this->addError($attribute, self::GAGAL);
                 $this->noteAuthFailure('account_suspended');
                 return;
             }
@@ -67,12 +70,12 @@ class LoginForm extends Model
                     $user->suspended_until = date('Y-m-d H:i:s', $now + LoginThrottleService::LOCKOUT_DURATION);
                     $user->save(false);
                     LoginThrottleService::clearFailedAttempts($this->username);
-                    $this->addError($attribute, "Akun ditangguhkan selama 5 menit karena salah login 3x berturut-turut.");
+                    $this->addError($attribute, self::GAGAL);
                     $this->noteAuthFailure('account_locked_after_failed_attempts', [
                         'failed_attempts' => $failedLogins,
                     ]);
                 } else {
-                    $this->addError($attribute, "Nama pengguna atau kata sandi salah.");
+                    $this->addError($attribute, self::GAGAL);
                     $this->noteAuthFailure('invalid_password', [
                         'failed_attempts' => $failedLogins,
                     ]);
@@ -84,8 +87,9 @@ class LoginForm extends Model
                 LoginThrottleService::clearFailedAttempts($this->username);
             }
         } else {
+            Yii::$app->security->validatePassword((string) $this->password, self::HASH_KOSONG); // as slow as for a real account
             LoginThrottleService::incrementFailedAttempt($this->username);
-            $this->addError($attribute, "Nama pengguna atau kata sandi salah.");
+            $this->addError($attribute, self::GAGAL);
             $this->noteAuthFailure('user_not_found');
         }
     }
