@@ -65,7 +65,7 @@ class Infografis extends ActiveRecord
         $this->updated_at = $now;
         if ($insert) {
             $this->created_at = $now;
-            $this->_created_by ??= Yii::$app->has('user') && !Yii::$app->user->isGuest ? Yii::$app->user->identity->username : null;
+            $this->_created_by ??= Yii::$app instanceof \yii\web\Application && !Yii::$app->user->isGuest ? Yii::$app->user->identity->username : null;
         }
 
         return parent::beforeSave($insert);

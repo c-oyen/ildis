@@ -27,12 +27,12 @@ class InfografisKelola
      *
      * @return array{0: int, 1: int} made, still missing after this batch
      */
-    public static function buatPuu(int $tahun, bool $terbit): array
+    public static function buatPuu(int $tahun, bool $terbit, int $batas = self::BATCH): array
     {
         $query = self::puuTanpaInfografis($tahun);
         $missing = (int) (clone $query)->count();
         $made = 0;
-        foreach ($query->limit(self::BATCH)->all() as $doc) {
+        foreach ($query->limit($batas)->all() as $doc) {
             $doc['subjek'] = implode(', ', array_slice(array_unique((new Query())->select('subyek')->from('data_subyek')
                 ->where(['id_dokumen' => $doc['id']])->andWhere(['<>', 'subyek', ''])->column()), 0, 3));
             $name = FileHelper::sanitizeFilename("infografis-{$doc['id']}.png", ['png']);
@@ -190,7 +190,7 @@ class InfografisKelola
 
     private static function teksRingkasan(array $data): string
     {
-        $list = static fn (array $rows) => implode(', ', array_map(static fn ($k, $v) => ucwords(mb_strtolower((string) $k)) . " $v", array_keys($rows), $rows)) ?: '-';
+        $list = static fn (array $rows) => implode(', ', array_map(static fn ($k, $v) => InfografisGenerator::jenis((string) $k) . " $v", array_keys($rows), $rows)) ?: '-';
 
         return sprintf(
             '%s dalam angka tahun %d. Dokumen hukum terpublikasi: %d (%s). Peraturan tahun %d per jenis: %s. Status keberlakuan peraturan: %s. Pengunjung situs: %d.',

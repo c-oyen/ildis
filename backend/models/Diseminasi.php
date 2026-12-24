@@ -54,7 +54,7 @@ class Diseminasi extends ActiveRecord
     {
         if ($insert) {
             $this->created_at = date('Y-m-d H:i:s');
-            $this->_created_by = Yii::$app->has('user') && !Yii::$app->user->isGuest ? Yii::$app->user->identity->username : null;
+            $this->_created_by = Yii::$app instanceof \yii\web\Application && !Yii::$app->user->isGuest ? Yii::$app->user->identity->username : null;
         }
 
         return parent::beforeSave($insert);

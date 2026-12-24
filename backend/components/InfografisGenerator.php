@@ -107,7 +107,7 @@ class InfografisGenerator
         $this->canvas();
         $this->header();
         $y = 360;
-        $this->text('Dalam Angka', 70, $y, 30, self::MUTED, true);
+        $this->text('Dalam Angka', 70, $y - 16, 30, self::MUTED, true);
         $this->text('Tahun ' . $data['tahun'], 70, $y + 64, 54, self::NAVY, true);
 
         $tiles = [['Dokumen hukum', $data['total']]];
@@ -149,6 +149,12 @@ class InfografisGenerator
     {
         // Only hyphens that join words: "2025-2029" stays
         return ucwords(mb_strtolower(trim(preg_replace('/(?<=\pL)[-_]|[-_](?=\pL)/u', ' ', $subjek))));
+    }
+
+    /** KEPUTUSAN DPRD -> Keputusan DPRD */
+    public static function jenis(string $jenis): string
+    {
+        return str_replace('Dprd', 'DPRD', ucwords(mb_strtolower($jenis)));
     }
 
     /** 2026-01-02 -> 2 Januari 2026; unknown stays "-" (legal dates are never guessed) */
@@ -236,7 +242,7 @@ class InfografisGenerator
         }
         foreach ($rows as $label => $value) {
             $y += 30;
-            $this->text(mb_strimwidth(ucwords(mb_strtolower((string) $label)), 0, 48, '…'), $x, $y, 19, self::INK);
+            $this->text(mb_strimwidth(self::jenis((string) $label), 0, 48, '…'), $x, $y, 19, self::INK);
             $y += 14;
             $barW = (int) max(6, round(($width - 120) * $value / max(1, $top)));
             $this->roundRect($x, $y, $x + $width - 120, $y + 22, 11, [226, 231, 242]);
