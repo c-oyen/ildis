@@ -68,21 +68,22 @@ class FeedController extends Controller
     }
 
     /**
-     * Checks every published document against schema/document-schema.json. Writes nothing.
+     * Checks every published document against schema/document-schema.json and the document types JDIHN accepts.
+     * Writes nothing. `php yii kualitas` tells staff how to fix what it finds.
      */
     public function actionCheck()
     {
         $rows = JdihnFeed::rows(JdihnFeed::query());
         $invalid = 0;
         foreach ($rows as $row) {
-            $errors = JdihnFeed::schemaErrors($row);
+            $errors = array_filter([JdihnFeed::jenisError($row), ...JdihnFeed::schemaErrors($row)]);
             if ($errors !== []) {
                 $invalid++;
                 Console::output("#{$row['idData']} " . implode('; ', $errors));
             }
         }
 
-        Console::output('[feed] ' . count($rows) . " dokumen diperiksa, {$invalid} tidak sesuai schema JDIHN.");
+        Console::output('[feed] ' . count($rows) . " dokumen diperiksa, {$invalid} tidak sesuai aturan JDIHN.");
         return $invalid === 0 ? ExitCode::OK : ExitCode::DATAERR;
     }
 

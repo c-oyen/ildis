@@ -25,7 +25,7 @@ class KelengkapanReport
     /** What each gap means for JDIHN, in words new staff understand */
     public const PENJELASAN = [
         'tanggal' => 'JDIHN menampilkan tanggal penetapan dan pengundangan. Tanpa tanggal, data dokumen ini tampil tidak lengkap di JDIHN.',
-        'schema' => 'Ada isian yang bentuknya tidak sesuai aturan JDIHN, misalnya tahun bukan empat angka. JDIHN dapat menolak dokumen ini.',
+        'schema' => 'Ada isian yang bentuknya tidak sesuai aturan JDIHN, misalnya tahun bukan empat angka atau jenis yang tidak ada di daftar JDIHN. JDIHN dapat menolak dokumen ini.',
         'pdf' => 'JDIHN tidak menerima berkas apa pun, jadi pengunjung JDIHN tidak dapat mengunduh dokumen ini.',
         'file' => 'Berkas tercatat di data, tetapi tidak ada di server. JDIHN akan mendapat tautan unduhan yang rusak.',
         'abstrak' => 'Peraturan tanpa abstrak dinilai kurang lengkap pada laporan kinerja JDIHN.',
@@ -87,6 +87,9 @@ class KelengkapanReport
     {
         // Missing dates have their own entry
         $schema = preg_grep('/^(' . implode('|', JdihnFeed::DATES) . '):/', JdihnFeed::schemaErrors($row), PREG_GREP_INVERT);
+        if ($jenis = JdihnFeed::jenisError($row)) {
+            $schema[] = $jenis;
+        }
         $hasFile = $row['fileDownload'] !== '-';
 
         return [
@@ -109,7 +112,7 @@ class KelengkapanReport
         if ($type === DokumenJdih::TYPE_MONOGRAFI) {
             return false;
         }
-        $promulgated = $type === DokumenJdih::TYPE_PERATURAN && !preg_match('/^(KEPUTUSAN|PERJANJIAN)/i', $row['jenis']);
+        $promulgated = $type === DokumenJdih::TYPE_PERATURAN && !preg_match('/^(KEPUTUSAN|PERJANJIAN|SURAT EDARAN)/i', $row['jenis']);
 
         return $row['tanggal_penetapan'] === '-' || ($promulgated && $row['tanggal_pengundangan'] === '-');
     }
