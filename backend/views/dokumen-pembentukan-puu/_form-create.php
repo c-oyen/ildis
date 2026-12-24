@@ -76,14 +76,6 @@ use common\models\DocumentType;
         )->label('Bahasa');
         ?>
 
-        <?= $form->field($model, 'sumber_perolehan')->dropDownList(
-            [
-                'Beli' => 'Beli',
-                'Hibah' => 'Hibah',
-            ],
-            ['prompt' => 'Pilih',]
-        );
-        ?>
         <?= $form->field($model, 'bidang_hukum')->dropDownList(
             \yii\helpers\ArrayHelper::map(\backend\models\BidangHukum::find()->asArray()->all(), 'name', 'name'),
             [
