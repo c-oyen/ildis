@@ -70,7 +70,7 @@ $can = static fn (string $action) => Helper::checkRoute("/infografis/$action");
         ['attribute' => 'tanggal', 'label' => 'Tanggal', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn (Infografis $m) => Yii::$app->formatter->asDate($m->tanggal, 'php:d-m-Y')],
         ['label' => 'Status', 'format' => 'raw', 'value' => static fn (Infografis $m) => Ui::state((bool) $m->is_publish, 'Terbit', 'Belum terbit')],
         [
-            'label' => '',
+            'label' => 'Aksi',
             'format' => 'raw',
             'contentOptions' => ['class' => 'row-actions'],
             'value' => static fn (Infografis $m) => implode('', array_filter([

@@ -39,7 +39,7 @@ $types = $report->typeCounts();
     'dataProvider' => $dataProvider,
     'panel' => [
         'type' => GridView::TYPE_PRIMARY,
-        'heading' => '<h3 class="panel-title">' . (KelengkapanReport::ISSUES[$masalah] ?? 'Dokumen yang perlu dilengkapi') . '</h3>',
+        'heading' => (KelengkapanReport::ISSUES[$masalah] ?? 'Dokumen yang perlu dilengkapi'),
     ],
     'toolbar' => ['{export}', '{toggleData}'],
     'summary' => 'Ditampilkan {begin} - {end} dari {totalCount} Data',

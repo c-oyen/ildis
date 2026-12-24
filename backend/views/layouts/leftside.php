@@ -103,7 +103,7 @@ $controller = Yii::$app->controller;
 $isRecordPage = in_array($controller->action->id, ['create', 'update', 'view'], true);
 $route = $isRecordPage ? $controller->uniqueId . '/index' : $controller->route;
 ?>
-<aside class="app-sidebar" id="sidebar">
+<aside class="app-sidebar" id="sidebar" aria-label="Administrasi JDIH">
     <a class="app-brand" href="<?= Url::to(['/site/index']) ?>">
         <img class="app-brand-mark" src="<?= Agency::icon('icon-192.png') ?>" alt="" width="34" height="34">
         <span>
@@ -120,4 +120,4 @@ $route = $isRecordPage ? $controller->uniqueId . '/index' : $controller->route;
         ]) ?>
     </nav>
 </aside>
-<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Tutup menu"></button>

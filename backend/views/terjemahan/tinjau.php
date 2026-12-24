@@ -55,11 +55,11 @@ $segments = $dataProvider->getModels();
                         </div>
                         <div class="tinjau-hasil">
                             <label class="sr-only" for="<?= $id ?>">Terjemahan segmen <?= $s->urutan ?></label>
-                            <textarea id="<?= $id ?>" name="hasil[<?= $s->id ?>]" class="form-control" lang="<?= Html::encode($job->bahasa) ?>" rows="<?= min(12, max(2, (int) ceil(mb_strlen((string) $s->hasil) / 90))) ?>" data-autosize><?= Html::encode((string) $s->hasil) ?></textarea>
+                            <textarea id="<?= $id ?>" name="hasil[<?= $s->id ?>]" class="form-control" lang="<?= Html::encode($job->bahasa) ?>" rows="<?= min(12, max(2, (int) ceil(mb_strlen((string) $s->hasil) / 90))) ?>"<?= $warn ? ' aria-describedby="' . $id . '-periksa"' : '' ?> data-autosize><?= Html::encode((string) $s->hasil) ?></textarea>
                             <div class="tinjau-meta">
-                                <label class="tinjau-setuju"><?= Html::checkbox('setuju[]', $s->status === 'ditinjau', ['value' => $s->id]) ?> Setujui</label>
+                                <label class="tinjau-setuju"><?= Html::checkbox('setuju[]', $s->status === 'ditinjau', ['value' => $s->id, 'aria-label' => "Setujui segmen {$s->urutan}"]) ?> Setujui</label>
                                 <?php if ($s->dari_memori): ?><span class="label label-info">dari memori</span><?php endif; ?>
-                                <?php foreach ($warn as $w): ?><span class="label label-warning"><?= Html::encode($w) ?></span><?php endforeach; ?>
+                                <?php if ($warn): ?><span id="<?= $id ?>-periksa"><?php foreach ($warn as $w): ?><span class="label label-warning"><?= Html::encode($w) ?></span> <?php endforeach; ?></span><?php endif; ?>
                                 <?php if ($s->mesin !== null && $s->mesin !== $s->hasil): ?>
                                     <details><summary>Hasil mesin semula</summary><p lang="<?= Html::encode($job->bahasa) ?>"><?= Html::encode($s->mesin) ?></p></details>
                                 <?php endif; ?>

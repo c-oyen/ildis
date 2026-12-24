@@ -6,6 +6,7 @@
 use common\components\Agency;
 use backend\assets_b\AppAsset;
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 AppAsset::register($this);
 ?>
@@ -20,10 +21,10 @@ AppAsset::register($this);
     <link rel="apple-touch-icon" href="<?= Agency::icon('apple-touch-icon.png') ?>">
     <meta name="robots" content="noindex, nofollow">
     <?= Html::csrfMetaTags() ?>
-    <title><?= Html::encode($this->title) ?></title>
+    <title><?= Html::encode($this->title . ' - Administrasi ' . Agency::portalName()) ?></title>
     <?php $this->head() ?>
 </head>
-<body class="app">
+<body class="app" data-sesi="<?= (int) Yii::$app->user->authTimeout ?>" data-sesi-url="<?= Html::encode(Url::to(['/akun/index'])) ?>">
 <?php // Runs before the first paint, so a hidden sidebar does not flash ?>
 <script>try { if (localStorage.getItem('sidebar') === 'closed') document.body.classList.add('sidebar-closed'); } catch (e) {}</script>
 <?php $this->beginBody() ?>

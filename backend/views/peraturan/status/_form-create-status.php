@@ -3,7 +3,7 @@
 use yii\helpers\Html;
 use yii\bootstrap\ActiveForm;
 use kartik\widgets\FileInput;
-use kartik\datecontrol\DateControl;
+use backend\components\Ui;
 
 use kartik\select2\Select2;
 use yii\web\JsExpression;
@@ -87,24 +87,7 @@ use yii\helpers\Url;
 
         <?= $form->field($model, 'catatan_status_peraturan')->textInput(['maxlength' => true]) ?>
 
-        <?= $form->field($model, 'tanggal_perubahan')->widget(
-            DateControl::classname(),
-            [
-                'type' => 'date',
-                'ajaxConversion' => true,
-                'autoWidget' => true,
-                'widgetClass' => '',
-                'displayFormat' => 'php:d-F-Y',
-                'saveFormat' => 'php:Y-m-d',
-                'widgetOptions' => [
-                    'options' => ['placeholder' => 'tulis tanggal pengundangan'],
-                    'pluginOptions' => [
-                        'autoclose' => true,
-                        'format' => 'php:d-F-Y'
-                    ]
-                ]
-            ]
-        )->label('Tanggal Perubahan');
+        <?= Ui::tanggal($form->field($model, 'tanggal_perubahan'))->label('Tanggal Perubahan');
         ?>
     </div>
 

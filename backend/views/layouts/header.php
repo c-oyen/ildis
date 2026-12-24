@@ -22,7 +22,7 @@ $user = Yii::$app->user->identity;
     ]) ?>
 
     <?php if ($user): ?>
-        <?= Html::beginForm(['/site/cari'], 'get', ['class' => 'app-search', 'role' => 'search']) ?>
+        <?= Html::beginForm(['/site/cari'], 'get', ['class' => 'app-search', 'role' => 'search', 'aria-label' => 'Semua dokumen']) ?>
             <i class="fa fa-search" aria-hidden="true"></i>
             <input type="search" name="q" id="app-search" class="form-control" autocomplete="off"
                    placeholder="Cari semua dokumen" aria-label="Cari semua dokumen" title="Tekan / untuk mencari"
@@ -32,6 +32,7 @@ $user = Yii::$app->user->identity;
             <button type="button" class="user-menu-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <?= $this->render('/pengguna/_avatar', ['user' => $user]) ?>
                 <span class="hidden-xs"><?= Html::encode($user->username) ?></span>
+                <span class="sr-only visible-xs-inline">Akun <?= Html::encode($user->username) ?></span>
                 <i class="fa fa-angle-down" aria-hidden="true"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-right">

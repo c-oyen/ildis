@@ -46,7 +46,7 @@ use yii\widgets\DetailView;
                 'label' => 'Dokumen Abstrak',
                 'format' => 'html',
                 'value' => function ($data) {
-                    return Html::a($data->abstrak, ['download-abstrak', 'id' => $data->abstrak], ['target' => '_blank']);
+                    return (string) $data->abstrak === '' ? '-' : Html::a(Html::encode($data->abstrak), ['download-abstrak', 'id' => $data->abstrak], ['target' => '_blank']);
                 }
             ],
 

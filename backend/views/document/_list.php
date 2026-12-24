@@ -63,7 +63,7 @@ $action = [Ui::class, 'action'];
 $post = static fn (string $question) => ['data-method' => 'post', 'data-confirm' => $question];
 ?>
 <div class="box doc-list">
-    <?= Html::beginForm([''], 'get', ['class' => 'list-filter', 'role' => 'search']) ?>
+    <?= Html::beginForm([''], 'get', ['class' => 'list-filter', 'role' => 'search', 'aria-label' => 'Cari dan saring daftar']) ?>
         <?php if (!empty($searchModel->documentTypeId)): ?>
             <?= Html::activeHiddenInput($searchModel, 'documentTypeId') ?>
         <?php endif; ?>

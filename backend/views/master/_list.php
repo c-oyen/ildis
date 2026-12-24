@@ -27,7 +27,7 @@ $used = array_filter(array_merge([$search], array_keys($filters)), static fn ($n
 ?>
 <div class="box doc-list">
     <?php if ($search !== null || $filters || !empty($add)): ?>
-        <?= Html::beginForm([''], 'get', ['class' => 'list-filter', 'role' => 'search']) ?>
+        <?= Html::beginForm([''], 'get', ['class' => 'list-filter', 'role' => 'search', 'aria-label' => 'Cari dan saring daftar']) ?>
             <?php if ($search !== null): ?>
                 <div class="search-field">
                     <i class="fa fa-search" aria-hidden="true"></i>

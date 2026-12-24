@@ -14,7 +14,7 @@ $this->params['breadcrumbs'][] = $this->title;
 $formatter = Yii::$app->formatter;
 ?>
 <section class="box">
-    <?= Html::beginForm(['index'], 'get', ['class' => 'list-filter', 'role' => 'search']) ?>
+    <?= Html::beginForm(['index'], 'get', ['class' => 'list-filter', 'role' => 'search', 'aria-label' => 'Cari pengguna']) ?>
         <div class="search-field">
             <i class="fa fa-search" aria-hidden="true"></i>
             <input type="search" name="q" class="form-control" value="<?= Html::encode($q) ?>" placeholder="Cari nama atau email" aria-label="Cari nama atau email">

@@ -6,7 +6,7 @@ use yii\bootstrap\ActiveForm;
 /** @var yii\web\View $this */
 /** @var backend\models\Abstrak $model */
 /** @var yii\widgets\ActiveForm $form */
-$this->title = 'Tambah abstrak';
+$this->title = 'Ubah abstrak';
 $this->params['breadcrumbs'][] = ['label' => 'Peraturan', 'url' => ['view', 'id' => $model->id_dokumen]];
 $this->params['breadcrumbs'][] = $this->title;
 
@@ -40,17 +40,17 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <?= $form->field($model, 'judul')->textInput(['maxlength' => true, 'placeholder' => 'isikan judul tanpa nomor dan tahun']) ?>
 
-            <?= $form->field($model, 'isi_abstrak_1')->textarea(['rows' => 3, 'placeholder' => 'dasar menimbang peraturan'])->label('Abstrak') ?>
+            <?= $form->field($model, 'isi_abstrak_1')->textarea(['rows' => 3, 'placeholder' => 'dasar menimbang peraturan'])->label('Abstrak: dasar menimbang') ?>
 
-            <?= $form->field($model, 'isi_abstrak_2')->textarea(['rows' => 3, 'placeholder' => 'dasar mengingat peraturan'])->label('') ?>
+            <?= $form->field($model, 'isi_abstrak_2')->textarea(['rows' => 3, 'placeholder' => 'dasar mengingat peraturan'])->label('Abstrak: dasar mengingat') ?>
 
-            <?= $form->field($model, 'isi_abstrak_3')->textarea(['rows' => 3, 'placeholder' => 'materi pokok'])->label('') ?>
+            <?= $form->field($model, 'isi_abstrak_3')->textarea(['rows' => 3, 'placeholder' => 'materi pokok'])->label('Abstrak: materi pokok') ?>
 
-            <?= $form->field($model, 'catatan_1')->textarea(['rows' => 3, 'isikan sesuai petunjuk teknis'])->label('Catatan') ?>
-            <?= $form->field($model, 'catatan_2')->textarea(['rows' => 3, 'isikan sesuai petunjuk teknis'])->label('') ?>
-            <?= $form->field($model, 'catatan_3')->textarea(['rows' => 3, 'isikan sesuai petunjuk teknis'])->label('') ?>
-            <?= $form->field($model, 'catatan_4')->textarea(['rows' => 3, 'isikan sesuai petunjuk teknis'])->label('') ?>
-            <?= $form->field($model, 'catatan_5')->textarea(['rows' => 3, 'isikan sesuai petunjuk teknis'])->label('') ?>
+            <?= $form->field($model, 'catatan_1')->textarea(['rows' => 3, 'placeholder' => 'isikan sesuai petunjuk teknis'])->label('Catatan 1') ?>
+            <?= $form->field($model, 'catatan_2')->textarea(['rows' => 3, 'placeholder' => 'isikan sesuai petunjuk teknis'])->label('Catatan 2') ?>
+            <?= $form->field($model, 'catatan_3')->textarea(['rows' => 3, 'placeholder' => 'isikan sesuai petunjuk teknis'])->label('Catatan 3') ?>
+            <?= $form->field($model, 'catatan_4')->textarea(['rows' => 3, 'placeholder' => 'isikan sesuai petunjuk teknis'])->label('Catatan 4') ?>
+            <?= $form->field($model, 'catatan_5')->textarea(['rows' => 3, 'placeholder' => 'isikan sesuai petunjuk teknis'])->label('Catatan 5') ?>
 
 
             <?= Html::submitButton('Simpan', ['class' => 'btn btn-success']) ?>

@@ -30,7 +30,7 @@ $canDelete = Helper::checkRoute('/glosarium/hapus');
     </div>
 <?= Html::endForm() ?>
 
-<?= Html::beginForm(['index'], 'get', ['class' => 'list-filter', 'role' => 'search']) ?>
+<?= Html::beginForm(['index'], 'get', ['class' => 'list-filter', 'role' => 'search', 'aria-label' => 'Cari istilah']) ?>
     <div class="search-field"><i class="fa fa-search" aria-hidden="true"></i><input type="search" name="cari" value="<?= Html::encode($cari) ?>" class="form-control" placeholder="Cari istilah" aria-label="Cari istilah"></div>
     <?= Html::dropDownList('bahasa', $bahasa, TerjemahDokumen::BAHASA, ['class' => 'form-control', 'prompt' => 'Semua bahasa', 'aria-label' => 'Bahasa', 'data-autosubmit' => true]) ?>
     <button type="submit" class="btn btn-default">Cari</button>
@@ -47,6 +47,6 @@ $canDelete = Helper::checkRoute('/glosarium/hapus');
         ['label' => 'Bahasa', 'value' => static fn ($r) => TerjemahDokumen::BAHASA[$r['bahasa']] ?? $r['bahasa']],
         ['label' => 'Terjemahan baku', 'format' => 'raw', 'value' => static fn ($r) => Html::tag('span', Html::encode($r['terjemahan']), ['lang' => $r['bahasa']])],
         ['label' => 'Catatan', 'value' => static fn ($r) => $r['catatan'] ?: '-'],
-        ['label' => '', 'format' => 'raw', 'contentOptions' => ['class' => 'row-actions'], 'value' => static fn ($r) => $canDelete ? Ui::delete(['hapus', 'id' => $r['id']], "Hapus istilah \"{$r['istilah']}\"?") : ''],
+        ['label' => 'Aksi', 'format' => 'raw', 'contentOptions' => ['class' => 'row-actions'], 'value' => static fn ($r) => $canDelete ? Ui::delete(['hapus', 'id' => $r['id']], "Hapus istilah \"{$r['istilah']}\"?") : ''],
     ],
 ]) ?>

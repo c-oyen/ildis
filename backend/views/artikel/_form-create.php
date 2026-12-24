@@ -3,7 +3,7 @@
 use yii\helpers\Html;
 use yii\bootstrap\ActiveForm;
 use kartik\widgets\FileInput;
-use kartik\datecontrol\DateControl;
+use backend\components\Ui;
 /* @var $this yii\web\View */
 /* @var $model backend\models\Peraturan */
 /* @var $form yii\widgets\ActiveForm */
@@ -44,25 +44,7 @@ use kartik\datecontrol\DateControl;
         <?= $form->field($model, 'judul')->textarea(['placeholder' => 'tulis lengkap judul artikel', 'rows' => 6]) ?>
 
 
-        <?= $form->field($model, 'tanggal_penetapan')->widget(
-            DateControl::classname(),
-            [
-                'type' => 'date',
-                'ajaxConversion' => true,
-                'autoWidget' => true,
-                'widgetClass' => '',
-                'displayFormat' => 'php:d-F-Y',
-                'saveFormat' => 'php:Y-m-d',
-                'widgetOptions' => [
-                    'options' => ['placeholder' => 'tulis tanggal penetapan '],
-                    'pluginOptions' => [
-
-                        'autoclose' => true,
-                        'format' => 'php:d-F-Y'
-                    ]
-                ]
-            ]
-        )->label('Tanggal Artikel');
+        <?= Ui::tanggal($form->field($model, 'tanggal_penetapan'))->label('Tanggal Artikel');
         ?>
 
         <?= $form->field($model, 'tahun_terbit')->dropDownList(\backend\models\Peraturan::tahunList(), ['prompt' => 'Pilih Tahun'])->label('Tahun') ?>

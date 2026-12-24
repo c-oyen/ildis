@@ -20,7 +20,7 @@ AppAsset::register($this);
     <link rel="apple-touch-icon" href="<?= Agency::icon('apple-touch-icon.png') ?>">
     <meta name="robots" content="noindex, nofollow">
     <?= Html::csrfMetaTags() ?>
-    <title><?= Html::encode($this->title) ?></title>
+    <title><?= Html::encode($this->title . ' - Administrasi ' . Agency::portalName()) ?></title>
     <?php $this->head() ?>
 </head>
 <body class="login-page">

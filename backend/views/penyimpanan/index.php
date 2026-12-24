@@ -52,7 +52,7 @@ $canDelete = Helper::checkRoute('/penyimpanan/hapus');
         ['attribute' => 'size', 'label' => 'Ukuran', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn (array $file) => Yii::$app->formatter->asShortSize($file['size'], 1)],
         ['attribute' => 'time', 'label' => 'Diunggah', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn (array $file) => Yii::$app->formatter->asDate($file['time'], 'php:d-m-Y')],
         [
-            'label' => '',
+            'label' => 'Aksi',
             'format' => 'raw',
             'contentOptions' => ['class' => 'row-actions'],
             'value' => static fn (array $file) => $canDelete && $file['uses'] === []

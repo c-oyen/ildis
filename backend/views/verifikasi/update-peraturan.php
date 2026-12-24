@@ -3,7 +3,7 @@
 use yii\helpers\Html;
 use yii\bootstrap\ActiveForm;
 use kartik\widgets\FileInput;
-use kartik\datecontrol\DateControl;
+use backend\components\Ui;
 use yii\helpers\Url;
 
 
@@ -14,6 +14,9 @@ use yii\helpers\Url;
 
 $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_peraturan])->one();
 //$listData = \yii\helpers\ArrayHelper::map(\backend\models\JenisPeraturan::find()->where(['name' => $model->bentuk_peraturan])->asArray()->all(), 'name', 'name');
+$this->title = 'Ubah peraturan';
+$this->params['breadcrumbs'][] = ['label' => 'Menunggu verifikasi', 'url' => ['index']];
+$this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php $form = ActiveForm::begin([
     'layout' => 'horizontal',
@@ -79,46 +82,11 @@ $jenis = \backend\models\JenisPeraturan::find()->where(['name' => $model->jenis_
                     ]
                 ])->label('Tempat Penetapan');;
                 ?>
-                <?= $form->field($model, 'tanggal_penetapan')->widget(
-                    DateControl::classname(),
-                    [
-                        'type' => 'date',
-                        'ajaxConversion' => true,
-                        'autoWidget' => true,
-                        'widgetClass' => '',
-                        'displayFormat' => 'php:d-F-Y',
-                        'saveFormat' => 'php:Y-m-d',
-                        'widgetOptions' => [
-                            'options' => ['placeholder' => 'tulis tanggal penetapan '],
-                            'pluginOptions' => [
-
-                                'autoclose' => true,
-                                'format' => 'php:d-F-Y'
-                            ]
-                        ]
-                    ]
-                )->label('Tanggal Penetapan');
+                <?= Ui::tanggal($form->field($model, 'tanggal_penetapan'))->label('Tanggal Penetapan');
                 ?>
                 <?= $form->field($model, 'penandatanganan')->textInput(['placeholder' => 'tulis penandatangan peraturan', 'maxlength' => true]) ?>
 
-                <?= $form->field($model, 'tanggal_pengundangan')->widget(
-                    DateControl::classname(),
-                    [
-                        'type' => 'date',
-                        'ajaxConversion' => true,
-                        'autoWidget' => true,
-                        'widgetClass' => '',
-                        'displayFormat' => 'php:d-F-Y',
-                        'saveFormat' => 'php:Y-m-d',
-                        'widgetOptions' => [
-                            'options' => ['placeholder' => 'tulis tanggal pengundangan'],
-                            'pluginOptions' => [
-                                'autoclose' => true,
-                                'format' => 'php:d-F-Y'
-                            ]
-                        ]
-                    ]
-                )->label('Tanggal Pengundangan');
+                <?= Ui::tanggal($form->field($model, 'tanggal_pengundangan'))->label('Tanggal Pengundangan');
                 ?>
                 <?= $form->field($model, 'pemrakarsa')->textInput(['placeholder' => 'tulis pemrakarsa', 'maxlength' => true]) ?>
                 <?= $form->field($model, 'sumber')->textarea(['placeholder' => 'contoh LN Nomor 21 Tahun 2017 ', 'rows' => 6]) ?>

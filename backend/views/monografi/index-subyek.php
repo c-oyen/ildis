@@ -22,7 +22,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
         'panel' => [
             'type' => GridView::TYPE_PRIMARY,
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-book"></i> ' . 'Subjek' . '</h3>',
+            'heading' => '<i class="glyphicon glyphicon-book"></i> ' . 'Subjek',
            // 'before' =>  \nterms\pagesize\PageSize::widget(['options' => ['class' => 'btn btn-default btn dropdown-toggle btn']]),
         ],
         'toolbar' =>  [

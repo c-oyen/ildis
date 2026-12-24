@@ -1,12 +1,12 @@
 <?php
 
+use backend\components\Ui;
 use backend\models\Bahasa;
 use backend\models\BidangHukum;
 use backend\models\Daerah;
 use backend\models\JenisPeraturan;
 use backend\models\Peraturan;
 use backend\models\UrusanPemerintahan;
-use kartik\datecontrol\DateControl;
 use kartik\widgets\FileInput;
 use kartik\widgets\Select2;
 use yii\bootstrap\ActiveForm;
@@ -20,14 +20,10 @@ use yii\helpers\Url;
 /* @var $lampiran backend\models\DataLampiran */
 
 $names = static fn (string $class, string $column = 'name') => ArrayHelper::map($class::find()->orderBy($column)->asArray()->all(), $column, $column);
-$date = static fn (string $placeholder) => [
-    'type' => 'date',
-    'ajaxConversion' => true,
-    'displayFormat' => 'php:d-F-Y',
-    'saveFormat' => 'php:Y-m-d',
-    'widgetOptions' => ['options' => ['placeholder' => $placeholder], 'pluginOptions' => ['autoclose' => true]],
-];
-$pdf = ['pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false]];
+$pdf = ['options' => ['accept' => '.pdf', 'data-pratinjau' => 'pdf'], 'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false]];
+
+// The model asks these two only of a new regulation, and only on the server, where the chosen files would be lost
+$wajib = $model->isNewRecord ? ['options' => ['class' => 'form-group required']] : [];
 
 $form = ActiveForm::begin([
     'layout' => 'horizontal',
@@ -49,7 +45,7 @@ $form = ActiveForm::begin([
             $model->bentuk_peraturan ? [$model->bentuk_peraturan => $model->bentuk_peraturan] : [],
             ['prompt' => 'Pilih jenis peraturan dahulu']
         )->label('Bentuk peraturan') ?>
-        <?= $form->field($model, 'nomor_peraturan')->textInput(['maxlength' => true])->label('Nomor') ?>
+        <?= $form->field($model, 'nomor_peraturan', $wajib)->textInput(['maxlength' => true, 'required' => $model->isNewRecord])->label('Nomor') ?>
         <?= $form->field($model, 'tahun_terbit')->dropDownList(Peraturan::tahunList(), ['prompt' => 'Pilih tahun'])->label('Tahun') ?>
         <?= $form->field($model, 'status')->dropDownList(['Berlaku' => 'Berlaku', 'Tidak Berlaku' => 'Tidak berlaku'], ['prompt' => 'Pilih status'])
             ->label('Keberlakuan')->hint('Bila peraturan ini dicabut atau diubah, isi lewat tab Status di halaman detail.') ?>
@@ -59,8 +55,8 @@ $form = ActiveForm::begin([
 <section class="box">
     <div class="box-header with-border"><h2 class="box-title">Penetapan dan pengundangan</h2></div>
     <div class="box-body">
-        <?= $form->field($model, 'tanggal_penetapan')->widget(DateControl::class, $date('Pilih tanggal penetapan'))->label('Tanggal penetapan')->hint($model->isNewRecord ? 'Salin dari dokumen aslinya.' : 'Salin dari dokumen aslinya. Bila belum diketahui, biarkan kosong; jangan mengira-ngira.') ?>
-        <?= $form->field($model, 'tanggal_pengundangan')->widget(DateControl::class, $date('Pilih tanggal pengundangan'))
+        <?= Ui::tanggal($form->field($model, 'tanggal_penetapan', $wajib), $model->isNewRecord)->label('Tanggal penetapan')->hint($model->isNewRecord ? 'Salin dari dokumen aslinya.' : 'Salin dari dokumen aslinya. Bila belum diketahui, biarkan kosong; jangan mengira-ngira.') ?>
+        <?= Ui::tanggal($form->field($model, 'tanggal_pengundangan'))
             ->label('Tanggal pengundangan')->hint('Diperlukan JDIHN. Kosongkan untuk keputusan, yang memang tidak diundangkan.') ?>
         <?= $form->field($model, 'tempat_terbit')->widget(Select2::class, [
             'data' => $names(Daerah::class, 'nama'),

@@ -3,7 +3,7 @@
 use yii\helpers\Html;
 use yii\bootstrap\ActiveForm;
 use kartik\widgets\FileInput;
-use kartik\datecontrol\DateControl;
+use backend\components\Ui;
 use kartik\editors\Summernote;
 use kartik\editors\Codemirror;
 /* @var $this yii\web\View */
@@ -31,25 +31,7 @@ use kartik\editors\Codemirror;
 
     <div class="box-body">
 
-        <?= $form->field($model, 'tanggal')->widget(
-            DateControl::classname(),
-            [
-                'type' => 'date',
-                'ajaxConversion' => true,
-                'autoWidget' => true,
-                'widgetClass' => '',
-                'displayFormat' => 'php:d-F-Y',
-                'saveFormat' => 'php:Y-m-d',
-                'widgetOptions' => [
-                    'options' => ['placeholder' => 'tulis tanggal berita'],
-                    'pluginOptions' => [
-
-                        'autoclose' => true,
-                        'format' => 'php:d-F-Y'
-                    ]
-                ]
-            ]
-        )
+        <?= Ui::tanggal($form->field($model, 'tanggal'))
         ?>
 
         <?= $form->field($model, 'judul')->textInput(['maxlength' => true]) ?>

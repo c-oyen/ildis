@@ -3,7 +3,7 @@
 use yii\helpers\Html;
 use yii\bootstrap\ActiveForm;
 use kartik\widgets\FileInput;
-use kartik\datecontrol\DateControl;
+use backend\components\Ui;
 /* @var $this yii\web\View */
 /* @var $model backend\models\Peraturan */
 /* @var $form yii\widgets\ActiveForm */
@@ -62,25 +62,7 @@ use kartik\datecontrol\DateControl;
             ]);
             ?>
 
-            <?= $form->field($model, 'tanggal_penetapan')->widget(
-                DateControl::classname(),
-                [
-                    'type' => 'date',
-                    'ajaxConversion' => true,
-                    'autoWidget' => true,
-                    'widgetClass' => '',
-                    'displayFormat' => 'php:d-F-Y',
-                    'saveFormat' => 'php:Y-m-d',
-                    'widgetOptions' => [
-                        'options' => ['placeholder' => 'tulis tanggal penetapan '],
-                        'pluginOptions' => [
-
-                            'autoclose' => true,
-                            'format' => 'php:d-F-Y'
-                        ]
-                    ]
-                ]
-            )->label('Tanggal Penetapan');
+            <?= Ui::tanggal($form->field($model, 'tanggal_penetapan'))->label('Tanggal Penetapan');
             ?>
             <?= $form->field($model, 'penandatanganan')->textInput(['placeholder' => 'tulis penandatangan peraturan', 'maxlength' => true]) ?>
 

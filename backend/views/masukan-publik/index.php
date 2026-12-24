@@ -41,7 +41,7 @@ $canDelete = Helper::checkRoute('/masukan-publik/hapus');
             'value' => static fn (array $row) => Ui::state((bool) $row['dibaca'], 'Sudah dibaca', 'Belum dibaca'),
         ],
         [
-            'label' => '',
+            'label' => 'Aksi',
             'format' => 'raw',
             'contentOptions' => ['class' => 'row-actions'],
             'value' => static fn (array $row) => Ui::action($row['dibaca'] ? 'fa-eye-slash' : 'fa-check', $row['dibaca'] ? 'Tandai belum dibaca' : 'Tandai sudah dibaca', ['baca', 'id' => $row['id']], ['data-method' => 'post'])
