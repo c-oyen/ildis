@@ -82,12 +82,10 @@ class StatusTransition
             return false;
         }
 
-        $counterpart = new DataStatus([
-            'id_dokumen' => $target->id,
-            'id_dokumen_target' => (string) $document->id,
-            'status_peraturan' => $opposite,
-            'tanggal_perubahan' => $relation->tanggal_perubahan,
-        ]);
+        $values = ['id_dokumen' => $target->id, 'id_dokumen_target' => (string) $document->id, 'status_peraturan' => $opposite];
+        // Migrated relations often exist on one side only: recording the missing side must not double the other
+        $counterpart = DataStatus::findOne($values)
+            ?? new DataStatus($values + ['tanggal_perubahan' => $relation->tanggal_perubahan]);
 
         return $relation->save(false)
             && $counterpart->save(false)
@@ -115,7 +113,8 @@ class StatusTransition
                 continue;
             }
             $revoked = DataStatus::find()->where(['id_dokumen' => $id, 'status_peraturan' => 'dicabut'])->exists();
-            if (!$revoked && in_array($removed, ['dicabut', '-'], true)) {
+            // A migrated note "-" never set the status, so removing it must not bring the regulation back into force
+            if (!$revoked && ($removed === 'dicabut' || ($removed === '-' && $document->status === '-'))) {
                 $document->status = 'Berlaku';
             }
             $last = DataStatus::find()->where(['id_dokumen' => $id])->orderBy(['id' => SORT_DESC])->one();
