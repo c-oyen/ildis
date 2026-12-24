@@ -108,9 +108,9 @@ return [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
                 [
-                    'class' => 'yii\log\FileTarget',
+                    'class' => 'common\components\LogAman',
                     'levels' => ['error', 'warning'],
-                    'except' => ['auth'],
+                    'except' => ['auth', 'yii\web\User::*'], // the latter writes sign-in keys; sign-ins are in auth.log
                 ],
                 // Sign-ins, failed sign-ins and rejected uploads
                 [

@@ -37,7 +37,7 @@ return [
         'log' => [
             'targets' => [
                 [
-                    'class' => 'yii\log\FileTarget',
+                    'class' => 'common\components\LogAman',
                     'levels' => ['error', 'warning'],
                 ],
             ],

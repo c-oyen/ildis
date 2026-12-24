@@ -63,8 +63,9 @@ return [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
                 [
-                    'class' => 'yii\log\FileTarget',
+                    'class' => 'common\components\LogAman',
                     'levels' => ['error', 'warning'],
+                    'except' => ['yii\web\HttpException:404', 'yii\web\User::*'],
                 ],
             ],
         ],
