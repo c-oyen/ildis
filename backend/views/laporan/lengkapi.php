@@ -29,6 +29,7 @@ $kinds = array_map(static fn ($item) => $item[0], KinerjaReport::LAIN);
     <p class="doc-meta">
         Halaman ini menyiapkan isian secara massal untuk peraturan tahun <?= $tahun ?>. Semua usulan dibuat dari judul dokumen:
         periksa dulu, ubah yang kurang tepat, lalu simpan. Tidak ada yang tersimpan sebelum tombol simpan diklik.
+        Subjek semua tahun diisi di halaman <?= Html::a('Lengkapi Subjek', ['lengkapi-subjek']) ?>.
     </p>
 
     <?= Html::beginForm(['lengkapi-bidang', 'tahun' => $tahun], 'post', ['class' => 'box', 'id' => 'bidang']) ?>

@@ -25,7 +25,8 @@ $field = static function (string $nama, string $label, string $ket, array $opsi 
 ?>
 <p class="doc-meta storage-summary">
     Topik tampil di beranda portal pada bagian "Cari menurut topik". Setiap topik adalah pencarian tersimpan: dokumen baru
-    masuk sendiri bila judul atau subjeknya memuat kata yang dicari.
+    masuk sendiri bila judul atau subjeknya memuat kata yang dicari. Peraturan lama diberi subjek sekaligus di
+    <?= Html::a('Lengkapi Subjek', ['/laporan/lengkapi-subjek']) ?>.
 </p>
 <?= Html::beginForm(['simpan'], 'post', ['class' => 'form-horizontal', 'aria-labelledby' => 'topik-form-judul']) ?>
 <div class="box">

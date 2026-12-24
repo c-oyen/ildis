@@ -5,6 +5,8 @@ namespace backend\components;
 use backend\models\DataSubyek;
 use backend\models\DokumenJdih;
 use common\components\Topik;
+use yii\db\ActiveQuery;
+use yii\db\Expression;
 
 /**
  * Subjects suggested for a regulation from its title: topics whose keyword stands in it, and the subjects staff gave to
@@ -21,40 +23,97 @@ class SaranSubjek
     /** @return array<int, array{subyek: string, alasan: string}> best first, without those the document has */
     public static function untuk(string $judul, ?int $id = null): array
     {
-        $saran = array_map(static fn ($kata) => "ada kata \"$kata\" di judul", Topik::subjekUntuk($judul));
+        $ada = $id === null ? [] : array_map('mb_strtolower', self::milik($id));
 
-        $kata = self::kata($judul);
-        if ($kata !== []) {
-            $rows = DataSubyek::find()->alias('s')->select(['s.subyek', 'd.judul'])
-                ->innerJoin(['d' => DokumenJdih::tableName()], 'd.id = s.id_dokumen')
-                ->where(['d.is_publish' => 1, 'd.tipe_dokumen' => DokumenJdih::TYPE_PERATURAN])
-                ->andFilterWhere(['<>', 'd.id', $id])->orderBy(['d.id' => SORT_DESC])->asArray()->all();
-            $semua = array_map(static fn ($row) => self::kata((string) $row['judul']), $rows);
-            $bobot = AsistenKinerja::bobot([...$semua, $kata]);
-            $skor = [];
-            foreach ($rows as $i => $row) {
-                $subyek = trim((string) $row['subyek']);
-                $nilai = AsistenKinerja::kemiripan($kata, $semua[$i], $bobot);
-                if ($nilai < self::MIRIP || $nilai <= ($skor[$subyek] ?? 0)) {
-                    continue;
-                }
-                // "RKPD 2023" is about another year, "BATAS WILAYAH-AIR ASAM" about the village in the other title
-                $asing = array_diff(array_intersect(self::semuaKata($subyek), self::semuaKata((string) $row['judul'])), self::semuaKata($judul));
-                if ($asing === [] && !preg_match('/(?<!\d)(?:19|20)\d\d(?!\d)/', $subyek)) {
-                    $skor[$subyek] = $nilai;
-                }
-            }
-            arsort($skor);
-            $saran += array_fill_keys(array_keys(array_slice($skor, 0, 3, true)), 'dipakai peraturan dengan judul serupa');
+        return array_values(array_filter(self::cari($judul, self::pembanding($id)), static fn ($saran) => !in_array(mb_strtolower($saran['subyek']), $ada, true)));
+    }
+
+    /**
+     * Published regulations without any subject, newest first, with the suggestions for each.
+     *
+     * @return array[] id, judul, saran[] (subyek, alasan, yakin)
+     */
+    public static function tanpaSubjek(?int $tahun = null): array
+    {
+        $pembanding = self::pembanding();
+        $query = self::kosong()->select(['d.id', 'd.judul'])->orderBy(['d.tahun_terbit' => SORT_DESC, 'd.id' => SORT_DESC]);
+        if ($tahun !== null) {
+            $query->andWhere(['=', new Expression('COALESCE(YEAR(d.tanggal_penetapan), d.tahun_terbit)'), (string) $tahun]);
         }
 
-        $ada = $id === null ? [] : array_map('mb_strtolower', self::milik($id));
-        $hasil = [];
-        foreach ($saran as $subyek => $alasan) {
-            $kunci = mb_strtolower((string) $subyek);
-            if (!in_array($kunci, $ada, true)) {
-                $hasil[$kunci] ??= ['subyek' => (string) $subyek, 'alasan' => $alasan];
+        return array_map(static fn ($row) => ['id' => (int) $row['id'], 'judul' => (string) $row['judul'], 'saran' => self::cari((string) $row['judul'], $pembanding)],
+            $query->asArray()->all());
+    }
+
+    /**
+     * Saves the subjects staff ticked. Only published regulations that still have none are changed, so a page left
+     * open does not add to what a colleague has filled in since.
+     *
+     * @param array<int|string, mixed> $pilihan document id => subjects
+     * @return int regulations filled in
+     */
+    public static function simpanBanyak(array $pilihan): int
+    {
+        $terisi = [];
+        foreach (self::kosong()->select('d.id')->andWhere(['d.id' => array_filter(array_keys($pilihan), 'is_int')])->column() as $id) {
+            if (self::simpan((int) $id, implode("\n", array_filter((array) $pilihan[$id], 'is_string'))) > 0) {
+                $terisi[] = $id;
             }
+        }
+        // updated_at changes, so JDIHN fetches the documents again with their subjects
+        DokumenJdih::updateAll(['updated_at' => new Expression('NOW()')], ['id' => $terisi]);
+
+        return count($terisi);
+    }
+
+    private static function kosong(): ActiveQuery
+    {
+        return DokumenJdih::find()->alias('d')->where(['d.is_publish' => 1, 'd.tipe_dokumen' => DokumenJdih::TYPE_PERATURAN])
+            ->andWhere(['not exists', DataSubyek::find()->alias('s')->where('s.id_dokumen = d.id')->andWhere(['<>', 's.subyek', ''])]);
+    }
+
+    /** Subjects of the published regulations, with the words of their titles: @return array{0: array[], 1: array[], 2: array<string, float>} */
+    private static function pembanding(?int $kecuali = null): array
+    {
+        $rows = DataSubyek::find()->alias('s')->select(['s.subyek', 'd.judul'])
+            ->innerJoin(['d' => DokumenJdih::tableName()], 'd.id = s.id_dokumen')
+            ->where(['d.is_publish' => 1, 'd.tipe_dokumen' => DokumenJdih::TYPE_PERATURAN])
+            ->andFilterWhere(['<>', 'd.id', $kecuali])->orderBy(['d.id' => SORT_DESC])->asArray()->all();
+        $kata = array_map(static fn ($row) => self::kata((string) $row['judul']), $rows);
+
+        return [$rows, $kata, AsistenKinerja::bobot($kata)];
+    }
+
+    /** @return array<int, array{subyek: string, alasan: string, yakin: bool}> yakin: a keyword of a topic stands in the title */
+    private static function cari(string $judul, array $pembanding): array
+    {
+        $hasil = [];
+        $judul = preg_replace('/\s+(yang\s+)?bersumber\s+dari\s.*$/isu', '', $judul); // who pays is not what it is about
+        foreach (Topik::subjekUntuk($judul) as $subyek => $kata) {
+            $hasil[mb_strtolower((string) $subyek)] = ['subyek' => (string) $subyek, 'alasan' => "ada kata \"$kata\" di judul", 'yakin' => true];
+        }
+
+        [$rows, $semua, $bobot] = $pembanding;
+        $kata = self::kata($judul);
+        $skor = [];
+        foreach ($rows as $i => $row) {
+            if (array_intersect_key($kata, $semua[$i]) === []) {
+                continue;
+            }
+            $subyek = trim((string) $row['subyek']);
+            $nilai = AsistenKinerja::kemiripan($kata, $semua[$i], $bobot);
+            if ($nilai < self::MIRIP || $nilai <= ($skor[$subyek] ?? 0)) {
+                continue;
+            }
+            // "RKPD 2023" is about another year, "BATAS WILAYAH-AIR ASAM" about the village in the other title
+            $asing = array_diff(array_intersect(self::semuaKata($subyek), self::semuaKata((string) $row['judul'])), self::semuaKata($judul));
+            if ($asing === [] && !preg_match('/(?<!\d)(?:19|20)\d\d(?!\d)/', $subyek)) {
+                $skor[$subyek] = $nilai;
+            }
+        }
+        arsort($skor);
+        foreach (array_keys(array_slice($skor, 0, 3, true)) as $subyek) {
+            $hasil[mb_strtolower((string) $subyek)] ??= ['subyek' => (string) $subyek, 'alasan' => 'dipakai peraturan dengan judul serupa', 'yakin' => false];
         }
 
         return array_slice(array_values($hasil), 0, self::MAKS_SARAN);

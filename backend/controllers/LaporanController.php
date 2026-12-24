@@ -5,6 +5,7 @@ namespace backend\controllers;
 use backend\components\AsistenKinerja;
 use backend\components\KelengkapanReport;
 use backend\components\KinerjaReport;
+use backend\components\SaranSubjek;
 use backend\models\LaporanKinerja;
 use common\components\JdihnFeed;
 use common\components\LogService;
@@ -152,6 +153,28 @@ class LaporanController extends Controller
         Yii::$app->session->setFlash($made ? 'success' : 'info', $made ? "$made dokumen pembentukan ditautkan." : 'Tidak ada tautan yang dipilih.');
 
         return $this->redirect(['lengkapi', 'tahun' => $tahun, '#' => 'tautan']);
+    }
+
+    /** Subjects for the published regulations that have none, of every year, chosen from suggestions */
+    public function actionLengkapiSubjek($tahun = null)
+    {
+        $tahun = $tahun === null || $tahun === '' ? null : $this->year($tahun);
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            $saved = SaranSubjek::simpanBanyak((array) $request->post('subjek', []));
+            LogService::log(null, 'Laporan', "Lengkapi Subjek ($saved dokumen)");
+            Yii::$app->session->setFlash($saved ? 'success' : 'info', $saved ? "Subjek $saved peraturan disimpan." : 'Tidak ada subjek yang dipilih.');
+
+            return $this->redirect(['lengkapi-subjek', 'tahun' => $tahun, 'page' => $request->get('page')]); // saved ones left the list, so this page holds the next
+        }
+        $semua = SaranSubjek::tanpaSubjek($tahun);
+        $usulan = array_values(array_filter($semua, static fn ($row) => $row['saran'] !== []));
+
+        return $this->render('lengkapi-subjek', [
+            'tahun' => $tahun,
+            'kosong' => count($semua),
+            'data' => new ArrayDataProvider(['allModels' => $usulan, 'pagination' => ['pageSize' => 25]]),
+        ]);
     }
 
     /** Every evidence PDF of the year and a guide to where each goes in e-Report, in one ZIP */
