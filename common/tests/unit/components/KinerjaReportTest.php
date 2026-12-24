@@ -134,7 +134,7 @@ class KinerjaReportTest extends Unit
 
         $short = new MasukanPublik(['nama' => 'Warga', 'isi' => 'pendek']);
         $this->assertFalse($short->submit($id, '203.0.113.9-' . uniqid()));
-        Yii::$app->cache->delete(['masukan-publik', hash('sha256', $ip)]);
+        array_map([Yii::$app->cache, 'delete'], MasukanPublik::tempat($ip));
     }
 
     private function document(int $type, string $jenis, string $title, ?string $enacted, ?string $abstract = null, int $published = 1, ?string $year = null): int

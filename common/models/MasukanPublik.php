@@ -78,22 +78,28 @@ class MasukanPublik extends ActiveRecord
         if ((string) $this->website !== '') {
             return false;
         }
-        $key = ['masukan-publik', hash('sha256', $ip)];
-        $count = (int) Yii::$app->cache->get($key);
-        if ($count >= self::PER_HOUR) {
-            $this->addError('isi', Yii::t('app', 'Terlalu banyak masukan dari perangkat ini. Coba lagi satu jam lagi.'));
-
-            return false;
-        }
-
         $this->id_dokumen = $documentId;
         $this->dibaca = 0;
         $this->created_at = date('Y-m-d H:i:s');
-        if (!$this->save()) {
+        if (!$this->validate()) {
             return false;
         }
-        Yii::$app->cache->set($key, $count + 1, 3600);
+        // add() lets only one of several simultaneous requests take a place
+        foreach (self::tempat($ip) as $key) {
+            if (Yii::$app->cache->add($key, 1, 3600)) {
+                return $this->save(false);
+            }
+        }
+        $this->addError('isi', Yii::t('app', 'Terlalu banyak masukan dari perangkat ini. Coba lagi satu jam lagi.'));
 
-        return true;
+        return false;
+    }
+
+    /** @return array[] cache keys of the inputs one address may send in an hour; keyed, as a plain hash of an IP can be reversed */
+    public static function tempat(string $ip): array
+    {
+        $hash = hash_hmac('sha256', $ip, (string) (Yii::$app->request->cookieValidationKey ?? ''));
+
+        return array_map(static fn ($n) => ['masukan-publik', $hash, $n], range(1, self::PER_HOUR));
     }
 }
