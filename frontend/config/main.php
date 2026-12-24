@@ -23,6 +23,7 @@ return [
     ],
     'on beforeRequest' => ['frontend\components\Language', 'apply'],
     'components' => [
+        'db' => ['charset' => 'utf8mb4'], // over an older main-local.php: "utf8" cannot compare or store emoji
         'i18n' => [
             'translations' => [
                 // Texts are written in Indonesian; frontend/messages holds the other languages

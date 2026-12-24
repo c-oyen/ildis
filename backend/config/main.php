@@ -46,6 +46,7 @@ return [
     ],
 
     'components' => [
+        'db' => ['charset' => 'utf8mb4'], // over an older main-local.php: "utf8" cannot compare or store emoji
 
         'assetManager' => [
             // Browsers fetch changed CSS and JS after an update

@@ -20,6 +20,7 @@ class BeritaSearch extends Berita
         return [
             [['id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['tanggal', 'judul', 'isi', 'image', 'created_at', 'updated_at'], 'safe'],
+            [['tanggal', 'judul', 'isi', 'image', 'created_at', 'updated_at'], 'filter', 'filter' => static fn ($v) => is_string($v) ? mb_scrub($v) : null],
         ];
     }
 

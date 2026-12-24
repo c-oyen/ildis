@@ -34,6 +34,7 @@ return [
         ],
     ],
     'components' => [
+        'db' => ['charset' => 'utf8mb4'], // over an older main-local.php: "utf8" cannot compare or store emoji
         'log' => [
             'targets' => [
                 [
