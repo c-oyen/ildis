@@ -1,5 +1,6 @@
 <?php
 
+use frontend\components\Terjemahan;
 use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\helpers\Url;
@@ -35,7 +36,7 @@ foreach (['og:title' => $model->judul, 'og:description' => $summary, 'og:type' =
                 <li><?= Html::a(Yii::t('app', 'Infografis'), ['/infografis/index']) ?></li>
             </ol>
         </nav>
-        <h1><?= Html::encode($model->judul) ?></h1>
+        <h1><?= Terjemahan::sebaris($model->judul) ?></h1>
     </header>
     <div class="split split--end">
         <figure class="card infographic">
@@ -50,7 +51,7 @@ foreach (['og:title' => $model->judul, 'og:description' => $summary, 'og:type' =
             <ul class="files">
                 <?php if ($dokumen): ?>
                     <li><?= Html::a(
-                        '<i class="bi bi-file-earmark-text" aria-hidden="true"></i> <span>' . Yii::t('app', 'Baca peraturannya') . '<br><small class="muted">' . Html::encode($dokumen->judul) . '</small></span>',
+                        '<i class="bi bi-file-earmark-text" aria-hidden="true"></i> <span>' . Yii::t('app', 'Baca peraturannya') . '<br><small class="muted">' . Terjemahan::sebaris($dokumen->judul) . '</small></span>',
                         ['/dokumen/view', 'id' => $dokumen->id, 'slug' => $dokumen->getUrlSlug()]
                     ) ?></li>
                 <?php endif; ?>

@@ -23,9 +23,9 @@ $periods = [
     Yii::t('app', 'tahun ini') => [VisitorStats::TYPE_YEARLY, date('Y-01-01')],
 ];
 
-// Links without a real address are placeholders of the seed data
+// Links without a real address are placeholders of the seed data, and so is its "Beranda": the emblem leads there
 $sections = FooterSection::getActiveSections();
-$links = static fn ($section) => array_filter($section->activeLinks, static fn ($l) => preg_match('~^(https?://|/|mailto:)~', $l->url));
+$links = static fn ($section) => array_filter($section->activeLinks, static fn ($l) => preg_match('~^(https?://|/.|mailto:)~', $l->url));
 $versionPath = dirname(__DIR__, 3) . '/VERSION';
 ?>
 <footer class="site-footer">
@@ -39,13 +39,34 @@ $versionPath = dirname(__DIR__, 3) . '/VERSION';
                 <?php endforeach; ?>
             </ul>
         </section>
+        <?php foreach ([
+            Yii::t('app', 'Dokumen Hukum') => [
+                [Yii::t('app', 'Peraturan'), '/dokumen/peraturan'],
+                [Yii::t('app', 'Monografi Hukum'), '/dokumen/monografi'],
+                [Yii::t('app', 'Artikel Hukum'), '/dokumen/artikel'],
+                [Yii::t('app', 'Putusan Pengadilan'), '/dokumen/putusan'],
+                [Yii::t('app', 'Pembentukan Peraturan'), '/dokumen/legislation-formation'],
+            ],
+            Yii::t('app', 'Layanan') => [
+                [Yii::t('app', 'Partisipasi Publik'), '/dokumen/partisipasi'],
+                [Yii::t('app', 'Statistik'), '/statistik/index'],
+                [Yii::t('app', 'Umpan peraturan terbaru (Atom)'), '/dokumen/atom'],
+                [Yii::t('app', 'Survei Kepuasan'), '/site/survey'],
+                [Yii::t('app', 'Hubungi Kami'), '/site/kontak'],
+            ],
+        ] as $heading => $items): ?>
+            <section>
+                <h2><?= $heading ?></h2>
+                <ul>
+                    <?php foreach ($items as [$label, $route]): ?>
+                        <li><?= Html::a($label, [$route]) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endforeach; ?>
         <section>
-            <h2><?= Yii::t('app', 'Layanan') ?></h2>
+            <h2><?= Yii::t('app', 'Ketentuan situs') ?></h2>
             <ul>
-                <li><?= Html::a(Yii::t('app', 'Cari dokumen'), ['/dokumen/index']) ?></li>
-                <li><?= Html::a(Yii::t('app', 'Statistik'), ['/statistik/index']) ?></li>
-                <li><?= Html::a(Yii::t('app', 'Survei Kepuasan'), ['/site/survey']) ?></li>
-                <li><?= Html::a(Yii::t('app', 'Kontak'), ['/site/kontak']) ?></li>
                 <li><?= Html::a(Yii::t('app', 'Aksesibilitas'), ['/site/aksesibilitas']) ?></li>
                 <li><?= Html::a(Yii::t('app', 'Kebijakan Privasi'), ['/site/privasi']) ?></li>
                 <li><button type="button" class="footer-link-btn" data-consent-manage><?= Yii::t('app', 'Pengaturan Cookie') ?></button></li>

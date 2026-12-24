@@ -15,6 +15,7 @@ use common\components\StatistikService;
 use common\models\MasterKepuasan;
 use common\models\SurveyKepuasan;
 use common\components\Agency;
+use frontend\components\Beranda;
 use frontend\models\Berita;
 use frontend\models\SurveyKepuasanForm;
 use common\models\VisitorStats;
@@ -60,12 +61,16 @@ class SiteController extends Controller
             'berita' => $berita,
             'totals' => StatistikService::getTotalsByType(),
             'statuses' => StatistikService::getPeraturanByStatus(),
+            'perTahun' => StatistikService::peraturanPerTahun(),
             'latest' => Dokumen::find()
                 ->where(['is_publish' => 1])
                 ->orderBy(['COALESCE(tanggal_penetapan, created_at)' => SORT_DESC, 'id' => SORT_DESC])
                 ->limit(6)
                 ->all(),
             'popular' => DocumentPopularityService::getPopularDocuments(6),
+            'topik' => Beranda::topik(),
+            'perubahan' => Beranda::perubahan(),
+            'rancangan' => Beranda::rancangan(),
             'infografis' => Infografis::findPublished()->limit(4)->all(),
         ]);
     }
@@ -118,7 +123,11 @@ class SiteController extends Controller
 
     public function actionSurvey()
     {
-        $model = new SurveyKepuasanForm();
+        return $this->survei(new SurveyKepuasanForm());
+    }
+
+    private function survei(SurveyKepuasanForm $model): string
+    {
         $options = MasterKepuasan::optionList();
         if (empty($options)) {
             $options = [
@@ -139,14 +148,19 @@ class SiteController extends Controller
 
     public function actionSurveySubmit()
     {
+        if (!Yii::$app->request->isPost) {
+            return $this->redirect(['site/survey']); // reload or language switch after a refused form
+        }
         $model = new SurveyKepuasanForm();
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
             Yii::$app->session->setFlash('success', Yii::t('app', 'Terima kasih, survei Anda telah tersimpan.'));
         } else {
             Yii::$app->session->setFlash('error', Yii::t('app', 'Survei gagal dikirim.') . ' ' . implode(' ', $model->getFirstErrors()));
+
+            return $this->survei($model); // with what was typed
         }
 
-        return $this->redirect(['site/survey']);
+        return $this->redirect(['site/survey', '#' => 'pesan']);
     }
 
      public function actionVisitor()
@@ -261,6 +275,7 @@ class SiteController extends Controller
             $shell[] = Url::to($bundle->baseUrl . '/vendor/bootstrap-icons/' . $match[1]);
         }
         $shell[] = Url::to($bundle->baseUrl . '/fonts/inter-latin-wght-normal.woff2');
+        $shell[] = Url::to($bundle->baseUrl . '/fonts/bonum-latin-400.woff2');
         $shell[] = Agency::icon('icon-192.png');
 
         $script = file_get_contents(Yii::getAlias('@frontend/components/service-worker.js'));
@@ -291,7 +306,7 @@ class SiteController extends Controller
             'scope' => Url::to(['/site/index']),
             'display' => 'minimal-ui', // keeps the back button; the portal is made of pages
             'theme_color' => '#16224a',
-            'background_color' => '#e9eef8',
+            'background_color' => '#fafbfd',
             'icons' => [
                 $icon('icon-192.png', '192x192', 'any'),
                 $icon('icon-512.png', '512x512', 'any'),
@@ -316,6 +331,6 @@ class SiteController extends Controller
     {
         $content = FrontendConfig::value($configId);
 
-        return $this->render('_page', ['title' => $title, $isImage ? 'image' : 'html' => $content]);
+        return $this->render('_page', ['id' => $configId, 'title' => $title, $isImage ? 'image' : 'html' => $content]);
     }
 }

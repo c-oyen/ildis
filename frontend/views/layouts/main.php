@@ -69,7 +69,7 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
 <head>
     <meta charset="<?= Yii::$app->charset ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#16224a">
+    <meta name="theme-color" content="#fafbfd">
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?> - <?= Html::encode($brandTitle) ?></title>
     <?php if (!$isError): ?>
@@ -85,11 +85,15 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
     <link rel="icon" href="<?= Agency::icon('icon-48.png') ?>" sizes="48x48" type="image/png">
     <link rel="icon" href="<?= Agency::icon('icon-192.png') ?>" sizes="192x192" type="image/png">
     <link rel="apple-touch-icon" href="<?= Agency::icon('apple-touch-icon.png') ?>">
+    <link rel="alternate" type="application/atom+xml" title="<?= Yii::t('app', 'Peraturan terbaru') ?>" href="<?= Url::to(['/dokumen/atom']) ?>">
     <link rel="manifest" href="<?= Url::to(['/site/manifest']) ?>">
     <meta name="jdih-sw" content="<?= Url::to(['/site/service-worker']) ?>">
     <link rel="preload" href="<?= Url::to('@web/frontend/assets/fonts/inter-latin-wght-normal.woff2') ?>" as="font" type="font/woff2" crossorigin>
-    <?php // Display settings the visitor switched on, before the first paint; "js" lets CSS hide what only works with JavaScript ?>
-    <script nonce="<?= SecurityHeaders::nonce() ?>">(function (c) { c.add('js'); try { c.add.apply(c, JSON.parse(localStorage.getItem('jdih-a11y') || '[]')); } catch (e) {} })(document.documentElement.classList);</script>
+    <link rel="preload" href="<?= Url::to('@web/frontend/assets/fonts/bonum-latin-400.woff2') ?>" as="font" type="font/woff2" crossorigin>
+    <?php // Display settings the visitor switched on, before the first paint. "js" lets CSS hide what only works with JavaScript; it goes
+    // away when site.js could not run to its end (old browser, broken connection), so the menus open without it. "hemat" (data saver,
+    // little memory, few cores) leaves out blur and WebGL ?>
+    <script nonce="<?= SecurityHeaders::nonce() ?>">(function (c) { c.add('js'); try { c.add.apply(c, JSON.parse(localStorage.getItem('jdih-a11y') || '[]')); } catch (e) {} var t; try { t = localStorage.getItem('jdih-tema'); } catch (e) {} if (t === 'gelap' || (t !== 'terang' && matchMedia('(prefers-color-scheme: dark)').matches)) { c.add('dark'); } var n = navigator; if ((n.connection && n.connection.saveData) || n.deviceMemory <= 2 || n.hardwareConcurrency <= 2) { c.add('hemat'); } document.addEventListener('DOMContentLoaded', function () { if (!window.jdihSiap) { c.remove('js'); } }); })(document.documentElement.classList);</script>
     <?php $this->head() ?>
     <?= $this->render('_google_analytics') ?>
 </head>
@@ -97,13 +101,13 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
 <?php $this->beginBody() ?>
 <a class="skip-link" href="#main-content"><?= Yii::t('app', 'Langsung ke isi') ?></a>
 
-<header class="site-header" id="top">
+<header class="site-header">
     <div class="container site-header__row">
         <a class="brand" href="<?= Url::to(['/site/index']) ?>">
             <?php if ($logo): ?>
                 <?= LazyImage::img(GambarKecil::url($logo, 96), ['alt' => ''], false) ?>
             <?php endif; ?>
-            <span>JDIH</span>
+            <span class="brand__nama"><b>JDIH</b> <small><?= Html::encode(trim(substr($brandTitle, 4))) ?></small></span>
             <span class="visually-hidden"><?= Yii::t('app', 'Beranda') ?></span>
         </a>
         <?= $this->render('menu') ?>
@@ -112,7 +116,9 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
 </header>
 
 <main id="main-content" tabindex="-1">
-    <?php foreach (Yii::$app->session->getAllFlashes() as $type => $messages): ?>
+    <?php // Forms come back to #pesan: the browser scrolls to the message and puts the focus there ?>
+    <?php if ($flashes = Yii::$app->session->getAllFlashes()): ?><div id="pesan" tabindex="-1"><?php endif; ?>
+    <?php foreach ($flashes as $type => $messages): ?>
         <?php foreach ((array) $messages as $message): ?>
             <div class="container alert-wrap">
                 <p class="alert alert--<?= Html::encode($type) ?>" role="<?= $type === 'error' ? 'alert' : 'status' ?>">
@@ -122,10 +128,12 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
             </div>
         <?php endforeach; ?>
     <?php endforeach; ?>
+    <?php if ($flashes): ?></div><?php endif; ?>
     <?= $content ?>
 </main>
 
 <?= $this->render('footer') ?>
+<?= $this->render('_cari') ?>
 <?= $this->render('_consent') ?>
 <?php $this->endBody() ?>
 </body>

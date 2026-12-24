@@ -6,7 +6,7 @@ class DokumenPembentukanPuuCest
     {
         $I->amOnPage('/dokumen-pembentukan-puu');
         $I->seeResponseCodeIs(200);
-        $I->see('Dokumen Pembentukan PUU');
+        $I->see('Dokumen Pembentukan Peraturan');
     }
 
     public function penelitianHukumSlugReturnsOk(\FunctionalTester $I): void

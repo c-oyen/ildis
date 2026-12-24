@@ -309,8 +309,11 @@ class LoginFormTest extends Unit
 - Machine translation (self-hosted LibreTranslate, `LIBRETRANSLATE_URL` in `.env`): only the console calls it
   (`php yii terjemah/isi`, cron as nginx). Public pages only read `terjemahan_mesin` through
   `frontend/components/Terjemahan.php` (`sebaris`, `asli`, `blok`) and show Indonesian when nothing is stored.
-  Never use translations in the JDIHN feed or the search. A new public text field is added to
+  Never use machine translations in the JDIHN feed or the search. Names of document types, fields of law and status
+  changes are written by people in `frontend/messages/taksonomi.php` and shown through `Taksonomi`; the search box
+  (`PencarianPintar`) understands those names in all three languages. A new public text field is added to
   `TerjemahanMesin::sumber()` and shown through `Terjemahan`.
+- Public theme: `--judul` (Bonum, a free Bookman, the typeface UU 12/2011 prescribes) is only for the portal name, numbers and titles of documents; everything else is Inter. Quick search (Ctrl+K, `layouts/_cari.php`) reads `/dokumen/saran`, which uses `DokumenSearch`, so both searches agree. The home chart comes from `StatistikService::peraturanPerTahun()`. Motion must stop with `a11y-still` and reduced motion, and every page must work without JavaScript.
 
 ### JavaScript and Frontend
 

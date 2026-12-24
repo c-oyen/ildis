@@ -4,6 +4,8 @@ use backend\components\KinerjaReport;
 use common\components\Agency;
 use common\components\StatistikService;
 use frontend\components\Language;
+use frontend\components\Taksonomi;
+use frontend\components\Terjemahan;
 use frontend\models\Dokumen;
 use yii\helpers\Html;
 use yii\helpers\Json;
@@ -24,7 +26,7 @@ $tipe = [
     Dokumen::TYPE_PERATURAN => Yii::t('app', 'Peraturan'),
     Dokumen::TYPE_MONOGRAFI => Yii::t('app', 'Monografi Hukum'),
     Dokumen::TYPE_ARTIKEL => Yii::t('app', 'Artikel Hukum'),
-    Dokumen::TYPE_PUTUSAN => Yii::t('app', 'Putusan'),
+    Dokumen::TYPE_PUTUSAN => Yii::t('app', 'Putusan Pengadilan'),
 ];
 $lang = Yii::$app->request->get('lang');
 $lang = is_string($lang) && isset(Language::ALL[$lang]) ? $lang : null;
@@ -51,7 +53,7 @@ if ($filter['tipe'] !== null) {
     $scope[] = $tipe[$filter['tipe']];
 }
 if ($filter['jenis'] !== null) {
-    $scope[] = $filter['jenis'];
+    $scope[] = Taksonomi::nama($filter['jenis']);
 }
 if ($filter['status'] !== null) {
     $scope[] = Yii::t('app', $filter['status']);
@@ -121,8 +123,9 @@ $csv = Url::to(['/statistik/unduh'] + $query, true);
 ]), ['type' => 'application/ld+json']) ?>
 <div class="container page">
     <?= $this->render('/layouts/_page-header', ['title' => $this->title, 'lead' => $lead]) ?>
+    <?php if (Yii::$app->language === 'id'): ?><p class="muted">PUU = peraturan perundang-undangan, misalnya peraturan daerah dan peraturan bupati.</p><?php endif; ?>
 
-    <form class="card viz-filters" id="statistik-filter" action="<?= Url::to(['/statistik/index']) ?>" method="get"
+    <form class="card viz-filters" id="statistik-filter" data-hasil="statistik-hasil" data-status="statistik-status" action="<?= Url::to(['/statistik/index']) ?>" method="get"
           aria-labelledby="statistik-filter-title" data-updated="<?= Html::encode(Yii::t('app', 'Statistik sudah diperbarui.')) ?>">
         <h2 class="visually-hidden" id="statistik-filter-title"><?= Yii::t('app', 'Saring statistik') ?></h2>
         <?php if ($lang !== null): ?><input type="hidden" name="lang" value="<?= Html::encode($lang) ?>"><?php endif; ?>
@@ -144,7 +147,7 @@ $csv = Url::to(['/statistik/unduh'] + $query, true);
                 <?php
                 $jenisOptions = [];
                 foreach ($pilihan['jenis'] as $key => $names) {
-                    $jenisOptions[$tipe[$key]] = array_combine($names, $names);
+                    $jenisOptions[$tipe[$key]] = Taksonomi::pilihan($names);
                 }
                 ?>
                 <?= Html::dropDownList('jenis', $filter['jenis'], $jenisOptions, ['id' => 'f-jenis', 'prompt' => Yii::t('app', 'Semua')]) ?>
@@ -205,7 +208,7 @@ $csv = Url::to(['/statistik/unduh'] + $query, true);
         <div class="columns">
             <section class="card">
                 <h2><?= Yii::t('app', 'PUU per jenis') ?></h2>
-                <?= $stats['puuPerJenis'] ? $this->render('/layouts/_bars', ['rows' => $stats['puuPerJenis'], 'links' => $jenisLinks]) : $empty ?>
+                <?= $stats['puuPerJenis'] ? $this->render('/layouts/_bars', ['rows' => $stats['puuPerJenis'], 'links' => $jenisLinks, 'nama' => [Taksonomi::class, 'nama']]) : $empty ?>
             </section>
             <section class="card">
                 <h2><?= Yii::t('app', 'PUU per status keberlakuan') ?></h2>
@@ -247,7 +250,7 @@ $csv = Url::to(['/statistik/unduh'] + $query, true);
             </section>
             <section class="card">
                 <h2><?= Yii::t('app', 'Dokumen pembentukan PUU per jenis') ?></h2>
-                <?= $stats['pembentukanPerJenis'] ? $this->render('/layouts/_bars', ['rows' => $stats['pembentukanPerJenis'], 'links' => $formationLinks]) : $empty ?>
+                <?= $stats['pembentukanPerJenis'] ? $this->render('/layouts/_bars', ['rows' => $stats['pembentukanPerJenis'], 'links' => $formationLinks, 'nama' => [Taksonomi::class, 'nama']]) : $empty ?>
             </section>
         </div>
 
@@ -260,8 +263,8 @@ $csv = Url::to(['/statistik/unduh'] + $query, true);
                         <ol class="ranks">
                             <?php foreach ($stats[$key] as $doc): ?>
                                 <li>
-                                    <?= Html::a(Html::encode($doc['judul']), ['/dokumen/view', 'id' => $doc['id'], 'slug' => $doc['slug'] ?: null]) ?>
-                                    <span class="doc__meta"><?= Html::encode(trim($doc['jenis_peraturan'] . ' · ' . $doc['tahun_terbit'], ' ·')) ?></span>
+                                    <?= Html::a(Terjemahan::sebaris($doc['judul']), ['/dokumen/view', 'id' => $doc['id'], 'slug' => $doc['slug'] ?: null]) ?>
+                                    <span class="doc__meta"><?= Html::encode(trim(Taksonomi::nama($doc['jenis_peraturan']) . ' · ' . $doc['tahun_terbit'], ' ·')) ?></span>
                                     <span class="ranks__value">
                                         <span class="bars__bar" style="--size: <?= round($doc['total'] / $top * 100, 2) ?>%" aria-hidden="true"></span>
                                         <span><i class="bi <?= $icon ?>" aria-hidden="true"></i> <?= $key === 'dilihat'

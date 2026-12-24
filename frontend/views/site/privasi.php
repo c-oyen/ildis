@@ -46,6 +46,17 @@ $address = FrontendConfig::text(FrontendConfig::ALAMAT);
                 </tr>
                 <tr>
                     <td><?= Yii::t('app', 'Esensial') ?></td>
+                    <td><code>jdih-tema</code> (localStorage)</td>
+                    <td><?= Yii::t('app', 'Mengingat tema terang atau gelap, hanya setelah Anda memilihnya.') ?></td>
+                    <td><?= Yii::t('app', 'Sampai Anda menghapusnya') ?></td>
+                </tr>
+                <tr>
+                    <td><code>jdih-simpan</code> (localStorage)</td>
+                    <td><?= Yii::t('app', 'Daftar dokumen yang Anda simpan (judul dan alamatnya). Hanya ada di browser ini dan tidak dikirim kepada kami.') ?></td>
+                    <td><?= Yii::t('app', 'Sampai Anda menghapusnya') ?></td>
+                </tr>
+                <tr>
+                    <td><?= Yii::t('app', 'Esensial') ?></td>
                     <td><code>jdih-a11y</code> (localStorage)</td>
                     <td><?= Yii::t('app', 'Mengingat pengaturan tampilan (ukuran teks, kontras, warna, tautan, huruf, fokus, animasi, kursor), hanya setelah Anda mengaktifkannya.') ?></td>
                     <td><?= Yii::t('app', 'Sampai Anda menghapusnya') ?></td>
@@ -90,7 +101,7 @@ $address = FrontendConfig::text(FrontendConfig::ALAMAT);
 
         <div class="actions">
             <button type="button" class="btn btn--primary" data-consent-manage><?= Yii::t('app', 'Pengaturan Cookie') ?></button>
-            <?= Html::a(Yii::t('app', 'Kontak'), ['/site/kontak'], ['class' => 'btn']) ?>
+            <?= Html::a(Yii::t('app', 'Hubungi Kami'), ['/site/kontak'], ['class' => 'btn']) ?>
         </div>
     </article>
 </div>

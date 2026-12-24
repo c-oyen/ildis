@@ -21,7 +21,11 @@ $settings = [
 ];
 ?>
 <div class="tools">
-    <div class="dropdown">
+    <?php // Opens the quick search; without JavaScript it is a link to the full search ?>
+    <a class="tool tool--cari" href="<?= Url::to(['/dokumen/index']) ?>" data-cari-buka aria-keyshortcuts="Control+K Meta+K" title="<?= Yii::t('app', 'Cari dokumen') ?> (Ctrl+K)">
+        <i class="bi bi-search" aria-hidden="true"></i><span class="tool__teks"><?= Yii::t('app', 'Cari') ?></span> <kbd aria-hidden="true">Ctrl K</kbd>
+    </a>
+    <div class="dropdown bahasa">
         <?php // The visible code is part of the name (WCAG 2.5.3), so voice control finds the button by what it shows ?>
         <button type="button" class="tool" data-toggle-menu aria-expanded="false" aria-controls="menu-lang">
             <i class="bi bi-translate" aria-hidden="true"></i>
@@ -34,6 +38,25 @@ $settings = [
                     'hreflang' => $code,
                     'aria-current' => $code === $language ? 'true' : null,
                 ]) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+    <div class="dropdown tema">
+        <button type="button" class="tool" data-toggle-menu aria-expanded="false" aria-controls="menu-tema"
+                aria-label="<?= Yii::t('app', 'Tema tampilan') ?>">
+            <i class="bi bi-sun" aria-hidden="true"></i><i class="bi bi-moon-stars" aria-hidden="true"></i>
+        </button>
+        <ul class="menu menu--end" id="menu-tema">
+            <?php foreach ([
+                'terang' => ['bi-brightness-high', Yii::t('app', 'Terang')],
+                'gelap' => ['bi-moon', Yii::t('app', 'Gelap')],
+                'sistem' => ['bi-display', Yii::t('app', 'Ikuti perangkat')],
+            ] as $tema => [$icon, $label]): ?>
+                <li>
+                    <button type="button" data-tema="<?= $tema ?>" aria-pressed="false">
+                        <i class="bi <?= $icon ?>" aria-hidden="true"></i> <?= $label ?>
+                    </button>
+                </li>
             <?php endforeach; ?>
         </ul>
     </div>
@@ -65,7 +88,7 @@ $settings = [
     </div>
     <?php // Read by screen readers when a setting changes ?>
     <p class="visually-hidden" id="a11y-status" role="status" data-on="<?= Yii::t('app', 'aktif') ?>" data-off="<?= Yii::t('app', 'nonaktif') ?>"
-       data-reset="<?= Yii::t('app', 'Tampilan dikembalikan ke bawaan.') ?>"></p>
+       data-reset="<?= Yii::t('app', 'Tampilan dikembalikan ke bawaan.') ?>" data-tab="<?= Yii::t('app', 'membuka tab baru') ?>"></p>
     <button type="button" class="tool tool--nav" id="nav-toggle" aria-expanded="false" aria-controls="site-nav"
             aria-label="<?= Yii::t('app', 'Menu') ?>">
         <i class="bi bi-list" aria-hidden="true"></i>
