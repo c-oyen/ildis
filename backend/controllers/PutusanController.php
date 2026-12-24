@@ -218,6 +218,7 @@ class PutusanController extends Controller
     {
         $model = $this->findModel($id);
         $old_abstrak = $model->abstrak;
+        $lampiran = new DataLampiran(['id_dokumen' => $model->id]);
 
         if ($model->load(Yii::$app->request->post())) {
 
@@ -246,14 +247,17 @@ class PutusanController extends Controller
                 $log->aksi = 'Ubah Putusan';
                 $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data putusan pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
                 $log->save();
+                $lampiran->load(Yii::$app->request->post());
+                $this->berkasBaru($lampiran, (int) $model->id);
                 Yii::$app->session->setFlash('success', 'Data Putusan berhasil diubah');
                 return $this->redirect(['view', 'id' => $model->id]);
             }
-        } else {
-            return $this->render('update', [
-                'model' => $model,
-            ]);
         }
+
+        return $this->render('update', [
+            'model' => $model,
+            'lampiran' => $lampiran,
+        ]);
     }
     /**
      * Deletes an existing Peraturan model.

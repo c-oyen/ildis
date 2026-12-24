@@ -113,6 +113,7 @@ class DokumenPembentukanPuuController extends Controller
     {
         $model = $this->findModel($id);
         $old_abstrak = $model->abstrak;
+        $lampiran = new DataLampiran(['id_dokumen' => $model->id]);
         $old_sampul = $model->gambar_sampul;
 
         if ($model->load(Yii::$app->request->post())) {
@@ -148,14 +149,17 @@ class DokumenPembentukanPuuController extends Controller
                 $log->aksi = 'Ubah Dokumen Pembentukan PUU';
                 $log->keterangan = 'User ' . \Yii::$app->user->identity->username . ' melakukan ubah data Dokumen Pembentukan PUU pada ' . DateHelper::formatIndonesian(date('Y-m-d H:i:s'));
                 $log->save();
+                $lampiran->load(Yii::$app->request->post());
+                $this->berkasBaru($lampiran, (int) $model->id);
                 Yii::$app->session->setFlash('success', 'Data Dokumen Pembentukan PUU berhasil diubah');
                 return $this->redirect(['view', 'id' => $model->id]);
             }
-        } else {
-            return $this->render('update', [
-                'model' => $model,
-            ]);
         }
+
+        return $this->render('update', [
+            'model' => $model,
+            'lampiran' => $lampiran,
+        ]);
     }
 
     public function actionDelete($id)

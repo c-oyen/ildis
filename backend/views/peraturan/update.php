@@ -10,4 +10,5 @@ $this->params['breadcrumbs'][] = 'Ubah';
 ?>
 <?= $this->render('_form', [
         'model' => $model,
+        'lampiran' => $lampiran,
     ]) ?>

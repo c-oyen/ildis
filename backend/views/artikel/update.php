@@ -14,6 +14,7 @@ $this->params['breadcrumbs'][] = 'Ubah';
 
     <?= $this->render('_form-update', [
         'model' => $model,
+        'lampiran' => $lampiran,
     ]) ?>
 
 </div>

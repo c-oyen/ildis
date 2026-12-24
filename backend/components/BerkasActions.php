@@ -144,10 +144,16 @@ trait BerkasActions
         }
     }
 
-    /** Files picked on a document's "Tambah" form, once the document is saved. */
+    /** Files picked on a document's "Tambah" or "Ubah" form, once the document is saved. */
     private function berkasBaru(DataLampiran $lampiran, int $idDokumen): void
     {
-        $errors = Berkas::simpan($idDokumen, UploadedFile::getInstances($lampiran, 'dokumen_lampiran'), (string) $lampiran->judul_lampiran);
+        $uploads = UploadedFile::getInstances($lampiran, 'dokumen_lampiran');
+        $errors = Berkas::simpan($idDokumen, $uploads, (string) $lampiran->judul_lampiran);
+        $saved = count($uploads) - count($errors);
+        if ($saved > 0) {
+            $this->logBerkas($idDokumen, 'Tambah Lampiran', "menambah $saved berkas");
+            $this->flashGabungan(Berkas::perbaruiGabungan($idDokumen));
+        }
         if ($errors !== []) {
             Yii::$app->session->setFlash('error', Html::encode('Dokumen tersimpan, tetapi ' . implode(' ', $errors) . ' Unggah lagi dari tab Berkas.'));
         }

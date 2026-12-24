@@ -110,6 +110,8 @@ $form->field($model, 'sub_klasifikasi')->dropDownList(
                 <?= $form->field($model, 'amar_status')->textInput(['placeholder' => 'tulis amar Putusan', 'maxlength' => true])->label('Amar Putusan') ?>
 
 
+                <?= $this->render('/document/_berkas-baru', ['form' => $form, 'lampiran' => $lampiran]) ?>
+
                 <?= $form->field($model, 'abstrak')->widget(FileInput::classname(), [
                     'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false,],
                 ]); ?>

@@ -87,6 +87,8 @@ use common\models\DocumentType;
         ?>
 
 
+        <?= $this->render('/document/_berkas-baru', ['form' => $form, 'lampiran' => $lampiran]) ?>
+
         <?= $form->field($model, 'abstrak')->widget(FileInput::classname(), [
             'pluginOptions' => ['allowedFileExtensions' => ['pdf'], 'showUpload' => false, 'showPreview' => false,],
         ]);

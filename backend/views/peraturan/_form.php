@@ -17,9 +17,8 @@ use yii\helpers\Url;
 
 /* @var $this yii\web\View */
 /* @var $model Peraturan */
-/* @var $lampiran backend\models\DataLampiran|null only when a new regulation is added */
+/* @var $lampiran backend\models\DataLampiran */
 
-$lampiran = $lampiran ?? null;
 $names = static fn (string $class, string $column = 'name') => ArrayHelper::map($class::find()->orderBy($column)->asArray()->all(), $column, $column);
 $date = static fn (string $placeholder) => [
     'type' => 'date',
@@ -36,7 +35,7 @@ $form = ActiveForm::begin([
     'fieldConfig' => ['horizontalCssClasses' => ['label' => '', 'wrapper' => '', 'offset' => '', 'hint' => '']],
 ]);
 ?>
-<?= $form->errorSummary(array_filter([$model, $lampiran])) ?>
+<?= $form->errorSummary([$model, $lampiran]) ?>
 
 <section class="box">
     <div class="box-header with-border"><h2 class="box-title">Identitas</h2></div>
@@ -87,9 +86,7 @@ $form = ActiveForm::begin([
 <section class="box">
     <div class="box-header with-border"><h2 class="box-title">Berkas PDF</h2></div>
     <div class="box-body">
-        <?php if ($lampiran): ?>
-            <?= $this->render('/document/_berkas-baru', ['form' => $form, 'lampiran' => $lampiran]) ?>
-        <?php endif; ?>
+        <?= $this->render('/document/_berkas-baru', ['form' => $form, 'lampiran' => $lampiran]) ?>
         <?= $form->field($model, 'abstrak')->widget(FileInput::class, $pdf)->label('Abstrak')
             ->hint($model->abstrak && is_string($model->abstrak) ? 'Sekarang: ' . Html::encode($model->abstrak) . '. Kosongkan bila tidak diganti.' : 'Ringkasan peraturan, diperlukan JDIHN.') ?>
     </div>
