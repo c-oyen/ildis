@@ -17,6 +17,7 @@ use yii\helpers\Html;
  * @var string|null $add text of the button that adds a row
  * @var array<string, array{0: string, 1: array}> $filters attribute => [text when not chosen, options]
  * @var string $empty
+ * @var array|null $contoh sample rows shown while the table is empty
  */
 
 $this->title = $title;
@@ -55,3 +56,6 @@ $used = array_filter(array_merge([$search], array_keys($filters)), static fn ($n
         'columns' => $columns,
     ]) ?>
 </div>
+<?php if (!empty($contoh) && !$used && $dataProvider->getTotalCount() === 0): ?>
+    <?= $this->render('_contoh', ['columns' => $columns, 'rows' => $contoh]) ?>
+<?php endif; ?>

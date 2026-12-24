@@ -13,6 +13,13 @@ use yii\helpers\Html;
 $this->title = 'Terjemahan Dokumen';
 $this->params['breadcrumbs'][] = $this->title;
 $labels = ['antri' => ['Menunggu server', 'warning'], 'proses' => ['Sedang dikerjakan', 'info'], 'siap' => ['Siap ditinjau', 'primary'], 'galat' => ['Gagal', 'danger']];
+$columns = [
+    ['label' => 'Dokumen', 'format' => 'raw', 'value' => static fn ($r) => Html::a(Html::encode($r['judul']), ['dokumen', 'id' => $r['id_dokumen']])],
+    ['label' => 'Bahasa', 'value' => static fn ($r) => TerjemahDokumen::BAHASA[$r['bahasa']] ?? $r['bahasa']],
+    ['label' => 'Status', 'format' => 'raw', 'value' => static fn ($r) => Html::tag('span', $r['terbit'] ? 'Terbit' : $labels[$r['status']][0], ['class' => 'label label-' . ($r['terbit'] ? 'success' : $labels[$r['status']][1])])],
+    ['label' => 'Ditinjau', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn ($r) => $r['jumlah'] ? "{$r['disetujui']} / {$r['jumlah']}" : '-'],
+    ['attribute' => 'updated_at', 'label' => 'Diubah', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn ($r) => Yii::$app->formatter->asDatetime($r['updated_at'], 'php:d-m-Y H:i')],
+];
 ?>
 <p class="doc-meta storage-summary">
     Terjemahan dokumen dibuat mesin di server sendiri lalu ditinjau staf. Hasilnya dapat diunduh sebagai konsep terjemahan untuk
@@ -34,11 +41,11 @@ $labels = ['antri' => ['Menunggu server', 'warning'], 'proses' => ['Sedang diker
     'striped' => false,
     'summary' => 'Ditampilkan {begin} - {end} dari {totalCount}',
     'emptyText' => 'Belum ada terjemahan.',
-    'columns' => [
-        ['label' => 'Dokumen', 'format' => 'raw', 'value' => static fn ($r) => Html::a(Html::encode($r['judul']), ['dokumen', 'id' => $r['id_dokumen']])],
-        ['label' => 'Bahasa', 'value' => static fn ($r) => TerjemahDokumen::BAHASA[$r['bahasa']] ?? $r['bahasa']],
-        ['label' => 'Status', 'format' => 'raw', 'value' => static fn ($r) => Html::tag('span', $r['terbit'] ? 'Terbit' : $labels[$r['status']][0], ['class' => 'label label-' . ($r['terbit'] ? 'success' : $labels[$r['status']][1])])],
-        ['label' => 'Ditinjau', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn ($r) => $r['jumlah'] ? "{$r['disetujui']} / {$r['jumlah']}" : '-'],
-        ['attribute' => 'updated_at', 'label' => 'Diubah', 'contentOptions' => ['class' => 'nowrap'], 'value' => static fn ($r) => Yii::$app->formatter->asDatetime($r['updated_at'], 'php:d-m-Y H:i')],
-    ],
+    'columns' => $columns,
 ]) ?>
+<?php if (!$status && $dataProvider->getTotalCount() === 0): ?>
+    <?= $this->render('/master/_contoh', ['columns' => $columns, 'rows' => [
+        ['id_dokumen' => 0, 'judul' => 'Peraturan Bupati Bangka tentang Contoh Pertama', 'bahasa' => 'en', 'status' => 'siap', 'terbit' => 0, 'disetujui' => 12, 'jumlah' => 40, 'updated_at' => date('Y-m-d 09:15:00')],
+        ['id_dokumen' => 0, 'judul' => 'Peraturan Daerah tentang Contoh Kedua', 'bahasa' => 'zh-CN', 'status' => 'antri', 'terbit' => 0, 'disetujui' => 0, 'jumlah' => 0, 'updated_at' => date('Y-m-d 08:00:00')],
+    ]]) ?>
+<?php endif; ?>

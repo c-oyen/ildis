@@ -514,6 +514,7 @@ a.stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .asisten-puu legend { border: 0; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
 .asisten-puu .checkbox { margin: 4px 0; }
 .asisten-puu .checkbox .doc-meta { margin-left: 6px; }
+.contoh { border: 1px dashed var(--border); }
 .berkas-list .label { display: inline-block; margin-left: 6px; white-space: nowrap; }
 .berkas-list .berkas-date { color: var(--muted-foreground); white-space: nowrap; }
 @media (max-width: 600px) {

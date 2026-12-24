@@ -2,6 +2,7 @@
 
 use backend\components\Ui;
 use common\models\MasterKepuasan;
+use common\models\SurveyKepuasan;
 use mdm\admin\components\Helper;
 use yii\helpers\Html;
 
@@ -33,6 +34,10 @@ $stats = [
     'dataProvider' => $dataProvider,
     'filters' => ['tingkat_kepuasan' => ['Semua jawaban', $answers]],
     'empty' => 'Belum ada jawaban survei.',
+    'contoh' => [
+        new SurveyKepuasan(['tingkat_kepuasan' => 5, 'isi' => 'Contoh: peraturan yang saya cari cepat ditemukan.', 'ip_address' => '192.0.2.10', 'created_at' => date('Y-m-d 09:15:00')]),
+        new SurveyKepuasan(['tingkat_kepuasan' => 3, 'isi' => 'Contoh: beberapa PDF lama masih kurang jelas.', 'ip_address' => '192.0.2.11', 'created_at' => date('Y-m-d 08:00:00', strtotime('-1 day'))]),
+    ],
     'columns' => [
         [
             'attribute' => 'tingkat_kepuasan',

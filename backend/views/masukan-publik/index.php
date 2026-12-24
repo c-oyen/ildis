@@ -25,6 +25,12 @@ $canDelete = Helper::checkRoute('/masukan-publik/hapus');
     'placeholder' => 'Cari isi, nama, atau judul dokumen',
     'filters' => ['status' => ['Semua masukan', MasukanPublikSearch::STATUS]],
     'empty' => 'Belum ada masukan.',
+    'contoh' => [
+        ['id' => 0, 'id_dokumen' => 0, 'nama' => 'Nama Warga', 'email' => 'warga@contoh.id', 'judul' => 'Rancangan Peraturan Daerah tentang Contoh', 'dibaca' => 0, 'created_at' => date('Y-m-d 09:15:00'),
+            'isi' => 'Contoh: mohon Pasal 5 menjelaskan jangka waktu pelayanan agar masyarakat mendapat kepastian.'],
+        ['id' => 0, 'id_dokumen' => 0, 'nama' => 'Nama Lembaga', 'email' => null, 'judul' => 'Rancangan Peraturan Daerah tentang Contoh', 'dibaca' => 1, 'created_at' => date('Y-m-d 08:00:00', strtotime('-1 day')),
+            'isi' => 'Contoh: kami mendukung rancangan ini dan mengusulkan tambahan sosialisasi di setiap kecamatan.'],
+    ],
     'columns' => [
         [
             'label' => 'Masukan',
