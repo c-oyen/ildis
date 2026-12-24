@@ -2,15 +2,21 @@
 
 namespace frontend\controllers;
 
+use common\components\Agency;
 use common\components\DocumentCounter;
 use common\components\DocumentGroup;
+use common\components\TerjemahanMesin;
 use common\components\TerjemahDokumen;
 use common\models\MasukanPublik;
 use common\models\TerjemahanDokumen;
 use common\models\TerjemahanSegmen;
+use frontend\components\Taksonomi;
+use frontend\components\Terjemahan;
 use frontend\models\DocumentType;
 use Yii;
 use yii\base\InlineAction;
+use yii\helpers\Url;
+use yii\web\Response;
 use frontend\models\Dokumen;
 use frontend\models\DokumenSearch;
 use yii\web\Controller;
@@ -56,6 +62,94 @@ class DokumenController extends Controller
         return $this->renderList(null, Yii::t('app', 'Dokumen Hukum'), Yii::t('app', 'Cari dan telusuri peraturan, monografi, artikel, dan putusan pengadilan.'));
     }
 
+    /** Documents the visitor kept in the browser; site.js fills the list */
+    public function actionTersimpan()
+    {
+        return $this->render('tersimpan');
+    }
+
+    /** The newest regulations as an Atom feed (RFC 4287), for news readers and other sites */
+    public function actionAtom(): Response
+    {
+        $dokumen = Dokumen::find()->where(['is_publish' => 1, 'tipe_dokumen' => Dokumen::TYPE_PERATURAN])
+            ->orderBy(['created_at' => SORT_DESC, 'id' => SORT_DESC])->limit(30)->all();
+        $waktu = static fn ($d) => date(DATE_ATOM, strtotime($d->updated_at ?: $d->created_at));
+        $host = Yii::$app->request->hostName;
+        $xml = new \XMLWriter();
+        $xml->openMemory();
+        $xml->startDocument('1.0', 'UTF-8');
+        $xml->startElementNs(null, 'feed', 'http://www.w3.org/2005/Atom');
+        $xml->writeAttribute('xml:lang', 'id');
+        $tautan = static function (string $rel, string $type, string $href) use ($xml) {
+            $xml->startElement('link');
+            $xml->writeAttribute('rel', $rel);
+            $xml->writeAttribute('type', $type);
+            $xml->writeAttribute('href', $href);
+            $xml->endElement();
+        };
+        $xml->writeElement('id', "tag:$host,2026:peraturan"); // RFC 4151; must never change, or readers show everything again
+        $xml->writeElement('title', 'Peraturan terbaru - ' . Agency::portalName());
+        $xml->writeElement('updated', $dokumen ? max(array_map($waktu, $dokumen)) : date(DATE_ATOM, 0));
+        $xml->startElement('author');
+        $xml->writeElement('name', Agency::portalName());
+        $xml->endElement();
+        $tautan('self', 'application/atom+xml', Url::to(['/dokumen/atom'], true));
+        $tautan('alternate', 'text/html', Url::to(['/dokumen/peraturan'], true));
+        foreach ($dokumen as $d) {
+            $xml->startElement('entry');
+            $xml->writeElement('id', "tag:$host,2026:dokumen/$d->id");
+            $xml->writeElement('title', $d->judul);
+            $xml->writeElement('updated', $waktu($d));
+            $xml->writeElement('published', date(DATE_ATOM, strtotime($d->created_at)));
+            $tautan('alternate', 'text/html', Url::to(['/dokumen/view', 'id' => $d->id, 'slug' => $d->slug ?: null], true));
+            $xml->writeElement('summary', implode('. ', array_filter([Taksonomi::indonesia((string) $d->jenis_peraturan), $d->status ? "Status: $d->status" : ''])));
+            $xml->endElement();
+        }
+        $xml->endElement();
+
+        $response = Yii::$app->response;
+        $response->format = Response::FORMAT_RAW;
+        $response->headers->set('Content-Type', 'application/atom+xml; charset=UTF-8')->set('Cache-Control', 'public, max-age=3600');
+        $response->content = $xml->outputMemory();
+        $response->headers->set('ETag', '"' . md5($response->content) . '"');
+        if (in_array($response->headers->get('ETag'), Yii::$app->request->getETags(), true)) {
+            $response->setStatusCode(304);
+            $response->content = '';
+        }
+
+        return $response;
+    }
+
+    /** Suggestions of the quick search (Ctrl+K) as JSON: the same search and order as the list */
+    public function actionSaran($q = ''): Response
+    {
+        $q = is_string($q) ? mb_substr(trim($q), 0, 100) : '';
+        $hasil = ['jumlah' => 0, 'ringkasan' => '', 'dokumen' => []];
+        if (mb_strlen($q) >= 2) {
+            $data = (new DokumenSearch())->search(['DokumenSearch' => ['judul' => $q]]);
+            $data->pagination->pageSize = 6;
+            $data->pagination->page = 0;
+            $models = $data->getModels();
+            TerjemahanMesin::muat(array_column($models, 'judul'));
+            $hasil = [
+                'jumlah' => $data->getTotalCount(),
+                'ringkasan' => Yii::t('app', '{n, number} dokumen ditemukan', ['n' => $data->getTotalCount()]),
+                'dokumen' => array_map(static fn ($d) => [
+                    'judul' => Terjemahan::teks($d->judul),
+                    'info' => implode(', ', array_filter([
+                        Taksonomi::nama($d->jenis_peraturan), $d->tahun_terbit,
+                        $d->status === 'Tidak Berlaku' ? Yii::t('app', 'Tidak Berlaku') : '',
+                    ])),
+                    'url' => Url::to(['/dokumen/view', 'id' => $d->id, 'slug' => $d->slug ?: null]),
+                ], $models),
+            ];
+        }
+        // The language comes from a cookie: no shared cache may keep it
+        Yii::$app->response->headers->set('X-Robots-Tag', 'noindex')->set('Cache-Control', 'private, no-cache');
+
+        return $this->asJson($hasil);
+    }
+
     public function actionPeraturan()
     {
         return $this->renderList(Dokumen::TYPE_PERATURAN, Yii::t('app', 'Peraturan'), Yii::t('app', 'Peraturan daerah, peraturan kepala daerah, keputusan, dan peraturan lainnya.'));
@@ -73,16 +167,16 @@ class DokumenController extends Controller
 
     public function actionPutusan()
     {
-        return $this->renderList(Dokumen::TYPE_PUTUSAN, Yii::t('app', 'Putusan'), Yii::t('app', 'Putusan pengadilan yang terkait dengan produk hukum daerah.'));
+        return $this->renderList(Dokumen::TYPE_PUTUSAN, Yii::t('app', 'Putusan Pengadilan'), Yii::t('app', 'Putusan pengadilan yang terkait dengan produk hukum daerah.'));
     }
 
     private function renderList(?int $type, string $title, string $description): string
     {
-        $searchModel = new DokumenSearch(['tipe_dokumen' => $type]);
+        $searchModel = new DokumenSearch();
 
         return $this->render('index', [
             'searchModel' => $searchModel,
-            'dataProvider' => $searchModel->search(Yii::$app->request->queryParams),
+            'dataProvider' => $searchModel->search(Yii::$app->request->queryParams, $type),
             'title' => $title,
             'description' => $description,
         ]);
@@ -109,7 +203,7 @@ class DokumenController extends Controller
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'title' => $type ? ucwords(strtolower($type->name)) : Yii::t('app', 'Dokumen Pembentukan PUU'),
+            'title' => $type ? ucwords(strtolower($type->name)) : Yii::t('app', 'Dokumen Pembentukan Peraturan'),
             'description' => Yii::t('app', 'Dokumen dalam proses pembentukan peraturan perundang-undangan.'),
         ]);
     }
@@ -162,8 +256,12 @@ class DokumenController extends Controller
     public function actionMasukan($id)
     {
         $document = $this->findModel($id);
-        if (!Yii::$app->request->isPost || !MasukanPublik::opensFor($document->jenis_peraturan)) {
+        if (!MasukanPublik::opensFor($document->jenis_peraturan)) {
             throw new NotFoundHttpException(Yii::t('app', 'Halaman tidak ditemukan.'));
+        }
+        $halaman = ['/dokumen/view', 'id' => $document->id, 'slug' => $document->getUrlSlug()];
+        if (!Yii::$app->request->isPost) {
+            return $this->redirect($halaman); // reload or language switch after a refused form
         }
         $model = new MasukanPublik();
         $model->load(Yii::$app->request->post());
@@ -171,9 +269,11 @@ class DokumenController extends Controller
             Yii::$app->session->setFlash('success', Yii::t('app', 'Terima kasih, masukan Anda sudah kami terima.'));
         } elseif ((string) $model->website === '') {
             Yii::$app->session->setFlash('error', Yii::t('app', 'Masukan belum terkirim.') . ' ' . implode(' ', $model->getFirstErrors()));
+
+            return $this->tampil($document, $model);
         }
 
-        return $this->redirect(['/dokumen/view', 'id' => $document->id, 'slug' => $document->getUrlSlug(), '#' => 'masukan']);
+        return $this->redirect($halaman + ['#' => 'pesan']);
     }
 
     /**
@@ -185,12 +285,16 @@ class DokumenController extends Controller
     {
         $model = $this->findModel($id);
         DocumentCounter::recordView((int) $model->id);
-        $documentStats = DocumentCounter::getCounts((int) $model->id);
 
         if ($slug !== null && $slug !== $model->getUrlSlug()) {
             return $this->redirect(['/dokumen/view', 'id' => $model->id, 'slug' => $model->getUrlSlug()], 301);
         }
 
+        return $this->tampil($model);
+    }
+
+    private function tampil(Dokumen $model, ?MasukanPublik $masukan = null): string
+    {
         $jenisperaturan = DocumentType::find()->where(['singkatan' => $model->singkatan_jenis])->one();
         if (!empty($jenisperaturan)) {
             $keywords = [
@@ -206,7 +310,8 @@ class DokumenController extends Controller
         return $this->render('view', [
             'model' => $model,
             'keywords' => $keywords ?? [],
-            'documentStats' => $documentStats,
+            'documentStats' => DocumentCounter::getCounts((int) $model->id),
+            'masukan' => $masukan,
         ]);
     }
 
@@ -224,18 +329,6 @@ class DokumenController extends Controller
         }
 
         throw new NotFoundHttpException(Yii::t('app', 'Dokumen tidak ditemukan atau belum dipublikasikan.'));
-    }
-
-
-    public function actionJenis($id)
-    {
-        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-        $rows = \frontend\models\DokumenHukum::find()->where(['parent_id' => $id])->all();
-        $result = [];
-        foreach ($rows as $branch) {
-            $result[] = ['id' => $branch->id, 'name' => $branch->name];
-        }
-        return $result;
     }
 
     public function actionDownload($id, $docId = null)

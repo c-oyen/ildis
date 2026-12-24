@@ -88,6 +88,8 @@ return [
                     'manifest.webmanifest' => 'site/manifest',
                     'sw.js' => 'site/service-worker',
                     'offline' => 'site/offline',
+                    'peraturan.atom' => 'dokumen/atom',
+                    'tersimpan' => 'dokumen/tersimpan',
                     'aksesibilitas' => 'site/aksesibilitas',
                     '/rancangan' => 'rancangan/index',
                 ]
