@@ -20,7 +20,7 @@ class StatistikService
         Dokumen::TYPE_PERATURAN => 'Peraturan',
         Dokumen::TYPE_MONOGRAFI => 'Monografi Hukum',
         Dokumen::TYPE_ARTIKEL => 'Artikel Hukum',
-        Dokumen::TYPE_PUTUSAN => 'Putusan',
+        Dokumen::TYPE_PUTUSAN => 'Putusan Pengadilan',
     ];
     /** Known legal statuses first, so each keeps its colour whatever the counts; others follow by name */
     public const STATUS_URUT = ['Berlaku', 'Tidak Berlaku', 'Dicabut', 'Diubah'];
@@ -38,8 +38,10 @@ class StatistikService
         $text = static fn (string $key) => isset($input[$key]) && is_string($input[$key]) ? trim($input[$key]) : '';
         $year = static fn (string $value): ?int => self::isYear($value) ? (int) $value : null;
 
-        $dari = $year($text('dari'));
-        $sampai = $year($text('sampai'));
+        // Years outside the documents show the same and would each fill the cache
+        $batas = static fn (?int $y): ?int => $y === null || $pilihan['tahun'] === [] ? $y : max(min($pilihan['tahun']), min(max($pilihan['tahun']), $y));
+        $dari = $batas($year($text('dari')));
+        $sampai = $batas($year($text('sampai')));
         if ($dari !== null && $sampai !== null && $dari > $sampai) {
             [$dari, $sampai] = [$sampai, $dari];
         }
@@ -233,6 +235,25 @@ class StatistikService
     public static function getPeraturanByStatus(): array
     {
         return self::sortDesc(self::count(Dokumen::find()->where(['is_publish' => 1, 'tipe_dokumen' => Dokumen::TYPE_PERATURAN]), 'status'));
+    }
+
+    /** @return array<int, array{berlaku: int, tidak: int}> published regulations per year, without gaps between the years */
+    public static function peraturanPerTahun(): array
+    {
+        $rows = Dokumen::find()->where(['is_publish' => 1, 'tipe_dokumen' => Dokumen::TYPE_PERATURAN])
+            ->select(['tahun' => 'tahun_terbit', 'berlaku' => new Expression("SUM(status = 'Berlaku')"), 'total' => new Expression('COUNT(*)')])
+            ->groupBy('tahun_terbit')->asArray()->all();
+        $rows = array_column(array_filter($rows, static fn ($row) => self::isYear((string) $row['tahun'])), null, 'tahun');
+        if ($rows === []) {
+            return [];
+        }
+        $perTahun = [];
+        foreach (range(min(array_keys($rows)), max(array_keys($rows))) as $tahun) {
+            $berlaku = (int) ($rows[$tahun]['berlaku'] ?? 0);
+            $perTahun[$tahun] = ['berlaku' => $berlaku, 'tidak' => (int) ($rows[$tahun]['total'] ?? 0) - $berlaku];
+        }
+
+        return $perTahun;
     }
 
     /** @return array<string, int> value of $column => number of rows, empty values left out */

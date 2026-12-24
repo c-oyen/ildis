@@ -10,6 +10,15 @@ use Yii;
 /** The public statistics page: filter whitelist, what is counted, axis steps. Rolled back after each test. */
 class StatistikServiceTest extends Unit
 {
+    public function testYearsHaveNoGapsAndCountEveryPublishedRegulation(): void
+    {
+        $perTahun = StatistikService::peraturanPerTahun();
+        $this->assertNotEmpty($perTahun);
+        $this->assertSame(range(array_key_first($perTahun), array_key_last($perTahun)), array_keys($perTahun));
+        $dated = \frontend\models\Dokumen::find()->where(['is_publish' => 1, 'tipe_dokumen' => 1])->andWhere(['regexp', 'tahun_terbit', '^[0-9]{4}$'])->count();
+        $this->assertSame((int) $dated, array_sum(array_map('array_sum', $perTahun)));
+    }
+
     private const YEAR = 1999; // no seed data uses it
 
     private $transaction;
@@ -26,7 +35,7 @@ class StatistikServiceTest extends Unit
 
     public function testOnlyKnownFilterValuesAreKept()
     {
-        $pilihan = ['tahun' => [2020], 'jenis' => [1 => ['PERATURAN BUPATI']], 'status' => ['Berlaku', 'Tidak Berlaku']];
+        $pilihan = ['tahun' => [2015, 2020], 'jenis' => [1 => ['PERATURAN BUPATI']], 'status' => ['Berlaku', 'Tidak Berlaku']];
         $none = ['dari' => null, 'sampai' => null, 'tipe' => null, 'jenis' => null, 'status' => null];
 
         $this->assertSame($none, StatistikService::saring([
@@ -42,6 +51,7 @@ class StatistikServiceTest extends Unit
             StatistikService::saring(['dari' => '2020', 'sampai' => '2015', 'tipe' => '1', 'jenis' => 'PERATURAN BUPATI', 'status' => 'Tidak Berlaku'], $pilihan),
             'a reversed range is turned around'
         );
+        $this->assertSame([2015, 2020], array_slice(array_values(StatistikService::saring(['dari' => '1800', 'sampai' => '2024'], $pilihan)), 0, 2), 'years stay within the documents');
         $this->assertSame(['tipe' => 1], StatistikService::query(['dari' => null, 'sampai' => null, 'tipe' => 1, 'jenis' => null, 'status' => null]));
     }
 

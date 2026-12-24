@@ -40,7 +40,7 @@ class VisitorCounter extends Component implements BootstrapInterface
         }
 
         return strpos($path, 'dokumen/download') === 0
-            || in_array($path, ['manifest.webmanifest', 'sitemap.xml', 'statistik/unduh', 'sw.js', 'offline'], true); // fetched by software, not read by people
+            || in_array($path, ['manifest.webmanifest', 'sitemap.xml', 'statistik/unduh', 'dokumen/saran', 'peraturan.atom', 'sw.js', 'offline'], true); // fetched by software, not read by people
     }
 
     public function generateFingerprint($ip, $userAgent)
@@ -124,7 +124,7 @@ class VisitorCounter extends Component implements BootstrapInterface
             ? $this->generateFingerprint($ip, $userAgent)
             : $this->generateFingerprint(date('Y-m-d') . '|' . $ip, $userAgent);
         $cookieId = $this->getVisitorCookieId();
-        $pageUrl = $pageUrl ?: $request->absoluteUrl;
+        $pageUrl = strtok($pageUrl ?: $request->absoluteUrl, '?'); // what someone searched for is not kept
         $today = date('Y-m-d');
         $now = date('Y-m-d H:i:s');
         $weekStart = date('Y-m-d', strtotime('monday this week'));

@@ -27,7 +27,7 @@ class StatistikController extends Controller
         $stats = StatistikService::ringkasan($filter);
         $tipe = [
             1 => Yii::t('app', 'Peraturan'), 2 => Yii::t('app', 'Monografi Hukum'),
-            3 => Yii::t('app', 'Artikel Hukum'), 4 => Yii::t('app', 'Putusan'),
+            3 => Yii::t('app', 'Artikel Hukum'), 4 => Yii::t('app', 'Putusan Pengadilan'),
         ];
         $section = Yii::t('app', 'Koleksi dokumen per tipe');
         $rows = [];
