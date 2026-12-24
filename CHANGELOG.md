@@ -1,3 +1,29 @@
+## [5.4.0](https://github.com/c-oyen/ildis/compare/v5.3.0...v5.4.0) (2026-12-24)
+
+### Features
+
+* **admin:** mudahkan panel admin untuk papan ketik dan pembaca layar ([84a28ec](https://github.com/c-oyen/ildis/commit/84a28ecac3aeb625ceabaf104f5aa05f93db2f41))
+* **contoh:** tampilkan contoh pada fitur yang masih kosong ([eff7a36](https://github.com/c-oyen/ildis/commit/eff7a36701514c70d79e61b82277021fd401d8e5))
+* **dokumen:** tautan antarperaturan, umpan Atom, dan simpanan ([5b4a067](https://github.com/c-oyen/ildis/commit/5b4a0679f9fd5510a5d01c6673d4f4ed74c287df))
+* **kualitas:** periksa data hukum yang saling bertentangan ([9bce2b5](https://github.com/c-oyen/ildis/commit/9bce2b5b4269d552d503d0ddadabddbaf33b64e7))
+* **pencarian:** filter pintar, urutan, dan cari di isi peraturan ([a18ea6b](https://github.com/c-oyen/ildis/commit/a18ea6b94afc25ee9370b11a1f5cae304b61922f))
+* **subjek:** lengkapi subjek banyak peraturan sekaligus ([7197d9e](https://github.com/c-oyen/ildis/commit/7197d9eef52bbcbe481331f1f4a80a500aaa3bdd))
+* **teks:** indeks isi PDF peraturan untuk pencarian ([90383e1](https://github.com/c-oyen/ildis/commit/90383e1b2647351c171e2ebcedc20dc5c96ad610))
+* **topik:** topik beranda dan saran subjek yang dikelola staf ([4dbad78](https://github.com/c-oyen/ildis/commit/4dbad78075b7ea15156e555d20d6c0c37dfcb2fc))
+* **ui:** rancang ulang portal publik dengan mode gelap ([d5d8695](https://github.com/c-oyen/ildis/commit/d5d869504de1ba7359fbfd9936d7757902699408))
+
+### Bug Fixes
+
+* **berkas:** tampilkan unggah berkas di formulir ubah ([14ed37d](https://github.com/c-oyen/ildis/commit/14ed37dc13456c14d1de29c69d5dfc97dd047921))
+* **db:** pakai utf8mb4 agar emoji tidak membuat halaman galat ([6789c90](https://github.com/c-oyen/ildis/commit/6789c905cda7f792b05bad08715b27a271463dd6))
+* **infografis:** rapikan ringkasan dan izinkan dibuat dari konsol ([7a728df](https://github.com/c-oyen/ildis/commit/7a728df0457c28d005234f8925846b5431cb8aec))
+* **keamanan:** jangan tulis kata sandi dan sesi ke app.log ([f8a2e54](https://github.com/c-oyen/ildis/commit/f8a2e547160f355a51f9c8342a13151350aae191))
+* **login:** samakan pesan gagal agar nama akun tidak bocor ([5586296](https://github.com/c-oyen/ildis/commit/5586296148aee1f36e0e43cdcbb1c4bd5f123016))
+* **masukan:** tutup celah batas kiriman per jam ([ba9014e](https://github.com/c-oyen/ildis/commit/ba9014e47995d66853e539da82b0839eeac8f7da))
+* **puu:** hapus isian Sumber Perolehan ([4521b20](https://github.com/c-oyen/ildis/commit/4521b2034686e4481008b0f645d14aff45b4cfda))
+* **statistik:** batasi tahun filter dan buang kata pencarian ([b7ce45a](https://github.com/c-oyen/ildis/commit/b7ce45ac2ec0c31cee4b7e5e4169c7a1b1ab731e))
+* **status:** cegah status ganda dan Berlaku yang keliru ([bd4ee6b](https://github.com/c-oyen/ildis/commit/bd4ee6b4e3310427b4b079ae8b26baeaf5a44224))
+
 ## [5.3.0](https://github.com/c-oyen/ildis/compare/v5.2.0...v5.3.0) (2026-12-24)
 
 ### Features
