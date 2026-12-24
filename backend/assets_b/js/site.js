@@ -852,3 +852,109 @@ function rowName(row) {
         }).catch(function () { /* offline: the question returns at the next check */ });
     });
 })();
+
+// Form of a regulation: a field of law and subjects suggested from the title. A click fills the field; saving stays with staff
+(function () {
+    'use strict';
+
+    var box = document.querySelector('[data-saran]');
+    var title = document.getElementById('peraturan-judul');
+    var field = document.getElementById('peraturan-bidang_hukum');
+    var subjects = document.getElementById('subyek-baru');
+    if (!box || !title || !window.fetch) {
+        return;
+    }
+    var list = box.querySelector('.saran__isi');
+    var timer = 0;
+    var request = 0;
+
+    function lines() {
+        return subjects.value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    }
+
+    function has(name) {
+        return lines().some(function (line) { return line.toLowerCase() === name.toLowerCase(); });
+    }
+
+    function changed(el, type) {
+        el.dispatchEvent(new Event(type, { bubbles: true })); // the "unsaved changes" warning listens to this
+    }
+
+    function chip(kind, name, reason, chosen, toggle) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'saran__pilih';
+        var words = [[kind + ': ', ''], [name, 'saran__nama'], [reason, 'saran__alasan']].map(function (part) {
+            var span = document.createElement('span');
+            span.className = part[1];
+            span.textContent = part[0];
+            return span;
+        });
+        words.forEach(function (span) {
+            button.appendChild(span);
+            button.appendChild(document.createTextNode(' '));
+        });
+        function draw() {
+            button.setAttribute('aria-pressed', String(chosen()));
+        }
+        button.addEventListener('click', toggle);
+        button.redraw = draw;
+        draw();
+        list.appendChild(button);
+    }
+
+    function redraw() {
+        Array.prototype.forEach.call(list.children, function (button) { button.redraw(); });
+    }
+
+    function show(data) {
+        list.textContent = '';
+        if (data.bidang) {
+            chip('Bidang hukum', data.bidang, data.alasan, function () { return field.value === data.bidang; }, function () {
+                field.value = field.value === data.bidang ? '' : data.bidang;
+                changed(field, 'input');
+                changed(field, 'change');
+                redraw();
+            });
+        }
+        data.subyek.forEach(function (item) {
+            chip('Subjek', item.subyek, item.alasan, function () { return has(item.subyek); }, function () {
+                subjects.value = (has(item.subyek)
+                    ? lines().filter(function (line) { return line.toLowerCase() !== item.subyek.toLowerCase(); })
+                    : lines().concat(item.subyek)).join('\n');
+                changed(subjects, 'input');
+                redraw();
+            });
+        });
+        box.hidden = !list.children.length;
+    }
+
+    function ask(quiet) {
+        var text = title.value.trim();
+        var mine = ++request;
+        if (text.length < 15) {
+            box.hidden = true;
+            return;
+        }
+        fetch(box.dataset.saran + (box.dataset.saran.indexOf('?') < 0 ? '?' : '&') + 'judul=' + encodeURIComponent(text), { credentials: 'same-origin' })
+            .then(function (response) { return response.ok ? response.json() : Promise.reject(); })
+            .then(function (data) {
+                if (mine !== request) {
+                    return; // the title changed meanwhile
+                }
+                show(data);
+                if (!quiet && !box.hidden) {
+                    announce(list.children.length + ' saran bidang hukum dan subjek tersedia di bagian Klasifikasi.');
+                }
+            })
+            .catch(function () { box.hidden = true; }); // only a help: the form works without it
+    }
+
+    title.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(ask, 700);
+    });
+    subjects.addEventListener('input', redraw);
+    field.addEventListener('change', redraw);
+    ask(true);
+})();

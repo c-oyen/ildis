@@ -1,5 +1,6 @@
 <?php
 
+use backend\components\SaranSubjek;
 use backend\components\Ui;
 use backend\models\Bahasa;
 use backend\models\BidangHukum;
@@ -76,6 +77,21 @@ $form = ActiveForm::begin([
             ->label('Bidang hukum')->hint('Dipakai filter pencarian di portal dan JDIHN.') ?>
         <?= $form->field($model, 'urusan_pemerintahan')->dropDownList($names(UrusanPemerintahan::class), ['prompt' => 'Pilih urusan pemerintahan'])->label('Urusan pemerintahan') ?>
         <?= $form->field($model, 'bahasa')->dropDownList($names(Bahasa::class), ['prompt' => 'Pilih bahasa'])->label('Bahasa') ?>
+        <?php
+        $subjek = $model->isNewRecord ? [] : SaranSubjek::milik((int) $model->id);
+        $diketik = Yii::$app->request->post('subyek_baru'); // comes back when the form was refused
+        ?>
+        <div class="form-group">
+            <label class="control-label" for="subyek-baru"><?= $subjek ? 'Tambah subjek' : 'Subjek' ?></label>
+            <?= Html::textarea('subyek_baru', is_string($diketik) ? $diketik : '', ['id' => 'subyek-baru', 'class' => 'form-control', 'rows' => 3, 'placeholder' => "Satu subjek per baris"]) ?>
+            <p class="hint-block">
+                <?= $subjek ? 'Sudah ada: ' . Html::encode(implode('; ', $subjek)) . '. ' : '' ?>Kata yang dipakai orang saat mencari, terutama yang tidak ada di judul. Subjek juga menentukan topik di beranda portal.
+            </p>
+        </div>
+        <div class="saran" data-saran="<?= Html::encode(Url::to(['/peraturan/saran', 'id' => $model->id])) ?>" role="group" aria-labelledby="saran-judul" hidden>
+            <p id="saran-judul"><strong>Saran dari judul</strong> <span class="doc-meta">Klik untuk memakai. Periksa dulu apakah cocok.</span></p>
+            <div class="saran__isi"></div>
+        </div>
     </div>
 </section>
 

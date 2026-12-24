@@ -2,6 +2,8 @@
 
 namespace backend\controllers;
 
+use backend\components\SaranSubjek;
+use backend\components\AsistenKinerja;
 use Yii;
 use backend\models\DokumenJdih;
 use backend\models\Peraturan;
@@ -157,6 +159,7 @@ class PeraturanController extends Controller
             }
 
             $this->berkasBaru($lampiran, (int) $model->id);
+            $this->subjekBaru((int) $model->id);
 
             $log->dokumen_id = $model->id;
             $log->controller = 'Peraturan';
@@ -205,6 +208,7 @@ class PeraturanController extends Controller
                 $log->save();
                 $lampiran->load(Yii::$app->request->post());
                 $this->berkasBaru($lampiran, (int) $model->id);
+                $this->subjekBaru((int) $model->id);
                 Yii::$app->session->setFlash('success', 'Data Peraturan berhasil diubah');
                 return $this->redirect(['view', 'id' => $model->id]);
             }
@@ -267,6 +271,7 @@ class PeraturanController extends Controller
     {
         try {
             $this->findModel($id)->delete();
+            DataSubyek::deleteAll(['id_dokumen' => (int) $id]);
 
             $log = new LogPustakawan();
             $log->dokumen_id = $id;
@@ -390,6 +395,27 @@ class PeraturanController extends Controller
     /*---------- END TEU -----------------*/
 
     /*---------- BEGIN SUBYEK -----------------*/
+
+    /** Suggestions for the form while the title is typed; saves nothing */
+    public function actionSaran($judul = '', $id = null)
+    {
+        $judul = mb_substr(mb_scrub((string) $judul, 'UTF-8'), 0, 1000);
+        [$bidang, $kata] = AsistenKinerja::saranBidang($judul) ?? [null, ''];
+
+        return $this->asJson([
+            'bidang' => $bidang,
+            'alasan' => $kata === '' ? 'paling umum untuk peraturan daerah' : "ada kata \"$kata\" di judul",
+            'subyek' => SaranSubjek::untuk($judul, $id === null ? null : (int) $id),
+        ]);
+    }
+
+    private function subjekBaru(int $id): void
+    {
+        $teks = Yii::$app->request->post('subyek_baru');
+        if (is_string($teks) && SaranSubjek::simpan($id, $teks) > 0) {
+            LogService::log($id, 'Peraturan', 'Tambah Subjek');
+        }
+    }
 
     public function actionTambahSubyek($id)
     {

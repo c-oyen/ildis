@@ -201,7 +201,7 @@ class TerjemahanMesin
         $daftar = array_merge(
             array_map(static fn ($t) => [$t, 'text'], array_column($docs, 'judul')),
             array_map(static fn ($t) => [$t, 'text'], array_column($news, 'judul')),
-            array_map(static fn ($t) => [$t, 'text'], array_merge(array_column($docs, 'jenis_peraturan'), array_column($docs, 'bidang_hukum'), $subjects)),
+            array_map(static fn ($t) => [$t, 'text'], array_merge(array_column($docs, 'jenis_peraturan'), array_column($docs, 'bidang_hukum'), $subjects, array_column(Topik::daftar(), 'nama'))),
             array_map(static fn ($id) => [FrontendConfig::value($id), 'html'], self::PROFIL),
             array_map(static fn ($t) => [$t, 'html'], array_column($news, 'isi')),
         );

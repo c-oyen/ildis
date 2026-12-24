@@ -480,6 +480,18 @@ a.stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .tinjau-bar { background: #fff; border-top: 1px solid var(--border); bottom: 0; display: flex; gap: 8px; justify-content: flex-end; margin: 0 -4px; padding: 10px 4px; position: sticky; z-index: 5; }
 .glosarium-form .box-body { align-items: end; display: grid; gap: 0 12px; grid-template-columns: 2fr 1fr 2fr 2fr auto; }
 .glosarium-form .btn { margin-bottom: 15px; }
+.saran { background: #f4f7ff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.saran[hidden] { display: none; }
+.saran p { margin: 0 0 10px; }
+.saran__isi { display: flex; flex-wrap: wrap; gap: 8px; }
+.saran__pilih { background: #fff; border: 1px solid #7b88a5; border-radius: 8px; color: inherit; font-size: 13px; min-height: 40px; padding: 6px 12px; text-align: left; }
+.saran__pilih:hover { border-color: #1d4ed8; }
+.saran__pilih::before { content: "+ "; font-weight: 700; }
+.saran__pilih[aria-pressed=true] { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.saran__pilih[aria-pressed=true]::before { content: "\2713  "; }
+.saran__nama { font-weight: 600; }
+.saran__alasan { color: #52607a; display: block; font-size: 12px; }
+.saran__pilih[aria-pressed=true] .saran__alasan { color: #fff; }
 .terjemahan-mulai legend { border: 0; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
 @media (max-width: 900px) { .tinjau-item, .glosarium-form .box-body { grid-template-columns: 1fr; } }
 .kinerja-dash { align-items: center; display: grid; gap: 16px 32px; grid-template-columns: minmax(200px, auto) 1fr auto; margin-bottom: 20px; padding: 20px 24px; }

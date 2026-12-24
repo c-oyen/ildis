@@ -75,6 +75,7 @@ class Access
 
         'berita' => ['parent' => self::EVERYONE, '*' => 'berita.kelola'],
         'profil' => 'profil.kelola',
+        'topik' => 'profil.kelola',
         'footer-link' => 'profil.kelola',
         'footer-section' => 'profil.kelola',
 
