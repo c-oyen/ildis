@@ -2,6 +2,7 @@
 
 /** Pager of the public lists. */
 return [
+    'class' => frontend\components\Halaman::class,
     'options' => ['class' => 'pager'],
     'activePageCssClass' => 'is-active',
     'disabledPageCssClass' => 'is-disabled',
