@@ -1,3 +1,9 @@
+## [5.5.1](https://github.com/c-oyen/ildis/compare/v5.5.0...v5.5.1) (2026-12-30)
+
+### Bug Fixes
+
+* **keamanan:** perbarui egulias/email-validator ke 4.0.7 ([2bcd43f](https://github.com/c-oyen/ildis/commit/2bcd43fb38d83c85cec37acac5378ada6f347560))
+
 ## [5.5.0](https://github.com/c-oyen/ildis/compare/v5.4.0...v5.5.0) (2026-12-30)
 
 ### Features
