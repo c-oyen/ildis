@@ -1,3 +1,9 @@
+## [5.7.1](https://github.com/c-oyen/ildis/compare/v5.7.0...v5.7.1) (2026-12-30)
+
+### Bug Fixes
+
+* **statistik:** saring scraper HTTPS palsu dan probe unduhan parsial ([6e0bb85](https://github.com/c-oyen/ildis/commit/6e0bb8584e308d827c90ab798ead832701d07c92))
+
 ## [5.7.0](https://github.com/c-oyen/ildis/compare/v5.6.1...v5.7.0) (2026-12-30)
 
 ### Features
