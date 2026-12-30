@@ -14,13 +14,6 @@ return [
     'name' => 'Jaringan Dokumentasi dan Informasi Hukum',
     'bootstrap' => ['log', 'visitorCounter'],
     'controllerNamespace' => 'frontend\controllers',
-    'modules' => [
-        'gridview' =>  [
-            'class' => '\kartik\grid\Module',
-        ],
-
-
-    ],
     'on beforeRequest' => ['frontend\components\Language', 'apply'],
     'components' => [
         'db' => ['charset' => 'utf8mb4'], // over an older main-local.php: "utf8" cannot compare or store emoji

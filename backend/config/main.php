@@ -14,8 +14,12 @@ return [
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
     'modules' => [
-        'gridview' =>  [
+        'gridview' => [
             'class' => '\kartik\grid\Module',
+            'exportEncryptSalt' => hash_hmac('sha256', 'gridview-export', (string) getenv('COOKIE_VALIDATION_KEY_BE') ?: __FILE__),
+            'controllerMap' => [
+                'export' => \backend\controllers\GridExportController::class,
+            ],
         ],
     ],
 

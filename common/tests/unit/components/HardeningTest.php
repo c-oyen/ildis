@@ -52,4 +52,30 @@ class HardeningTest extends Unit
             $this->assertSame([2, 1], [(int) $row['total_visits'], (int) $row['unique_visits']], $row['stat_type']);
         }
     }
+
+    public function testGridViewExportIsDisabledOnFrontendAndHardenedOnBackend()
+    {
+        $frontend = require Yii::getAlias('@frontend/config/main.php');
+        $this->assertArrayNotHasKey('gridview', $frontend['modules'] ?? []);
+
+        $backend = require Yii::getAlias('@backend/config/main.php');
+        $gridview = $backend['modules']['gridview'] ?? [];
+        $this->assertNotEmpty($gridview['exportEncryptSalt'] ?? '');
+        $this->assertNotSame('SET_A_SALT_FOR_YII2_GRID', $gridview['exportEncryptSalt'] ?? '');
+        $this->assertSame(\backend\controllers\GridExportController::class, $gridview['controllerMap']['export'] ?? null);
+
+        $sanitized = \backend\controllers\GridExportController::sanitizePdfConfig([
+            'destination' => 'F',
+            'filename' => '../backups/w_evil.php',
+            'tempPath' => '/tmp/evil',
+            'methods' => [
+                'SetHeader' => ['Laporan'],
+                'Output' => ['/var/www/evil.php', 'F'],
+            ],
+        ]);
+        $this->assertSame(\kartik\mpdf\Pdf::DEST_DOWNLOAD, $sanitized['destination']);
+        $this->assertArrayNotHasKey('filename', $sanitized);
+        $this->assertArrayNotHasKey('tempPath', $sanitized);
+        $this->assertSame(['SetHeader' => ['Laporan']], $sanitized['methods']);
+    }
 }
