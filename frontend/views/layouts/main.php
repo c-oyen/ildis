@@ -116,8 +116,10 @@ $alertIcons = ['success' => 'bi-check-circle', 'error' => 'bi-exclamation-triang
 </header>
 
 <main id="main-content" tabindex="-1">
-    <?php // Forms come back to #pesan: the browser scrolls to the message and puts the focus there ?>
-    <?php if ($flashes = Yii::$app->session->getAllFlashes()): ?><div id="pesan" tabindex="-1"><?php endif; ?>
+    <?php // Forms come back to #pesan: the browser scrolls to the message and puts the focus there.
+    // Avoid opening a PHP session on anonymous GET pages when no session cookie exists yet. ?>
+    <?php $flashes = (Yii::$app->session->getIsActive() || isset($_COOKIE[Yii::$app->session->getName()])) ? Yii::$app->session->getAllFlashes() : []; ?>
+    <?php if ($flashes): ?><div id="pesan" tabindex="-1"><?php endif; ?>
     <?php foreach ($flashes as $type => $messages): ?>
         <?php foreach ((array) $messages as $message): ?>
             <div class="container alert-wrap">

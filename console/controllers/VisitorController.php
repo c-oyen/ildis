@@ -67,6 +67,34 @@ class VisitorController extends Controller
     }
 
     /**
+     * Deletes old raw rows from visitor_log in small batches without touching visitor_stats aggregates.
+     *
+     * Usage: php yii visitor/prune [days=90]
+     */
+    public function actionPrune(int $days = 90): int
+    {
+        $days = max(30, $days);
+        $cutoff = date('Y-m-d', strtotime("-{$days} days"));
+        $this->acquireLock();
+        try {
+            $total = 0;
+            $db = Yii::$app->db;
+            do {
+                $deleted = $db->createCommand(
+                    'DELETE FROM {{%visitor_log}} WHERE visit_date < :cutoff LIMIT 5000',
+                    [':cutoff' => $cutoff]
+                )->execute();
+                $total += $deleted;
+            } while ($deleted === 5000);
+            $this->stdout("[visitor] Menghapus {$total} baris visitor_log sebelum {$cutoff} (visitor_stats tetap utuh).\n");
+        } finally {
+            $this->releaseLock();
+        }
+
+        return 0;
+    }
+
+    /**
      * Periods that the frontend/backend dashboards read.
      *
      * @return array<int, array{type:string,stat_date:string,from:string,to:string}>

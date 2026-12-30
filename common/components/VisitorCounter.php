@@ -14,6 +14,9 @@ class VisitorCounter extends Component implements BootstrapInterface
     public $cookieName = '__visitor_id';
     public $cookieExpiryDays = 180;
 
+    /** Known automated crawlers, SEO bots, and CLI probes that should not inflate visitor counts or DB writes. */
+    private const BOT_PATTERN = '/(?:googlebot|bingbot|semrush|ahrefs|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|anthropic-ai|ccbot|yandex|baidu|sogou|duckduckbot|applebot|facebookexternalhit|twitterbot|linkedinbot|telegrambot|discordbot|whatsapp|bingpreview|googleother|headlesschrome|phantomjs|scrapy|nikto|sqlmap|nmap|masscan|zgrab|censys|shodan|uptime|pingdom|statuscake|python-requests|python-urllib|go-http-client|^curl\/|^wget\/|libwww-perl|crawler|spider|slurp|(?<![a-z])bot(?![a-z])|bot\/)/i';
+
     public function bootstrap($app)
     {
         // Track only on web frontend requests
@@ -21,8 +24,35 @@ class VisitorCounter extends Component implements BootstrapInterface
             if ($this->shouldSkipBootstrapTracking($app)) {
                 return;
             }
-            $this->trackVisit();
+            // Prepare cookie before headers are sent, then write to DB after the response is flushed to the client.
+            $cookieId = null;
+            $app->response->on(\yii\web\Response::EVENT_BEFORE_SEND, function () use (&$cookieId, $app) {
+                if ($app->response->statusCode >= 400) {
+                    return;
+                }
+                $cookieId = $this->getVisitorCookieId();
+            });
+            $app->response->on(\yii\web\Response::EVENT_AFTER_SEND, function () use (&$cookieId, $app) {
+                if ($app->response->statusCode >= 400 || $cookieId === null) {
+                    return;
+                }
+                if (function_exists('fastcgi_finish_request')) {
+                    @fastcgi_finish_request();
+                }
+                $this->trackVisit(null, null, $cookieId);
+            });
         }
+    }
+
+    /** True when the User-Agent belongs to a search crawler, SEO bot, monitor, or CLI scraper. */
+    public static function isBot(?string $userAgent): bool
+    {
+        $ua = trim((string) $userAgent);
+        if ($ua === '') {
+            return true;
+        }
+
+        return preg_match(self::BOT_PATTERN, $ua) === 1;
     }
 
     /**
@@ -31,10 +61,19 @@ class VisitorCounter extends Component implements BootstrapInterface
      */
     protected function shouldSkipBootstrapTracking($app): bool
     {
-        $path = $app->request->pathInfo;
-        if ($app->request->isAjax) {
-            return true; // a part of a page already counted, such as the statistics after a filter change
+        $request = $app->request;
+        if (!empty($request->isAjax)) {
+            return true;
         }
+        if (method_exists($request, 'getMethod') && $request->getMethod() === 'HEAD') {
+            return true;
+        }
+        if ($request instanceof \yii\web\Request || property_exists($request, 'userAgent')) {
+            if (self::isBot($request->userAgent)) {
+                return true;
+            }
+        }
+        $path = $request->pathInfo;
         if ($path === '') {
             return false;
         }
@@ -120,12 +159,36 @@ class VisitorCounter extends Component implements BootstrapInterface
 
     private function lastVisit($fingerprint, $documentId): ?string
     {
-        return VisitorLog::find()
+        $today = date('Y-m-d');
+        $cacheKey = $this->todayCacheKey((string) $fingerprint, $documentId, $today);
+        if (Yii::$app->has('cache') && Yii::$app->cache->get($cacheKey) === $today) {
+            return $today;
+        }
+
+        $last = VisitorLog::find()
             ->where(['visitor_fingerprint' => $fingerprint, 'document_id' => $documentId])
             ->max('visit_date') ?: null;
+
+        if ($last === $today && Yii::$app->has('cache')) {
+            Yii::$app->cache->set($cacheKey, $today, $this->secondsUntilMidnight());
+        }
+
+        return $last;
     }
 
-    public function trackVisit($documentId = null, $pageUrl = null)
+    private function todayCacheKey(string $fingerprint, $documentId, string $today): string
+    {
+        return 'vlast:' . $today . ':' . $fingerprint . ':' . ($documentId === null ? '-' : (string) $documentId);
+    }
+
+    private function secondsUntilMidnight(): int
+    {
+        $left = strtotime('tomorrow') - time();
+
+        return $left > 60 ? $left : 60;
+    }
+
+    public function trackVisit($documentId = null, $pageUrl = null, ?string $cookieId = null)
     {
         $request = Yii::$app->request;
         $ip = $request->userIP ?: '127.0.0.1';
@@ -135,7 +198,7 @@ class VisitorCounter extends Component implements BootstrapInterface
         $fingerprint = $analyticsAllowed
             ? $this->generateFingerprint($ip, $userAgent)
             : $this->generateFingerprint(date('Y-m-d') . '|' . $ip, $userAgent);
-        $cookieId = $this->getVisitorCookieId();
+        $cookieId = $cookieId ?? $this->getVisitorCookieId();
         $pageUrl = strtok($pageUrl ?: $request->absoluteUrl, '?'); // what someone searched for is not kept
         $today = date('Y-m-d');
         $now = date('Y-m-d H:i:s');
@@ -170,6 +233,9 @@ class VisitorCounter extends Component implements BootstrapInterface
                     $this->addToStat($type, $date, $documentId, $isFirstSince($date));
                 }
             });
+            if (Yii::$app->has('cache')) {
+                Yii::$app->cache->set($this->todayCacheKey($fingerprint, $documentId, $today), $today, $this->secondsUntilMidnight());
+            }
         } catch (\yii\db\Exception $e) {
             Yii::error('VisitorCounter insertion failed: ' . $e->getMessage());
             return false;

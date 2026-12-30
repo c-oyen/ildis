@@ -49,6 +49,7 @@ class FrontendConfig extends \yii\db\ActiveRecord
 
     /** @var array<int, static>|null all rows, read once per request */
     private static ?array $rows = null;
+    private const CACHE_KEY = 'frontend_config_values_v1';
 
     public static function tableName()
     {
@@ -70,18 +71,34 @@ class FrontendConfig extends \yii\db\ActiveRecord
 
     public function isEmptyOrSample(): bool
     {
-        $value = (string) $this->isi_konfig;
+        return self::isSampleValue((string) $this->isi_konfig);
+    }
 
+    private static function isSampleValue(string $value): bool
+    {
         return trim(strip_tags($value, '<img>')) === '' || in_array(md5($value), self::SAMPLES, true);
     }
 
     /** HTML or file name; null when it is empty or still the sample. */
     public static function value(int $id): ?string
     {
-        self::$rows ??= static::find()->indexBy('id')->all();
-        $row = self::$rows[$id] ?? null;
+        if (self::$rows === null) {
+            $cache = \Yii::$app->has('cache') ? \Yii::$app->cache : null;
+            $map = $cache ? $cache->get(self::CACHE_KEY) : false;
+            if (!is_array($map)) {
+                $map = [];
+                foreach (static::find()->select(['id', 'isi_konfig'])->asArray()->all() as $row) {
+                    $map[(int) $row['id']] = (string) ($row['isi_konfig'] ?? '');
+                }
+                if ($cache) {
+                    $cache->set(self::CACHE_KEY, $map, 3600);
+                }
+            }
+            self::$rows = $map;
+        }
+        $val = self::$rows[$id] ?? null;
 
-        return $row === null || $row->isEmptyOrSample() ? null : $row->isi_konfig;
+        return $val === null || self::isSampleValue($val) ? null : $val;
     }
 
     /** One line of plain text, not HTML-encoded; '' when not filled in. */
@@ -95,11 +112,20 @@ class FrontendConfig extends \yii\db\ActiveRecord
     public static function forget(): void
     {
         self::$rows = null;
+        if (\Yii::$app->has('cache')) {
+            \Yii::$app->cache->delete(self::CACHE_KEY);
+        }
     }
 
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
+        self::forget();
+    }
+
+    public function afterDelete()
+    {
+        parent::afterDelete();
         self::forget();
     }
 }
