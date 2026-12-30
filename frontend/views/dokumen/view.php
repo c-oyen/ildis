@@ -2,6 +2,7 @@
 
 use backend\models\Diseminasi;
 use backend\models\DokumenTerkait;
+use common\components\BrailleDokumen;
 use common\components\LazyImage;
 use common\models\Infografis;
 use common\components\TerjemahanMesin;
@@ -114,6 +115,8 @@ $infographic = $isRegulation ? Infografis::findPublished()->andWhere(['id_dokume
 TerjemahanMesin::muat(array_merge([$model->judul], $subjects, array_column($related, 'judul')));
 $firstPdf = current(array_filter($downloads, static fn ($file) => preg_match('/\.pdf$/i', $file))) ?: null;
 $translatedPdfs = TerjemahanMesin::berkas((int) $model->id, $firstPdf);
+$braille = BrailleDokumen::untukDokumen((int) $model->id);
+$hasBraille = $braille !== null && ($braille['brf'] !== null || $braille['pdf'] !== null);
 
 $this->title = Terjemahan::teks($model->judul);
 $url = Url::to(['/dokumen/view', 'id' => $model->id, 'slug' => $model->getUrlSlug()], true);
@@ -195,7 +198,7 @@ $hubungan = static fn (string $status) => array_map(
         <?= $this->render('_counts', $documentStats) ?>
         <?php // Regulation read aloud for visitors who cannot read the screen; site.js shows it where the browser can speak ?>
         <div class="actions doc-actions">
-            <?php if ($downloads || $model->abstrak): ?>
+            <?php if ($downloads || $model->abstrak || $hasBraille): ?>
                 <?php // The files stand last in the reading order, and below everything else on a phone ?>
                 <a class="btn btn--small" href="#unduh"><i class="bi bi-download" aria-hidden="true"></i> <?= Yii::t('app', 'Unduh berkas') ?></a>
             <?php endif; ?>
@@ -368,7 +371,7 @@ $hubungan = static fn (string $status) => array_map(
                 <?= LazyImage::img('@web/common/dokumen/' . rawurlencode($model->gambar_sampul), ['class' => 'cover', 'alt' => '']) ?>
             <?php endif; ?>
             <h2 id="unduh-judul"><?= Yii::t('app', 'Unduh berkas') ?></h2>
-            <?php if (!$downloads && !$model->abstrak): ?>
+            <?php if (!$downloads && !$model->abstrak && !$hasBraille): ?>
                 <p class="empty"><?= Yii::t('app', 'Berkas belum tersedia.') ?></p>
             <?php endif; ?>
             <ul class="files">
@@ -396,6 +399,47 @@ $hubungan = static fn (string $status) => array_map(
             </ul>
             <?php if ($translatedPdfs): ?>
                 <p class="muted"><?= Yii::t('app', 'Terjemahan mesin dapat keliru. Teks yang sah adalah dokumen berbahasa Indonesia.') ?></p>
+            <?php endif; ?>
+            <?php if ($hasBraille): ?>
+                <?php
+                $brfSub = match ($braille['brf_sumber']) {
+                    'petugas' => Yii::t('app', 'Disiapkan petugas JDIH'),
+                    'pdf' => Yii::t('app', 'Otomatis dari teks PDF'),
+                    'ocr' => Yii::t('app', 'Otomatis dari pindaian (OCR)'),
+                    default => Yii::t('app', 'Ringkasan metadata dokumen'),
+                };
+                $brfLabel = $braille['brf_sumber'] === 'meta'
+                    ? Yii::t('app', 'Unduh ringkasan Braille (.brf)')
+                    : Yii::t('app', 'Unduh Braille (.brf)');
+                ?>
+                <div class="braille-box">
+                    <h3 class="braille-box__title"><i class="bi bi-universal-access" aria-hidden="true"></i> <?= Yii::t('app', 'Format aksesibel (Braille)') ?></h3>
+                    <ul class="files files--braille">
+                        <?php if ($braille['brf'] !== null): ?>
+                            <li><?= Html::a(
+                                '<span class="braille-pill" aria-hidden="true">BRF</span> <span>' . $brfLabel
+                                . '<br><small class="muted">' . $brfSub . ' · ' . Yii::$app->formatter->asShortSize((int) $braille['brf_size'], 1) . '</small></span>',
+                                ['/dokumen/download', 'id' => $braille['brf'], 'docId' => $model->id],
+                                ['type' => 'text/plain', 'aria-label' => $brfLabel . ' — ' . $model->judul]
+                            ) ?></li>
+                        <?php endif; ?>
+                        <?php if ($braille['pdf'] !== null): ?>
+                            <li><?= Html::a(
+                                '<span class="braille-pill braille-pill--pdf" aria-hidden="true">PDF</span> <span>' . Yii::t('app', 'Unduh PDF Braille')
+                                . '<br><small class="muted">' . Yii::t('app', 'Disiapkan petugas JDIH') . ' · ' . Yii::$app->formatter->asShortSize((int) $braille['pdf_size'], 1) . '</small></span>',
+                                ['/dokumen/download', 'id' => $braille['pdf'], 'docId' => $model->id],
+                                ['type' => 'application/pdf', 'aria-label' => Yii::t('app', 'Unduh PDF Braille') . ' — ' . $model->judul]
+                            ) ?></li>
+                        <?php endif; ?>
+                    </ul>
+                    <?php if ($braille['brf'] !== null && $braille['brf_sumber'] !== 'petugas'): ?>
+                        <p class="muted braille-box__note">
+                            <?= $braille['brf_sumber'] === 'ocr'
+                                ? Yii::t('app', 'Berkas .brf dibuat otomatis dari hasil pindaian (OCR) untuk layar atau pencetak Braille dan dapat mengandung kekeliruan ketik. Teks resmi tetap salinan PDF.')
+                                : Yii::t('app', 'Berkas .brf dibuat otomatis untuk layar atau pencetak Braille. Teks resmi tetap salinan PDF berbahasa Indonesia.') ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
             <?php endif; ?>
         </aside>
     </div>

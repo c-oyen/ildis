@@ -2,6 +2,8 @@
 
 namespace frontend\controllers;
 
+use common\components\Agency;
+use common\components\BrailleBrf;
 use common\components\StatistikService;
 use Yii;
 use yii\web\Controller;
@@ -74,5 +76,58 @@ class StatistikController extends Controller
         return Yii::$app->response->sendContentAsFile($csv, 'statistik-jdih-' . date('Ymd') . '.csv', [
             'mimeType' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /** The filtered figures as Indonesian Grade 1 Braille (.brf). */
+    public function actionBraille()
+    {
+        $filter = StatistikService::saring(Yii::$app->request->get());
+        $stats = StatistikService::ringkasan($filter);
+        $tipe = [
+            1 => 'Peraturan',
+            2 => 'Monografi Hukum',
+            3 => 'Artikel Hukum',
+            4 => 'Putusan Pengadilan',
+        ];
+        $header = [
+            Agency::portalName(),
+            'STATISTIK DOKUMEN HUKUM (BRAILLE)',
+            '',
+            'Tanggal unduh: ' . date('d-m-Y'),
+            'Total koleksi terbit: ' . (int) $stats['koleksi'],
+        ];
+        $bagian = [];
+        $baris = ['KOLEKSI DOKUMEN PER TIPE'];
+        foreach ($stats['perTipe'] as $key => $total) {
+            $baris[] = '- ' . ($tipe[$key] ?? "Tipe $key") . ': ' . (int) $total;
+        }
+        $baris[] = '- Terjemahan peraturan: ' . (int) $stats['terjemahan'];
+        $bagian[] = implode("\n", $baris);
+
+        foreach ([
+            'PUU PER JENIS' => $stats['puuPerJenis'],
+            'PUU PER STATUS KEBERLAKUAN' => $stats['puuPerStatus'],
+            'PUU PER TAHUN' => $stats['puuPerTahun'],
+            'DOKUMEN PEMBENTUKAN PUU PER JENIS' => $stats['pembentukanPerJenis'],
+        ] as $judul => $data) {
+            if ($data === []) {
+                continue;
+            }
+            $lines = [$judul];
+            foreach ($data as $nama => $total) {
+                $lines[] = "- $nama: " . (int) $total;
+            }
+            $bagian[] = implode("\n", $lines);
+        }
+
+        $bagian[] = implode("\n", [
+            'PENGUNJUNG SEPANJANG WAKTU',
+            '- Pengunjung situs: ' . (int) ($stats['pengunjung']['situs'] ?? 0),
+            '- Pengunjung dokumen: ' . (int) ($stats['pengunjung']['dokumen'] ?? 0),
+        ]);
+
+        $brf = BrailleBrf::susun($header, implode("\n\n", $bagian));
+
+        return BrailleBrf::kirim($brf, 'statistik-jdih-' . date('Ymd') . '.brf');
     }
 }

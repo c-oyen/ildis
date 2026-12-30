@@ -14,7 +14,7 @@ class SafeDownload
 
     private static $allowedExtensions = [
         'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'doc', 'docx',
-        'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'odt', 'ods', 'zip',
+        'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'odt', 'ods', 'zip', 'brf',
     ];
 
     public static function sendFile($baseAlias, $filename)
@@ -46,6 +46,16 @@ class SafeDownload
         $ext = strtolower(pathinfo($realFilePath, PATHINFO_EXTENSION));
         if (!in_array($ext, self::$allowedExtensions, true)) {
             throw new NotFoundHttpException('Tipe file tidak diizinkan.');
+        }
+
+        if ($ext === 'brf') {
+            $response = Yii::$app->response->sendFile($realFilePath, $filename, [
+                'mimeType' => 'text/plain; charset=US-ASCII',
+                'inline' => false,
+            ]);
+            $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+            return $response;
         }
 
         return Yii::$app->response->sendFile($realFilePath);

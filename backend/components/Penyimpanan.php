@@ -19,6 +19,7 @@ class Penyimpanan
     private const NAMES = [
         'data_lampiran' => ['dokumen_lampiran' => 'Berkas dokumen'],
         'terjemahan_berkas' => ['berkas' => 'Terjemahan mesin'],
+        'dokumen_braille' => ['berkas_otomatis' => 'Braille otomatis (.brf)', 'berkas_brf' => 'Braille petugas (.brf)', 'berkas_pdf' => 'PDF Braille'],
         'document' => ['abstrak' => 'Abstrak', 'gambar_sampul' => 'Sampul', 'jdihn_gabungan' => 'Gabungan PDF untuk JDIHN'],
         'document_terkait' => ['document_terkait' => 'Dokumen terkait'],
         'dasar_hukum' => ['dokumen' => 'Dasar hukum'],

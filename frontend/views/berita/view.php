@@ -52,6 +52,13 @@ foreach ($social as $property => $value) {
         'trail' => [Yii::t('app', 'Berita') => ['/berita/index']],
     ]) ?>
     <?= Terjemahan::asli($model->judul) ?>
+    <div class="actions doc-actions">
+        <?= Html::a(
+            '<i class="bi bi-universal-access" aria-hidden="true"></i> ' . Yii::t('app', 'Unduh Braille (.brf)'),
+            ['/berita/braille', 'id' => $model->id],
+            ['class' => 'btn btn--small btn--braille', 'type' => 'text/plain', 'aria-label' => Yii::t('app', 'Unduh Braille (.brf)') . ' — ' . $model->judul]
+        ) ?>
+    </div>
     <div class="card prose">
         <?php if ($image): ?><?= LazyImage::img(GambarKecil::url($model->image, 1200), ['class' => 'cover', 'alt' => ''], false) ?><?php endif; ?>
         <?= Terjemahan::blok($model->isi) ?>

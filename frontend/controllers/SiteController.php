@@ -7,6 +7,7 @@ use Yii;
 use yii\helpers\Json;
 use yii\helpers\Url;
 use yii\web\Controller;
+use yii\web\NotFoundHttpException;
 use yii\web\Response;
 use yii\filters\VerbFilter;
 use backend\models\FrontendConfig;
@@ -15,6 +16,7 @@ use common\components\StatistikService;
 use common\models\MasterKepuasan;
 use common\models\SurveyKepuasan;
 use common\components\Agency;
+use common\components\BrailleBrf;
 use frontend\components\Beranda;
 use frontend\models\Berita;
 use frontend\models\SurveyKepuasanForm;
@@ -248,6 +250,46 @@ class SiteController extends Controller
     public function actionAksesibilitas()
     {
         return $this->render('aksesibilitas');
+    }
+
+    /** Whitelisted profile & contact pages as Indonesian Grade 1 Braille (.brf). */
+    public function actionBraille(string $halaman = '')
+    {
+        $peta = [
+            'profil' => [FrontendConfig::PROFIL, 'Profil'],
+            'visi' => [FrontendConfig::VISI, 'Visi'],
+            'misi' => [FrontendConfig::MISI, 'Misi'],
+            'tugas-fungsi' => [FrontendConfig::TUGAS, 'Tugas dan Fungsi'],
+            'pengelola' => [FrontendConfig::TIM_PENGELOLA, 'Tim Pengelola'],
+            'dasar-hukum' => [FrontendConfig::DASAR_HUKUM, 'Dasar Hukum'],
+            'sekilas-sejarah' => [FrontendConfig::SEJARAH, 'Sekilas Sejarah'],
+        ];
+        if ($halaman === 'kontak') {
+            $baris = array_filter([
+                FrontendConfig::text(FrontendConfig::UNIT) !== '' ? 'Unit pengelola: ' . FrontendConfig::text(FrontendConfig::UNIT) : null,
+                FrontendConfig::text(FrontendConfig::ALAMAT) !== '' ? 'Alamat: ' . FrontendConfig::text(FrontendConfig::ALAMAT) : null,
+                FrontendConfig::text(FrontendConfig::TELEPON) !== '' ? 'Telepon: ' . FrontendConfig::text(FrontendConfig::TELEPON) : null,
+                FrontendConfig::text(FrontendConfig::FAKS) !== '' ? 'Faks: ' . FrontendConfig::text(FrontendConfig::FAKS) : null,
+                FrontendConfig::text(FrontendConfig::EMAIL) !== '' ? 'Email: ' . FrontendConfig::text(FrontendConfig::EMAIL) : null,
+            ]);
+            if ($baris === []) {
+                throw new NotFoundHttpException(Yii::t('app', 'Halaman tidak ditemukan.'));
+            }
+            $brf = BrailleBrf::susun([Agency::portalName(), 'KONTAK JDIH (BRAILLE)'], implode("\n", $baris));
+
+            return BrailleBrf::kirim($brf, 'kontak-jdih.brf');
+        }
+        if (!isset($peta[$halaman])) {
+            throw new NotFoundHttpException(Yii::t('app', 'Halaman tidak ditemukan.'));
+        }
+        [$id, $judul] = $peta[$halaman];
+        $isi = FrontendConfig::value($id);
+        if ($isi === null) {
+            throw new NotFoundHttpException(Yii::t('app', 'Halaman tidak ditemukan.'));
+        }
+        $brf = BrailleBrf::susun([Agency::portalName(), strtoupper($judul) . ' (BRAILLE)'], BrailleBrf::dariHtml($isi));
+
+        return BrailleBrf::kirim($brf, "profil-{$halaman}.brf");
     }
 
     /** Shown by the service worker when a page cannot be loaded without a connection. */

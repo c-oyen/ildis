@@ -4,6 +4,7 @@ use backend\components\Berkas;
 use backend\components\KelengkapanReport;
 use backend\components\Ui;
 use backend\models\DataLampiran;
+use common\components\BrailleDokumen;
 use common\components\PdfGabung;
 use mdm\admin\components\Helper;
 use yii\helpers\Html;
@@ -153,4 +154,59 @@ $total = array_sum(array_column($isi, 'size'));
     <?php if (!$readonly): ?>
         <p class="doc-meta">Batas unggah: <?= Html::encode(Berkas::batas()) ?>.</p>
     <?php endif; ?>
+
+    <?php
+    $braille = BrailleDokumen::untukDokumen((int) $model->id);
+    $barisBraille = $braille['baris'] ?? null;
+    $brfSumberLabel = match ($braille['brf_sumber'] ?? null) {
+        'petugas' => ['Diunggah petugas', 'label-success'],
+        'pdf' => ['Otomatis · PDF', 'label-info'],
+        'ocr' => ['Otomatis · OCR', 'label-info'],
+        'meta' => ['Otomatis · Metadata', 'label-default'],
+        default => $model->is_publish ? ['Menunggu server', 'label-warning'] : ['Belum terbit', 'label-default'],
+    };
+    ?>
+    <section class="braille-admin" aria-label="Berkas Braille">
+        <div class="braille-admin__head">
+            <div>
+                <strong><i class="fa fa-universal-access" aria-hidden="true"></i> Berkas Braille (aksesibilitas)</strong>
+                <p class="doc-meta">Berkas .brf disiapkan otomatis untuk setiap dokumen terbit. Berkas Braille tidak dikirim ke JDIHN.</p>
+            </div>
+            <?php if ($can('unggah-braille')): ?>
+                <?= Html::a('<i class="fa fa-upload" aria-hidden="true"></i> Unggah berkas Braille', ["$route/unggah-braille", 'id' => $model->id], ['class' => 'btn btn-default btn-sm']) ?>
+            <?php endif; ?>
+        </div>
+        <dl class="braille-admin__rows">
+            <div>
+                <dt>Braille (.brf)</dt>
+                <dd>
+                    <span class="label <?= $brfSumberLabel[1] ?>"><?= $brfSumberLabel[0] ?></span>
+                    <?php if (!empty($braille['brf'])): ?>
+                        <?= Html::a(Html::encode($braille['brf']), ["$route/download", 'id' => $braille['brf']], ['target' => '_blank', 'rel' => 'noopener']) ?>
+                        <span class="doc-meta">(<?= $fmt->asShortSize((int) $braille['brf_size'], 1) ?>)</span>
+                    <?php endif; ?>
+                    <?php if (($braille['brf_sumber'] ?? null) === 'petugas' && $can('hapus-braille')): ?>
+                        <?= Ui::delete(["$route/hapus-braille", 'id' => $model->id, 'jenis' => 'brf'], 'Lepas berkas .brf petugas? Portal akan kembali memakai versi otomatis. Salinannya tetap tersimpan di Penyimpanan Berkas.') ?>
+                    <?php endif; ?>
+                    <?php if (!empty($barisBraille['galat'])): ?>
+                        <span class="doc-meta text-warning"><?= Html::encode($barisBraille['galat']) ?></span>
+                    <?php endif; ?>
+                </dd>
+            </div>
+            <div>
+                <dt>PDF Braille</dt>
+                <dd>
+                    <?php if (!empty($braille['pdf'])): ?>
+                        <?= Html::a(Html::encode($braille['pdf']), ["$route/download", 'id' => $braille['pdf']], ['target' => '_blank', 'rel' => 'noopener']) ?>
+                        <span class="doc-meta">(<?= $fmt->asShortSize((int) $braille['pdf_size'], 1) ?>)</span>
+                        <?php if ($can('hapus-braille')): ?>
+                            <?= Ui::delete(["$route/hapus-braille", 'id' => $model->id, 'jenis' => 'pdf'], 'Lepas PDF Braille dari dokumen ini? Salinannya tetap tersimpan di Penyimpanan Berkas.') ?>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <span class="doc-meta">Belum ada</span>
+                    <?php endif; ?>
+                </dd>
+            </div>
+        </dl>
+    </section>
 </div>

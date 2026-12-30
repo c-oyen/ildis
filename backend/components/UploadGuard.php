@@ -12,6 +12,8 @@ use yii\web\BadRequestHttpException;
  */
 class UploadGuard extends ActionFilter
 {
+    /** Maximum size accepted for a Braille Ready Format (.brf) ASCII text upload (10 MB) */
+    private const MAX_BRF_BYTES = 10485760;
     private const IMAGES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
     /** Office files are ZIP packages: extension => the part every real one holds (ODF: its "mimetype" entry) */
     private const OFFICE = [
@@ -43,7 +45,7 @@ class UploadGuard extends ActionFilter
                 }
                 if ($file !== '' && !self::matches($file, $names[$i])) {
                     Yii::warning("Rejected upload: {$names[$i]}", 'auth');
-                    throw new BadRequestHttpException("Berkas \"{$names[$i]}\" bukan PDF, gambar, atau dokumen Office yang valid, atau berisi makro. Kembali ke halaman sebelumnya dan pilih berkas lain.");
+                    throw new BadRequestHttpException("Berkas \"{$names[$i]}\" bukan PDF, gambar, dokumen Office, atau Braille (.brf) yang valid, atau berisi makro. Kembali ke halaman sebelumnya dan pilih berkas lain.");
                 }
             }
         }
@@ -57,6 +59,10 @@ class UploadGuard extends ActionFilter
         if ($extension === 'pdf') {
             // Some scanners write a few bytes before the signature; PDF readers accept 1024
             return str_contains((string) file_get_contents($file, false, null, 0, 1024), '%PDF-');
+        }
+
+        if ($extension === 'brf') {
+            return self::isBrf($file);
         }
 
         if (isset(self::OFFICE[$extension])) {
@@ -84,5 +90,46 @@ class UploadGuard extends ActionFilter
         $zip->close();
 
         return $ok;
+    }
+
+    /** Plain US-ASCII Braille (.brf) without NUL, binary/UTF-8 bytes, or PHP/HTML markup */
+    private static function isBrf(string $file): bool
+    {
+        if (!is_file($file) || !is_readable($file)) {
+            return false;
+        }
+        $size = @filesize($file);
+        if (!is_int($size) || $size <= 0 || $size > self::MAX_BRF_BYTES) {
+            return false;
+        }
+        $handle = @fopen($file, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+
+        $ok = true;
+        $readBytes = 0;
+        $tail = '';
+        while (!feof($handle)) {
+            $chunk = fread($handle, 65536);
+            if ($chunk === false) {
+                $ok = false;
+                break;
+            }
+            if ($chunk === '') {
+                break;
+            }
+            $readBytes += strlen($chunk);
+            if ($readBytes > self::MAX_BRF_BYTES
+                || preg_match('/[^\x09\x0A\x0C\x0D\x20-\x7E]/', $chunk) === 1
+                || preg_match('/<\?|<script|<html|<!doctype/i', $tail . $chunk) === 1) {
+                $ok = false;
+                break;
+            }
+            $tail = substr($tail . $chunk, -16);
+        }
+        fclose($handle);
+
+        return $ok && $readBytes > 0;
     }
 }

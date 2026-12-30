@@ -11,10 +11,11 @@ $lead = Yii::t('app', 'Komitmen kami agar setiap orang, termasuk penyandang disa
 $email = FrontendConfig::text(FrontendConfig::EMAIL);
 $phone = FrontendConfig::text(FrontendConfig::TELEPON);
 // Change when the page and the features are checked again
-$reviewed = '2026-12-24';
+$reviewed = '2026-12-30';
 
 $features = [
     ['bi-universal-access', Yii::t('app', 'Menu aksesibilitas'), Yii::t('app', 'Tombol bergambar orang di kanan atas setiap halaman: perbesar teks, kontras tinggi, mode abu-abu, sorot tautan, huruf mudah dibaca (jarak huruf dan baris lebih lebar, membantu pembaca disleksia), sorot fokus keyboard, hentikan animasi, kursor besar, dan atur ulang. Pilihan Anda disimpan di browser ini.')],
+    ['bi-file-earmark-text', Yii::t('app', 'Berkas Braille siap unduh (.brf dan PDF Braille)'), Yii::t('app', 'Semua dokumen hukum terbit (Peraturan, Dokumen Pembentukan PUU, Monografi, Artikel, Putusan), Berita, Infografis, Statistik, dan halaman Profil JDIH menyediakan berkas Braille (.brf) berstandar Pedoman Braille Indonesia untuk layar dan pencetak Braille, serta PDF Braille bila tersedia.')],
     ['bi-volume-up', Yii::t('app', 'Peraturan dengan suara'), Yii::t('app', 'Tombol "Dengarkan" di halaman setiap dokumen membacakan judul dan rinciannya, dan "Bacakan halaman" di menu aksesibilitas membacakan isi halaman mana pun. Suara berasal dari perangkat Anda; bahasa Indonesia dipakai bila tersedia.')],
     ['bi-person-video3', Yii::t('app', 'Pembaca layar'), Yii::t('app', 'Halaman disusun dengan judul berurutan, landmark, label pada setiap kolom formulir, nama pada setiap tombol ikon, keterangan tabel, dan penanda bahasa, sehingga dapat dibaca pembaca layar seperti NVDA, JAWS, TalkBack, atau VoiceOver.')],
     ['bi-keyboard', Yii::t('app', 'Navigasi dengan keyboard'), Yii::t('app', 'Semua menu dan tombol dapat dipakai dengan Tab, Enter, dan Spasi. Tautan "Langsung ke isi" melewati menu, fokus selalu terlihat, dan Esc menutup menu yang terbuka.')],
@@ -26,7 +27,7 @@ $features = [
 $limits = [
     Yii::t('app', 'Sebagian berkas PDF lama adalah hasil pindaian tanpa lapisan teks, sehingga belum dapat dibaca pembaca layar. Kami dapat menyiapkan versi teksnya atas permintaan.'),
     Yii::t('app', 'Video bahasa isyarat (BISINDO atau SIBI) belum tersedia.'),
-    Yii::t('app', 'Berkas braille siap unduh belum tersedia.'),
+    Yii::t('app', 'Sebagian berkas Braille (.brf) otomatis berasal dari pembacaan pindaian (OCR) atau ringkasan metadata (untuk PDF di atas 300 halaman/tidak terbaca) sehingga dapat mengandung kekeliruan ketik; teks resmi tetap salinan PDF, dan Anda dapat meminta salinan terverifikasi melalui kontak kami.'),
     Yii::t('app', 'Kualitas suara pada fitur bacakan bergantung pada suara yang terpasang di perangkat Anda.'),
     Yii::t('app', 'Pratinjau PDF di dalam halaman tidak tampil di sebagian ponsel; gunakan tombol unduh.'),
     Yii::t('app', 'Teks resmi dokumen hukum tersedia dalam bahasa Indonesia.'),

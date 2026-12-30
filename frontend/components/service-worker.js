@@ -29,7 +29,7 @@ self.addEventListener('fetch', function (event) {
     var url = new URL(request.url);
     // Only GET on this site; the admin, document files and downloads go straight to the network
     if (request.method !== 'GET' || url.origin !== self.location.origin
-        || under(url, ['administrasi', 'common/dokumen/', 'dokumen/download'])) {
+        || under(url, ['administrasi', 'common/dokumen/', 'dokumen/download', 'berita/braille', 'infografis/braille', 'statistik/braille', 'site/braille'])) {
         return;
     }
     if (request.mode === 'navigate') {

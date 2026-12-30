@@ -3,6 +3,9 @@
 namespace frontend\controllers;
 
 use Yii;
+use common\components\Agency;
+use common\components\BrailleBrf;
+use common\components\DateHelper;
 use frontend\models\Berita;
 use frontend\models\search\BeritaSearch;
 use yii\web\Controller;
@@ -73,6 +76,25 @@ class BeritaController extends Controller
             'dataProvider' => $dataProvider,
             'model2' => $searchModel
         ]);
+    }
+
+    /** Downloads a published news article as Indonesian Grade 1 Braille (.brf). */
+    public function actionBraille($id)
+    {
+        $model = $this->findModel($id);
+        if ($model->status !== null && (int) $model->status === 0) {
+            throw new NotFoundHttpException(Yii::t('app', 'Berita tidak ditemukan atau belum dipublikasikan.'));
+        }
+        $header = array_filter([
+            Agency::portalName(),
+            'BERITA JDIH (BRAILLE)',
+            '',
+            'Judul: ' . html_entity_decode((string) $model->judul, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            $model->tanggal ? 'Tanggal: ' . DateHelper::formatIndonesian(substr((string) $model->tanggal, 0, 10)) : null,
+        ], static fn ($v) => $v !== null);
+        $brf = BrailleBrf::susun($header, BrailleBrf::dariHtml((string) $model->isi));
+
+        return BrailleBrf::kirim($brf, "berita-{$model->id}.brf");
     }
 
     protected function findModel($id)

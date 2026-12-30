@@ -22,10 +22,30 @@ $semua = array_merge(...array_values($grup));
 $posisi = array_search($route, array_column($semua, 1), true);
 $lanjut = $posisi === false ? null : $semua[$posisi + 1] ?? null;
 $unit = FrontendConfig::text(FrontendConfig::UNIT);
+$brailleSlugs = [
+    '/site/profil' => 'profil',
+    '/site/visi' => 'visi',
+    '/site/misi' => 'misi',
+    '/site/tugas-fungsi' => 'tugas-fungsi',
+    '/site/pengelola' => 'pengelola',
+    '/site/dasar-hukum' => 'dasar-hukum',
+    '/site/sekilas-sejarah' => 'sekilas-sejarah',
+    '/site/kontak' => 'kontak',
+];
+$brailleSlug = $brailleSlugs[$route] ?? null;
 $this->registerMetaTag(['name' => 'description', 'content' => $lead ?? $this->title], 'description');
 ?>
 <div class="container page">
     <?= $this->render('/layouts/_page-header', ['title' => $this->title, 'lead' => $lead ?? null]) ?>
+    <?php if ($brailleSlug !== null): ?>
+        <div class="actions doc-actions">
+            <?= Html::a(
+                '<i class="bi bi-universal-access" aria-hidden="true"></i> ' . Yii::t('app', 'Unduh Braille (.brf)'),
+                ['/site/braille', 'halaman' => $brailleSlug],
+                ['class' => 'btn btn--small btn--braille', 'type' => 'text/plain', 'aria-label' => Yii::t('app', 'Unduh Braille (.brf)') . ' — ' . $this->title]
+            ) ?>
+        </div>
+    <?php endif; ?>
     <div class="tentang">
         <nav class="tentang__nav" aria-label="<?= Yii::t('app', 'Halaman Tentang JDIH') ?>">
             <?php foreach (array_filter($grup) as $nama => $halaman): ?>

@@ -5,10 +5,12 @@ namespace backend\components;
 use backend\models\DataLampiran;
 use backend\models\DokumenJdih;
 use backend\models\LogPustakawan;
+use backend\web\components\FileHelper;
 use common\components\DateHelper;
 use Yii;
 use yii\helpers\Html;
 use yii\helpers\Inflector;
+use yii\web\BadRequestHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\UploadedFile;
 
@@ -132,6 +134,71 @@ trait BerkasActions
         Berkas::satuPdf($dokumen->id);
         $this->logBerkas($dokumen->id, 'Satu PDF JDIHN', 'kembali mengirim satu PDF ke JDIHN');
         Yii::$app->session->setFlash('success', 'JDIHN kembali menerima satu PDF: yang bertanda Dikirim ke JDIHN.');
+
+        return $this->redirect(['view', 'id' => $dokumen->id]);
+    }
+
+    /** Single-button upload for a staff-prepared Braille PDF or verified .brf (never sent to JDIHN). */
+    public function actionUnggahBraille($id)
+    {
+        $dokumen = DokumenJdih::findOne((int) $id) ?? throw new NotFoundHttpException('Dokumen tidak ditemukan.');
+        $galat = null;
+        if (Yii::$app->request->isPost) {
+            $upload = UploadedFile::getInstanceByName('berkas_braille');
+            if ($upload === null) {
+                $galat = 'Pilih berkas PDF Braille atau .brf terlebih dahulu.';
+            } else {
+                $ext = strtolower(pathinfo($upload->name, PATHINFO_EXTENSION));
+                if (!in_array($ext, ['pdf', 'brf'], true)) {
+                    $galat = 'Hanya berkas PDF Braille (.pdf) atau Braille siap cetak (.brf) yang diterima.';
+                } else {
+                    $nama = FileHelper::sanitizeFilename($upload->name, ['pdf', 'brf']);
+                    if (!$upload->saveAs(Yii::getAlias('@common/dokumen/') . $nama)) {
+                        $galat = 'Berkas Braille gagal disimpan. Coba lagi; bila tetap gagal, hubungi pengelola server.';
+                    } else {
+                        $kolom = $ext === 'pdf' ? 'berkas_pdf' : 'berkas_brf';
+                        $sekarang = date('Y-m-d H:i:s');
+                        $uid = Yii::$app->user->id ? (int) Yii::$app->user->id : null;
+                        Yii::$app->db->createCommand()->upsert('{{%dokumen_braille}}', [
+                            'id_dokumen' => (int) $dokumen->id,
+                            'sumber' => '',
+                            'sidik_meta' => '',
+                            'berkas_otomatis' => '',
+                            'sumber_teks' => '',
+                            'berkas_brf' => $kolom === 'berkas_brf' ? $nama : '',
+                            'berkas_pdf' => $kolom === 'berkas_pdf' ? $nama : '',
+                            'diunggah_oleh' => $uid,
+                            'diunggah_pada' => $sekarang,
+                        ], [
+                            $kolom => $nama,
+                            'diunggah_oleh' => $uid,
+                            'diunggah_pada' => $sekarang,
+                        ])->execute();
+                        $label = $ext === 'pdf' ? 'PDF Braille' : 'berkas .brf terverifikasi';
+                        $this->logBerkas((int) $dokumen->id, 'Unggah Braille', "mengunggah $label ($nama)");
+                        Yii::$app->session->setFlash('success', ucfirst($label) . ' berhasil disimpan.');
+
+                        return $this->redirect(['view', 'id' => $dokumen->id]);
+                    }
+                }
+            }
+        }
+
+        return $this->render('/document/braille', ['dokumen' => $dokumen, 'galat' => $galat]);
+    }
+
+    /** POST only (PostOnly): detaches a staff-uploaded Braille PDF or verified .brf. */
+    public function actionHapusBraille($id, string $jenis)
+    {
+        if (!in_array($jenis, ['pdf', 'brf'], true)) {
+            throw new BadRequestHttpException('Jenis berkas Braille tidak valid.');
+        }
+        $dokumen = DokumenJdih::findOne((int) $id) ?? throw new NotFoundHttpException('Dokumen tidak ditemukan.');
+        $kolom = $jenis === 'pdf' ? 'berkas_pdf' : 'berkas_brf';
+        Yii::$app->db->createCommand()->update('{{%dokumen_braille}}', [$kolom => ''], ['id_dokumen' => (int) $dokumen->id])->execute();
+        $label = $jenis === 'pdf' ? 'PDF Braille' : 'berkas .brf petugas';
+        $this->logBerkas((int) $dokumen->id, 'Hapus Braille', "melepas $label");
+        Yii::$app->session->setFlash('success', ucfirst($label) . ' dilepas dari dokumen.');
 
         return $this->redirect(['view', 'id' => $dokumen->id]);
     }

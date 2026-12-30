@@ -1197,6 +1197,7 @@ a.kv-sort-link .kv-sort-icon, a.asc .kv-sort-icon, a.desc .kv-sort-icon { displa
 .fa-th-list::before { content: "\f478"; }
 .fa-trash::before, .fa-trash-o::before, .glyphicon-trash::before { content: "\f78b"; }
 .fa-unlock::before { content: "\f52f"; }
+.fa-universal-access::before { content: "\f826"; }
 .fa-user::before { content: "\f4e1"; }
 .fa-user-o::before { content: "\f4d7"; }
 .fa-users::before { content: "\f4d0"; }
@@ -1207,3 +1208,13 @@ a.kv-sort-link .kv-sort-icon, a.asc .kv-sort-icon, a.desc .kv-sort-icon { displa
 .glyphicon-resize-full::before { content: "\f14a"; }
 .glyphicon-resize-small::before { content: "\f149"; }
 .glyphicon-zoom-in::before { content: "\f62c"; }
+
+/* Compact Braille accessibility panel inside the document Berkas tab */
+.braille-admin { background: var(--muted); border: 1px solid var(--border); border-radius: 10px; margin-top: 16px; padding: 12px 16px; }
+.braille-admin__head { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; margin-bottom: 10px; }
+.braille-admin__head .doc-meta { margin: 2px 0 0; }
+.braille-admin__rows { display: grid; gap: 8px; margin: 0; }
+.braille-admin__rows > div { align-items: center; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.braille-admin__rows dt { color: var(--muted-foreground); font-weight: 600; margin: 0; min-width: 110px; }
+.braille-admin__rows dd { align-items: center; display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; }
+.braille-admin__rows dd a { overflow-wrap: anywhere; }

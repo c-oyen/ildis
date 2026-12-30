@@ -40,7 +40,19 @@ class VisitorCounter extends Component implements BootstrapInterface
         }
 
         return strpos($path, 'dokumen/download') === 0
-            || in_array($path, ['manifest.webmanifest', 'sitemap.xml', 'statistik/unduh', 'dokumen/saran', 'peraturan.atom', 'sw.js', 'offline'], true); // fetched by software, not read by people
+            || in_array($path, [
+                'manifest.webmanifest',
+                'sitemap.xml',
+                'statistik/unduh',
+                'dokumen/saran',
+                'peraturan.atom',
+                'sw.js',
+                'offline',
+                'berita/braille',
+                'infografis/braille',
+                'statistik/braille',
+                'site/braille',
+            ], true); // fetched by software or file downloads, not page views
     }
 
     public function generateFingerprint($ip, $userAgent)

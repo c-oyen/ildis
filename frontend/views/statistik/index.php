@@ -108,6 +108,7 @@ $visitorSeries = static fn (array $rows) => [
 $thisMonth = $visitors['bulanan'][date('Y-m-01')] ?? ['situs' => 0, 'dokumen' => 0];
 
 $csv = Url::to(['/statistik/unduh'] + $query, true);
+$brfUrl = Url::to(['/statistik/braille'] + $query, true);
 ?>
 <?= Html::script(Json::htmlEncode([
     '@context' => 'https://schema.org',
@@ -177,7 +178,10 @@ $csv = Url::to(['/statistik/unduh'] + $query, true);
                 <?= $scope ? Yii::t('app', 'Menampilkan: {scope}', ['scope' => Html::encode(implode(' · ', $scope))]) : Yii::t('app', 'Menampilkan semua dokumen yang dipublikasikan.') ?>
                 <span class="muted"><?= Yii::t('app', 'Data dokumen terakhir diubah {date}. Angka dihitung ulang paling lama setiap 10 menit.', ['date' => $updated]) ?></span>
             </p>
-            <a class="btn btn--small" href="<?= Html::encode($csv) ?>" download><i class="bi bi-filetype-csv" aria-hidden="true"></i> <?= Yii::t('app', 'Unduh data (CSV)') ?></a>
+            <div class="actions viz-scope__actions">
+                <a class="btn btn--small" href="<?= Html::encode($csv) ?>" download><i class="bi bi-filetype-csv" aria-hidden="true"></i> <?= Yii::t('app', 'Unduh data (CSV)') ?></a>
+                <a class="btn btn--small btn--braille" href="<?= Html::encode($brfUrl) ?>" type="text/plain" download><i class="bi bi-universal-access" aria-hidden="true"></i> <?= Yii::t('app', 'Unduh Braille (.brf)') ?></a>
+            </div>
         </div>
 
         <section class="tiles" aria-label="<?= Yii::t('app', 'Ringkasan dokumen') ?>">

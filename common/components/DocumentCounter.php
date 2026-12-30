@@ -69,7 +69,24 @@ class DocumentCounter
 
         // Its machine-translated PDF (php yii terjemah/berkas)
         try {
-            return (new Query())->from('{{%terjemahan_berkas}}')->where(['id_dokumen' => $documentId, 'berkas' => $filename])->exists();
+            if ((new Query())->from('{{%terjemahan_berkas}}')->where(['id_dokumen' => $documentId, 'berkas' => $filename])->exists()) {
+                return true;
+            }
+        } catch (\yii\db\Exception) {
+            // Table may not exist yet before migration
+        }
+
+        // Its Braille files (auto-generated .brf, staff .brf, or staff Braille PDF)
+        try {
+            return (new Query())
+                ->from('{{%dokumen_braille}}')
+                ->where(['id_dokumen' => $documentId])
+                ->andWhere(['or',
+                    ['berkas_otomatis' => $filename],
+                    ['berkas_brf' => $filename],
+                    ['berkas_pdf' => $filename],
+                ])
+                ->exists();
         } catch (\yii\db\Exception) {
             return false;
         }

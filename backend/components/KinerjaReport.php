@@ -282,7 +282,7 @@ class KinerjaReport
                 'partisipasi publik atas rancangan',
             ])) . '.', false],
             'disabilitas' => ['Layanan informasi hukum bagi penyandang disabilitas', 2, 2,
-                'Menu aksesibilitas (teks besar, kontras, garis bawah tautan), bacakan halaman (suara), dan dukungan pembaca layar.', false],
+                'Menu aksesibilitas (teks besar, kontras, garis bawah tautan), bacakan halaman (suara), dukungan pembaca layar, dan unduhan berkas Braille (.brf & PDF Braille).', false],
         ] + array_slice($v4, 2);
 
         $variabel = [

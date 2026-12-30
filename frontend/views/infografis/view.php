@@ -60,6 +60,12 @@ foreach (['og:title' => $model->judul, 'og:description' => $summary, 'og:type' =
                     $image,
                     ['download' => $model->gambar]
                 ) ?></li>
+                <li><?= Html::a(
+                    '<span class="braille-pill" aria-hidden="true">BRF</span> <span>' . Yii::t('app', 'Unduh Braille (.brf)')
+                    . '<br><small class="muted">' . Yii::t('app', 'Untuk layar atau pencetak Braille') . '</small></span>',
+                    ['/infografis/braille', 'id' => $model->id],
+                    ['type' => 'text/plain', 'aria-label' => Yii::t('app', 'Unduh Braille (.brf)') . ' — ' . $model->judul]
+                ) ?></li>
             </ul>
         </aside>
     </div>
