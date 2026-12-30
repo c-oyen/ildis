@@ -50,7 +50,10 @@ class DocumentCounter
 
     public static function recordDownload(int $documentId): void
     {
-        if (VisitorCounter::isAutomatedRequest()) {
+        if (VisitorCounter::isAutomatedRequest(false)) {
+            return;
+        }
+        if (Yii::$app instanceof \yii\web\Application && self::isPartialRangeHeader((string) Yii::$app->request->headers->get('Range', ''))) {
             return;
         }
 
@@ -60,6 +63,20 @@ class DocumentCounter
                 ['id' => $documentId]
             );
         }
+    }
+
+    /**
+     * True for bounded or non-zero byte-range requests (such as 4 KB bot probes "bytes=0-4095" or PDF viewer chunks).
+     * Full downloads (empty Range or "bytes=0-") still count normally.
+     */
+    public static function isPartialRangeHeader(string $range): bool
+    {
+        $range = strtolower(trim($range));
+        if ($range === '' || $range === 'bytes=0-') {
+            return false;
+        }
+
+        return str_starts_with($range, 'bytes=');
     }
 
     /** Deduplicates document view/download counter bumps per visitor for 1 hour so refreshes don't inflate counts. */

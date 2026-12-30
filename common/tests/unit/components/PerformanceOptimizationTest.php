@@ -103,6 +103,70 @@ class PerformanceOptimizationTest extends Unit
         $this->assertTrue($counter->skips($botApp));
         $this->assertTrue($counter->skips($headApp));
         $this->assertFalse($counter->skips($humanApp));
+
+        // Fetch Metadata, prefetch, POST, and spoofed HTTPS Chrome/Firefox checks
+        $makeReq = static function (array $headers, string $method = 'GET', string $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/159.0.0.0 Safari/537.36', bool $https = true) {
+            return (object) [
+                'request' => new class ($headers, $method, $ua, $https) {
+                    public string $pathInfo = 'dokumen/peraturan';
+                    public bool $isAjax = false;
+                    public string $userAgent;
+                    public bool $isSecureConnection;
+                    public object $headers;
+                    private string $method;
+                    public function __construct(array $h, string $m, string $ua, bool $https)
+                    {
+                        $this->method = $m;
+                        $this->userAgent = $ua;
+                        $this->isSecureConnection = $https;
+                        $map = array_change_key_case($h, CASE_LOWER);
+                        $this->headers = new class ($map) {
+                            private array $map;
+                            public function __construct(array $m) { $this->map = $m; }
+                            public function get(string $name, $default = null) { return $this->map[strtolower($name)] ?? $default; }
+                        };
+                    }
+                    public function getMethod(): string { return $this->method; }
+                },
+            ];
+        };
+
+        // Genuine HTTPS Chrome navigation -> counted
+        $this->assertFalse($counter->skips($makeReq([
+            'Accept' => 'text/html,application/xhtml+xml',
+            'Accept-Language' => 'id-ID,id;q=0.9',
+            'Sec-Fetch-Mode' => 'navigate',
+            'Sec-Fetch-Dest' => 'document',
+        ])));
+        // Spoofed HTTPS Chrome missing Sec-Fetch-Mode / Accept-Language -> skipped
+        $this->assertTrue($counter->skips($makeReq(['Accept' => 'text/html'])));
+        // Prefetch / prerender -> skipped
+        $this->assertTrue($counter->skips($makeReq([
+            'Accept' => 'text/html',
+            'Accept-Language' => 'id-ID',
+            'Sec-Fetch-Mode' => 'navigate',
+            'Sec-Fetch-Dest' => 'document',
+            'Sec-Purpose' => 'prefetch',
+        ])));
+        // Non-document fetch (cors / empty) -> skipped
+        $this->assertTrue($counter->skips($makeReq([
+            'Accept' => 'text/html',
+            'Accept-Language' => 'id-ID',
+            'Sec-Fetch-Mode' => 'cors',
+            'Sec-Fetch-Dest' => 'empty',
+        ])));
+        // Non-GET page view (POST) -> skipped
+        $this->assertTrue($counter->skips($makeReq([
+            'Accept' => 'text/html',
+            'Accept-Language' => 'id-ID',
+            'Sec-Fetch-Mode' => 'navigate',
+            'Sec-Fetch-Dest' => 'document',
+        ], 'POST')));
+        // Partial byte-range probes (e.g. HTTP 206 4100) do not inflate download counts
+        $this->assertTrue(\common\components\DocumentCounter::isPartialRangeHeader('bytes=0-4095'));
+        $this->assertTrue(\common\components\DocumentCounter::isPartialRangeHeader('bytes=65536-131071'));
+        $this->assertFalse(\common\components\DocumentCounter::isPartialRangeHeader(''));
+        $this->assertFalse(\common\components\DocumentCounter::isPartialRangeHeader('bytes=0-'));
     }
 
     public function testFrontendConfigUsesCacheAndInvalidatesOnForget(): void

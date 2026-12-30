@@ -55,18 +55,83 @@ class VisitorCounter extends Component implements BootstrapInterface
         return preg_match(self::BOT_PATTERN, $ua) === 1;
     }
 
-    /** True when the current HTTP request is automated (bot, HEAD, or AJAX) and should not increment counters. */
-    public static function isAutomatedRequest(): bool
+    /** True when the current HTTP request is automated (bot, prefetch, non-GET page view, or spoofed browser) and should not increment counters. */
+    public static function isAutomatedRequest(bool $forPageView = true): bool
     {
         if (!Yii::$app instanceof \yii\web\Application) {
             return false;
         }
-        $request = Yii::$app->request;
-        if ($request->isAjax || $request->getMethod() === 'HEAD') {
+
+        return self::isNonHumanHttpRequest(Yii::$app->request, $forPageView);
+    }
+
+    /**
+     * Checks whether an HTTP request object looks automated (bot UA, AJAX, HEAD/non-GET page view,
+     * browser prefetch/prerender, non-document Fetch Metadata, or an HTTPS scraper spoofing modern Chrome/Firefox).
+     */
+    public static function isNonHumanHttpRequest($request, bool $forPageView = true): bool
+    {
+        if (!empty($request->isAjax)) {
+            return true;
+        }
+        if (method_exists($request, 'getMethod')) {
+            $method = strtoupper((string) $request->getMethod());
+            if ($method === 'HEAD' || $method === 'OPTIONS') {
+                return true;
+            }
+            if ($forPageView && $method !== 'GET') {
+                return true;
+            }
+        }
+        $ua = '';
+        if ($request instanceof \yii\web\Request || property_exists($request, 'userAgent')) {
+            $ua = (string) $request->userAgent;
+            if (self::isBot($ua)) {
+                return true;
+            }
+        }
+
+        $headers = null;
+        if ($request instanceof \yii\web\Request) {
+            $headers = $request->getHeaders();
+        } elseif (is_object($request) && property_exists($request, 'headers') && is_object($request->headers) && method_exists($request->headers, 'get')) {
+            $headers = $request->headers;
+        }
+        if ($headers === null) {
+            return false;
+        }
+
+        $purpose = strtolower((string) $headers->get('Sec-Purpose', '') . ' ' . (string) $headers->get('Purpose', '') . ' ' . (string) $headers->get('X-Moz', ''));
+        if (str_contains($purpose, 'prefetch') || str_contains($purpose, 'prerender')) {
             return true;
         }
 
-        return self::isBot($request->userAgent);
+        if ($forPageView) {
+            $fetchMode = strtolower(trim((string) $headers->get('Sec-Fetch-Mode', '')));
+            if ($fetchMode !== '' && $fetchMode !== 'navigate') {
+                return true;
+            }
+            $fetchDest = strtolower(trim((string) $headers->get('Sec-Fetch-Dest', '')));
+            if ($fetchDest !== '' && $fetchDest !== 'document') {
+                return true;
+            }
+            $accept = strtolower(trim((string) $headers->get('Accept', '')));
+            if ($accept !== '' && !str_contains($accept, 'text/html') && !str_contains($accept, 'application/xhtml+xml') && !str_contains($accept, '*/*')) {
+                return true;
+            }
+
+            // Over HTTPS, real Chrome/Edge >= 90 and Firefox >= 90 always send Accept-Language and Sec-Fetch-Mode.
+            $isHttps = strtolower((string) $headers->get('X-Forwarded-Proto', '')) === 'https'
+                || ($request instanceof \yii\web\Request && $request->getIsSecureConnection())
+                || (is_object($request) && property_exists($request, 'isSecureConnection') && !empty($request->isSecureConnection));
+            if ($isHttps && preg_match('/(?:Chrome|Firefox)\/(?:9\d|1\d{2,})\./i', $ua) === 1) {
+                if (trim((string) $headers->get('Accept-Language', '')) === '' || $fetchMode === '') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -84,16 +149,8 @@ class VisitorCounter extends Component implements BootstrapInterface
     protected function shouldSkipBootstrapTracking($app): bool
     {
         $request = $app->request;
-        if (!empty($request->isAjax)) {
+        if (self::isNonHumanHttpRequest($request, true)) {
             return true;
-        }
-        if (method_exists($request, 'getMethod') && $request->getMethod() === 'HEAD') {
-            return true;
-        }
-        if ($request instanceof \yii\web\Request || property_exists($request, 'userAgent')) {
-            if (self::isBot($request->userAgent)) {
-                return true;
-            }
         }
         $path = $request->pathInfo;
         if ($path === '') {
