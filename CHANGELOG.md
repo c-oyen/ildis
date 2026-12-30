@@ -1,3 +1,9 @@
+## [5.5.0](https://github.com/c-oyen/ildis/compare/v5.4.0...v5.5.0) (2026-12-30)
+
+### Features
+
+* **braille:** sediakan berkas Braille untuk seluruh data publik ([079154e](https://github.com/c-oyen/ildis/commit/079154e02f116c7fad2054c66cf1cb0705f653ed))
+
 ## [5.4.0](https://github.com/c-oyen/ildis/compare/v5.3.0...v5.4.0) (2026-12-24)
 
 ### Features
