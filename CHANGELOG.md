@@ -1,3 +1,9 @@
+## [5.6.1](https://github.com/c-oyen/ildis/compare/v5.6.0...v5.6.1) (2026-12-30)
+
+### Bug Fixes
+
+* **keamanan:** tutup celah tulis berkas gridview/export pada portal publik ([390dd9e](https://github.com/c-oyen/ildis/commit/390dd9efd6027c4b251ea56b3a04f51f5316a4c4))
+
 ## [5.6.0](https://github.com/c-oyen/ildis/compare/v5.5.1...v5.6.0) (2026-12-30)
 
 ### Features
