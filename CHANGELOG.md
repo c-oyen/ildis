@@ -1,3 +1,9 @@
+## [5.6.0](https://github.com/c-oyen/ildis/compare/v5.5.1...v5.6.0) (2026-12-30)
+
+### Features
+
+* **kinerja:** optimalkan unduhan, kunjungan, sesi publik, dan cache ([4cb0267](https://github.com/c-oyen/ildis/commit/4cb026719cd9f9fc4e1c3d340cb8b9b4ec44680c))
+
 ## [5.5.1](https://github.com/c-oyen/ildis/compare/v5.5.0...v5.5.1) (2026-12-30)
 
 ### Bug Fixes
