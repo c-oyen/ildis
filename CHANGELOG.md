@@ -1,3 +1,13 @@
+## [5.7.0](https://github.com/c-oyen/ildis/compare/v5.6.1...v5.7.0) (2026-12-30)
+
+### Features
+
+* **statistik:** perbarui antarmuka dan metrik halaman statistik publik ([352f65c](https://github.com/c-oyen/ildis/commit/352f65ca5b98c149360486dc1558266110191cb6))
+
+### Bug Fixes
+
+* **statistik:** saring bot penghitung dokumen dan tambah pembersih data bot ([33647b6](https://github.com/c-oyen/ildis/commit/33647b64dcba80aeb6b01200db4b67d8a48995d9))
+
 ## [5.6.1](https://github.com/c-oyen/ildis/compare/v5.6.0...v5.6.1) (2026-12-30)
 
 ### Bug Fixes
