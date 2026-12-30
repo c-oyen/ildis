@@ -4,15 +4,29 @@ namespace console\controllers;
 use Yii;
 use yii\console\Controller;
 use yii\db\Query;
+use common\components\VisitorCounter;
 use common\models\VisitorStats;
 
 /**
- * Rebuilds visitor_stats from visitor_log.
+ * Rebuilds, prunes, and cleans bot traffic from visitor_log / visitor_stats.
  *
- * Usage: php yii visitor/aggregate [--days=7]
+ * Usage:
+ *   php yii visitor/aggregate [--days=7]
+ *   php yii visitor/prune [days=90]
+ *   php yii visitor/clean-bots [--dry-run=1] [--max-daily-hits=50] [--access-log=/var/log/nginx/access.log]
  */
 class VisitorController extends Controller
 {
+    public bool $dryRun = false;
+    public int $maxDailyHits = 50;
+    public string $accessLog = '';
+
+    public function options($actionID)
+    {
+        return array_merge(parent::options($actionID), $actionID === 'clean-bots'
+            ? ['dryRun', 'maxDailyHits', 'accessLog']
+            : []);
+    }
     public function actionAggregate($days = 7)
     {
         $this->acquireLock();
@@ -92,6 +106,225 @@ class VisitorController extends Controller
         }
 
         return 0;
+    }
+
+    /**
+     * Surgically removes bot, crawler, exploit, and error rows from visitor_log while keeping
+     * genuine human visits intact, then rebuilds visitor_stats from the cleaned log.
+     *
+     * Examples:
+     *   php yii visitor/clean-bots --dry-run=1 --access-log=/var/log/nginx/access.log
+     *   php yii visitor/clean-bots --access-log=/var/log/nginx/access.log
+     */
+    public function actionCleanBots(): int
+    {
+        $db = Yii::$app->db;
+        $this->acquireLock();
+        try {
+            $beforeRows = (int) (new Query())->from('{{%visitor_log}}')->count();
+            $beforeDaily = (new Query())
+                ->select(['visit_date', 'hits' => 'COUNT(*)', 'uniques' => 'COUNT(DISTINCT CASE WHEN document_id IS NULL THEN visitor_fingerprint END)'])
+                ->from('{{%visitor_log}}')
+                ->groupBy('visit_date')
+                ->orderBy(['visit_date' => SORT_ASC])
+                ->indexBy('visit_date')
+                ->all();
+
+            // 1) Non-page, exploit, and download URLs that should never count as human page views
+            $badUrlPatterns = [
+                '%gridview/%', '%.php%', '%wp-login%', '%wp-admin%', '%wp-content%', '%xmlrpc%',
+                '%dokumen/download%', '%/braille%', '%sitemap.xml%', '%peraturan.atom%',
+                '%sw.js%', '%manifest.webmanifest%', '%robots.txt%',
+            ];
+            $urlOr = ['or'];
+            foreach ($badUrlPatterns as $pat) {
+                $urlOr[] = ['like', 'page_url', $pat, false];
+            }
+            $badUrlCount = (int) (new Query())->from('{{%visitor_log}}')->where($urlOr)->count();
+
+            // 2) Exact bot/error fingerprints extracted from Nginx access log(s), if supplied
+            $logBotPairs = []; // "visit_date|fingerprint" => true
+            $logFilesRead = 0;
+            if ($this->accessLog !== '') {
+                $feKey = (string) getenv('COOKIE_VALIDATION_KEY_FE');
+                if ($feKey === '') {
+                    $this->stderr("Peringatan: COOKIE_VALIDATION_KEY_FE kosong, pencocokan log Nginx dilewati.\n");
+                } else {
+                    foreach (array_filter(array_map('trim', explode(',', $this->accessLog))) as $pattern) {
+                        $files = glob($pattern) ?: (is_file($pattern) ? [$pattern] : []);
+                        foreach ($files as $file) {
+                            $logFilesRead++;
+                            $this->collectBotFingerprintsFromLog($file, $feKey, $logBotPairs);
+                        }
+                    }
+                }
+            }
+
+            // 3) High-velocity single-fingerprint crawlers (>= maxDailyHits site page hits in one day)
+            $crawlerPairs = [];
+            if ($this->maxDailyHits > 0) {
+                $rows = (new Query())
+                    ->select(['visit_date', 'visitor_fingerprint'])
+                    ->from('{{%visitor_log}}')
+                    ->where(['document_id' => null])
+                    ->andWhere(['not', $urlOr])
+                    ->groupBy(['visit_date', 'visitor_fingerprint'])
+                    ->having(['>=', 'COUNT(*)', $this->maxDailyHits])
+                    ->all();
+                foreach ($rows as $row) {
+                    $crawlerPairs[$row['visit_date'] . '|' . $row['visitor_fingerprint']] = true;
+                }
+            }
+
+            // Build per-date fingerprint sets for fast SQL deletion/counting
+            $byDate = [];
+            foreach (array_keys($logBotPairs + $crawlerPairs) as $pair) {
+                [$d, $fp] = explode('|', $pair, 2);
+                $byDate[$d][$fp] = true;
+            }
+
+            // Dry-run report without modifying any table
+            if ($this->dryRun) {
+                $matchedFpRows = 0;
+                $perDateRemoved = [];
+                foreach ($byDate as $date => $fps) {
+                    $c = 0;
+                    foreach (array_chunk(array_keys($fps), 500) as $chunk) {
+                        $c += (int) (new Query())->from('{{%visitor_log}}')
+                            ->where(['visit_date' => $date, 'visitor_fingerprint' => $chunk])
+                            ->count();
+                    }
+                    $matchedFpRows += $c;
+                    $perDateRemoved[$date] = $c;
+                }
+                $this->stdout("[visitor] DRY-RUN (tidak ada data diubah):\n");
+                $this->stdout("  Total baris visitor_log saat ini    : {$beforeRows}\n");
+                $this->stdout("  Baris URL non-halaman / probe       : {$badUrlCount}\n");
+                $this->stdout("  Berkas log Nginx dibaca             : {$logFilesRead} (" . count($logBotPairs) . " sidik bot/galat)\n");
+                $this->stdout("  Crawler frekuensi tinggi (>={$this->maxDailyHits}/hr) : " . count($crawlerPairs) . " pasangan sidik/hari\n");
+                $this->stdout("  Total baris cocok sidik bot/crawler : {$matchedFpRows}\n");
+                foreach ($beforeDaily as $date => $info) {
+                    $rem = $perDateRemoved[$date] ?? 0;
+                    $this->stdout(sprintf("  %s : %6d baris (%5d unik situs) | cocok hapus ~%6d baris\n", $date, $info['hits'], $info['uniques'], $rem));
+                }
+
+                return 0;
+            }
+
+            // Apply deletions in safe batches
+            $deletedUrl = 0;
+            if ($badUrlCount > 0) {
+                $deletedUrl = $db->createCommand()->delete('{{%visitor_log}}', $urlOr)->execute();
+            }
+
+            $deletedFp = 0;
+            foreach ($byDate as $date => $fps) {
+                foreach (array_chunk(array_keys($fps), 500) as $chunk) {
+                    $deletedFp += $db->createCommand()->delete('{{%visitor_log}}', [
+                        'visit_date' => $date,
+                        'visitor_fingerprint' => $chunk,
+                    ])->execute();
+                }
+            }
+
+            $afterRows = (int) (new Query())->from('{{%visitor_log}}')->count();
+            $this->rebuildAllStats();
+
+            if (Yii::$app->has('cache')) {
+                Yii::$app->cache->flush();
+            }
+
+            $this->stdout("[visitor] Pembersihan bot selesai:\n");
+            $this->stdout("  Baris sebelum  : {$beforeRows}\n");
+            $this->stdout("  Hapus URL bot  : {$deletedUrl}\n");
+            $this->stdout("  Hapus sidik bot: {$deletedFp} (dari {$logFilesRead} log Nginx + crawler >={$this->maxDailyHits}/hari)\n");
+            $this->stdout("  Baris manusia  : {$afterRows}\n");
+            $this->stdout("  visitor_stats telah dihitung ulang sepenuhnya dari sisa baris manusia.\n");
+        } finally {
+            $this->releaseLock();
+        }
+
+        return 0;
+    }
+
+    /**
+     * Streams an Nginx access log (plain or .gz) and collects exact bot/error fingerprints per date.
+     *
+     * @param array<string, bool> $pairs output map "YYYY-MM-DD|fingerprint" => true
+     */
+    protected function collectBotFingerprintsFromLog(string $file, string $feKey, array &$pairs): void
+    {
+        $isGz = str_ends_with(strtolower($file), '.gz');
+        $fh = $isGz ? @gzopen($file, 'rb') : @fopen($file, 'rb');
+        if (!$fh) {
+            return;
+        }
+        $months = ['Jan' => '01', 'Feb' => '02', 'Mar' => '03', 'Apr' => '04', 'May' => '05', 'Jun' => '06',
+            'Jul' => '07', 'Aug' => '08', 'Sep' => '09', 'Oct' => '10', 'Nov' => '11', 'Dec' => '12'];
+        $re = '/^(\S+) \S+ \S+ \[(\d{2})\/([A-Z][a-z]{2})\/(\d{4}):[^\]]+\] "([A-Z]+) ([^"]*) HTTP\/[^"]+" (\d{3}) \S+ "[^"]*" "([^"]*)"/';
+        try {
+            while (!($isGz ? gzeof($fh) : feof($fh))) {
+                $line = $isGz ? gzgets($fh) : fgets($fh);
+                if (!is_string($line) || !preg_match($re, $line, $m)) {
+                    continue;
+                }
+                [, $ip, $day, $mon, $year, $method, $reqPath, $status, $ua] = $m;
+                if (!isset($months[$mon])) {
+                    continue;
+                }
+                $isExploitProbe = preg_match('~(?:gridview/|\.php|wp-login|wp-admin|xmlrpc)~i', $reqPath) === 1;
+                if ($method !== 'HEAD' && !$isExploitProbe && !VisitorCounter::isBot($ua)) {
+                    continue;
+                }
+                $date = "{$year}-{$months[$mon]}-{$day}";
+                $fpDaily = VisitorCounter::fingerprintWithKey("{$date}|{$ip}", $ua, $feKey);
+                $fpPerm = VisitorCounter::fingerprintWithKey($ip, $ua, $feKey);
+                $pairs["{$date}|{$fpDaily}"] = true;
+                $pairs["{$date}|{$fpPerm}"] = true;
+            }
+        } finally {
+            $isGz ? gzclose($fh) : fclose($fh);
+        }
+    }
+
+    /** Rebuilds all visitor_stats rollups (every day, week, month, year, and all-time) from visitor_log. */
+    protected function rebuildAllStats(): void
+    {
+        VisitorStats::deleteAll();
+        $minDate = (new Query())->from('{{%visitor_log}}')->min('visit_date');
+        $maxDate = (new Query())->from('{{%visitor_log}}')->max('visit_date');
+        if (!$minDate || !$maxDate) {
+            return;
+        }
+
+        $aggregates = $this->buildDailyAggregates($minDate);
+
+        // Every calendar week in range
+        $week = date('Y-m-d', strtotime('monday this week', strtotime($minDate)));
+        $endTs = strtotime($maxDate);
+        while (strtotime($week) <= $endTs) {
+            $weekEnd = date('Y-m-d', strtotime('+6 days', strtotime($week)));
+            $aggregates = array_merge($aggregates, $this->buildRangeAggregates(VisitorStats::TYPE_WEEKLY, $week, $week, $weekEnd));
+            $week = date('Y-m-d', strtotime('+7 days', strtotime($week)));
+        }
+
+        // Every calendar month in range
+        $month = substr($minDate, 0, 7) . '-01';
+        while (strtotime($month) <= $endTs) {
+            $monthEnd = date('Y-m-t', strtotime($month));
+            $aggregates = array_merge($aggregates, $this->buildRangeAggregates(VisitorStats::TYPE_MONTHLY, $month, $month, $monthEnd));
+            $month = date('Y-m-01', strtotime('+1 month', strtotime($month)));
+        }
+
+        // Every calendar year in range
+        for ($y = (int) substr($minDate, 0, 4); $y <= (int) substr($maxDate, 0, 4); $y++) {
+            $aggregates = array_merge($aggregates, $this->buildRangeAggregates(VisitorStats::TYPE_YEARLY, "{$y}-01-01", "{$y}-01-01", "{$y}-12-31"));
+        }
+
+        // All-time total
+        $aggregates = array_merge($aggregates, $this->buildRangeAggregates(VisitorStats::TYPE_ALL_TIME, '1970-01-01', null, null));
+
+        $this->insertAggregates($aggregates);
     }
 
     /**

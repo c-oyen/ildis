@@ -13,22 +13,70 @@ class DocumentCounter
 {
     public static function recordView(int $documentId): void
     {
-        Dokumen::updateAll(
-            ['hit_see' => new Expression('COALESCE(hit_see, 0) + 1')],
-            ['id' => $documentId]
-        );
+        if (VisitorCounter::isAutomatedRequest()) {
+            return;
+        }
+
+        if (self::shouldIncrement('see', $documentId)) {
+            Dokumen::updateAll(
+                ['hit_see' => new Expression('COALESCE(hit_see, 0) + 1')],
+                ['id' => $documentId]
+            );
+        }
 
         if (Yii::$app->has('visitorCounter')) {
-            Yii::$app->visitorCounter->trackVisit((string) $documentId);
+            if (Yii::$app instanceof \yii\web\Application && Yii::$app->has('response')) {
+                $cookieId = null;
+                Yii::$app->response->on(\yii\web\Response::EVENT_BEFORE_SEND, static function () use (&$cookieId) {
+                    if (Yii::$app->response->statusCode >= 400) {
+                        return;
+                    }
+                    $cookieId = Yii::$app->visitorCounter->getVisitorCookieId();
+                });
+                Yii::$app->response->on(\yii\web\Response::EVENT_AFTER_SEND, static function () use (&$cookieId, $documentId) {
+                    if (Yii::$app->response->statusCode >= 400 || $cookieId === null) {
+                        return;
+                    }
+                    if (function_exists('fastcgi_finish_request')) {
+                        @fastcgi_finish_request();
+                    }
+                    Yii::$app->visitorCounter->trackVisit((string) $documentId, null, $cookieId);
+                });
+            } else {
+                Yii::$app->visitorCounter->trackVisit((string) $documentId);
+            }
         }
     }
 
     public static function recordDownload(int $documentId): void
     {
-        Dokumen::updateAll(
-            ['hit_download' => new Expression('COALESCE(hit_download, 0) + 1')],
-            ['id' => $documentId]
-        );
+        if (VisitorCounter::isAutomatedRequest()) {
+            return;
+        }
+
+        if (self::shouldIncrement('dl', $documentId)) {
+            Dokumen::updateAll(
+                ['hit_download' => new Expression('COALESCE(hit_download, 0) + 1')],
+                ['id' => $documentId]
+            );
+        }
+    }
+
+    /** Deduplicates document view/download counter bumps per visitor for 1 hour so refreshes don't inflate counts. */
+    private static function shouldIncrement(string $kind, int $documentId): bool
+    {
+        if (!Yii::$app instanceof \yii\web\Application || !Yii::$app->has('cache')) {
+            return true;
+        }
+        $req = Yii::$app->request;
+        $sig = hash('sha256', ($req->userIP ?: '127.0.0.1') . '|' . (string) $req->userAgent);
+        $key = "doccnt:{$kind}:{$documentId}:" . substr($sig, 0, 24);
+        if (Yii::$app->cache->get($key)) {
+            return false;
+        }
+        Yii::$app->cache->set($key, 1, 3600);
+
+        return true;
     }
 
     /**

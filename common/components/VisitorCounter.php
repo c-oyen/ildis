@@ -55,6 +55,28 @@ class VisitorCounter extends Component implements BootstrapInterface
         return preg_match(self::BOT_PATTERN, $ua) === 1;
     }
 
+    /** True when the current HTTP request is automated (bot, HEAD, or AJAX) and should not increment counters. */
+    public static function isAutomatedRequest(): bool
+    {
+        if (!Yii::$app instanceof \yii\web\Application) {
+            return false;
+        }
+        $request = Yii::$app->request;
+        if ($request->isAjax || $request->getMethod() === 'HEAD') {
+            return true;
+        }
+
+        return self::isBot($request->userAgent);
+    }
+
+    /**
+     * Computes the exact fingerprint for a given key (used by both runtime tracking and CLI bot cleanup).
+     */
+    public static function fingerprintWithKey(string $ip, string $userAgent, string $key): string
+    {
+        return substr(hash_hmac('sha256', $ip . '|' . $userAgent, $key), 0, 32);
+    }
+
     /**
      * Downloads are not page views. Document detail pages still get site-wide
      * tracking here; per-document stats are added separately via DocumentCounter.
