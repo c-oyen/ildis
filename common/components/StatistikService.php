@@ -131,6 +131,7 @@ class StatistikService
                 self::dokumen($filter)->andWhere(['tipe_dokumen' => Dokumen::TYPE_MONOGRAFI, 'jenis_peraturan' => $formation ?: ['']]),
                 'jenis_peraturan'
             )),
+            'bidangHukum' => array_slice(self::sortDesc(self::count(self::dokumen($filter), 'bidang_hukum')), 0, 8, true),
             'dilihat' => self::top($filter, 'hit_see'),
             'diunduh' => self::top($filter, 'hit_download'),
             'pengunjung' => self::pengunjung(),
@@ -195,11 +196,27 @@ class StatistikService
             return $out;
         };
 
+        $harian = $series(VisitorStats::TYPE_DAILY, date('Y-m-d', strtotime('-' . (self::HARI - 1) . ' days', $now)), '+1 day', 'Y-m-d');
+        $bulanan = $series(VisitorStats::TYPE_MONTHLY, date('Y-m-01', strtotime('first day of -' . (self::BULAN - 1) . ' months', $now)), '+1 month', 'Y-m-01');
+        $todayKey = date('Y-m-d', $now);
+        $hariIni = $harian[$todayKey] ?? ['situs' => 0, 'dokumen' => 0];
+        $tujuhHari = ['situs' => 0, 'dokumen' => 0];
+        foreach (array_slice($harian, -7, null, true) as $row) {
+            $tujuhHari['situs'] += $row['situs'];
+            $tujuhHari['dokumen'] += $row['dokumen'];
+        }
+        $mulai = VisitorStats::find()
+            ->where(['stat_type' => VisitorStats::TYPE_DAILY, 'document_id' => null])
+            ->min('stat_date') ?: null;
+
         return [
             'situs' => $total(true),
             'dokumen' => $total(false),
-            'harian' => $series(VisitorStats::TYPE_DAILY, date('Y-m-d', strtotime('-' . (self::HARI - 1) . ' days', $now)), '+1 day', 'Y-m-d'),
-            'bulanan' => $series(VisitorStats::TYPE_MONTHLY, date('Y-m-01', strtotime('first day of -' . (self::BULAN - 1) . ' months', $now)), '+1 month', 'Y-m-01'),
+            'mulai' => $mulai,
+            'hariIni' => $hariIni,
+            'tujuhHari' => $tujuhHari,
+            'harian' => $harian,
+            'bulanan' => $bulanan,
         ];
     }
 

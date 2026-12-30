@@ -49,9 +49,12 @@ class StatistikController extends Controller
         foreach ($stats['pembentukanPerJenis'] as $name => $total) {
             $rows[] = [Yii::t('app', 'Dokumen pembentukan PUU per jenis'), $name, $total];
         }
+        foreach (($stats['bidangHukum'] ?? []) as $name => $total) {
+            $rows[] = [Yii::t('app', 'Dokumen per bidang hukum'), $name, $total];
+        }
         $visitors = [
-            'harian' => [Yii::t('app', 'Pengunjung situs per hari'), Yii::t('app', 'Pengunjung dokumen per hari')],
-            'bulanan' => [Yii::t('app', 'Pengunjung situs per bulan'), Yii::t('app', 'Pengunjung dokumen per bulan')],
+            'harian' => [Yii::t('app', 'Pengunjung situs per hari'), Yii::t('app', 'Pembacaan dokumen per hari')],
+            'bulanan' => [Yii::t('app', 'Pengunjung situs per bulan'), Yii::t('app', 'Pembacaan dokumen per bulan')],
         ];
         foreach ($visitors as $key => [$site, $documents]) {
             foreach ($stats['pengunjung'][$key] as $date => $counts) {
@@ -60,7 +63,7 @@ class StatistikController extends Controller
             }
         }
         $rows[] = [Yii::t('app', 'Pengunjung sepanjang waktu'), Yii::t('app', 'Pengunjung situs'), $stats['pengunjung']['situs']];
-        $rows[] = [Yii::t('app', 'Pengunjung sepanjang waktu'), Yii::t('app', 'Pengunjung dokumen'), $stats['pengunjung']['dokumen']];
+        $rows[] = [Yii::t('app', 'Pengunjung sepanjang waktu'), Yii::t('app', 'Pembacaan dokumen'), $stats['pengunjung']['dokumen']];
 
         $out = fopen('php://temp', 'r+');
         fwrite($out, "\xEF\xBB\xBF"); // lets spreadsheet programs read the file as UTF-8
@@ -109,6 +112,7 @@ class StatistikController extends Controller
             'PUU PER STATUS KEBERLAKUAN' => $stats['puuPerStatus'],
             'PUU PER TAHUN' => $stats['puuPerTahun'],
             'DOKUMEN PEMBENTUKAN PUU PER JENIS' => $stats['pembentukanPerJenis'],
+            'DOKUMEN PER BIDANG HUKUM' => $stats['bidangHukum'] ?? [],
         ] as $judul => $data) {
             if ($data === []) {
                 continue;
@@ -123,7 +127,7 @@ class StatistikController extends Controller
         $bagian[] = implode("\n", [
             'PENGUNJUNG SEPANJANG WAKTU',
             '- Pengunjung situs: ' . (int) ($stats['pengunjung']['situs'] ?? 0),
-            '- Pengunjung dokumen: ' . (int) ($stats['pengunjung']['dokumen'] ?? 0),
+            '- Pembacaan dokumen: ' . (int) ($stats['pengunjung']['dokumen'] ?? 0),
         ]);
 
         $brf = BrailleBrf::susun($header, implode("\n\n", $bagian));
